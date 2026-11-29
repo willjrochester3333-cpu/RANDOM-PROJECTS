@@ -25,7 +25,7 @@ board (now v3, with the radio socket), the radio pair and the rest of the parts 
 | Landing | 5.2 m/s under the 36 in parachute; drifts about 46 m for every 1 m/s of wind |
 | Recovery area | F35: 500 m downwind (wind up to 6 m/s) or 250 m (3 m/s or less); E20: 150 m |
 | Radio | 8 dBm (≈ 6 mW e.r.p., inside the UK's 10 mW), network ID 75, and never more than 360 s on air an hour (the firmware enforces it) |
-| Cost | ≈ £403–422 with the radio (≈ £317 without), motors extra |
+| Cost | ≈ £399–439 with the radio (≈ £313–334 without), motors extra; the [shopping list](BOM.md) is also a [spreadsheet to tick off](https://claude.ai/artifact/KmK2yUFyXcXdKwbsBvGThZ) |
 
 ## Tests run on the final design
 

@@ -12,7 +12,11 @@ How to read the prices:
   brand or by Amazon. (Product pages on Amazon change too often to link one by one.)
 
 Assumed you already have: a 3D printer that prints PETG, a craft knife, a drill (or pin vice) with 1.3 mm, 2 mm, 3.3 mm and 6 mm bits,
-needle-nose pliers, a ruler, sandpaper, and a micro-USB cable for the Pico. **No soldering iron is needed.**
+needle-nose pliers, a small adjustable spanner (the antenna socket's nut), a ruler, sandpaper, an ordinary micro-USB cable (the
+ground radio on the laptop) and a laptop with Chrome or Edge (Mission Control). **No soldering iron is needed.**
+
+The same list as a spreadsheet you can tick off as you buy, with the totals worked out:
+[KESTREL-2 Shopping List](https://claude.ai/artifact/KmK2yUFyXcXdKwbsBvGThZ) (private to you unless you share it).
 
 ## 1. Flight computer and electronics
 
@@ -64,11 +68,12 @@ Some SQ12 clones stop recording in 1080p after a while; record in 720p if yours 
 | # | Item | Qty | Brand / exact part | Where | Price |
 |---|---|---|---|---|---|
 | 13 | Body tube BT-70 (56.3 mm OD, 55.2 mm ID), ≥ 400 mm long | 2 | **Estes BT-70** (19.5 in tubes: cut 340 mm and 380 mm) | UK rocketry shops, e.g. [modelrockets.co.uk](https://modelrockets.co.uk/) | ≈ £16 |
-| 14 | PETG filament 1.75 mm, 1 kg | 1 | **Amazon Basics PETG** (or Prusament / Polymaker) | Amazon UK [search](https://www.amazon.co.uk/s?k=Amazon+Basics+PETG+1.75mm+1kg) | ✔ about £12.59 |
+| 14 | PETG filament 1.75 mm, 1 kg. All the printed parts take about 840 g (rocket 415 g, launch pad 268 g, drill guides 121 g, 24 mm motor adapter 35 g), so a **second spool is recommended**: black, for the camera door and for printing the 24 mm adapter parts in a different colour from the F35 retainer | 1 (+1 recommended) | **Amazon Basics PETG** (or Prusament / Polymaker) | Amazon UK [search](https://www.amazon.co.uk/s?k=Amazon+Basics+PETG+1.75mm+1kg) | ✔ about £12.59 each |
 | 15 | 36 in (91 cm) rip-stop nylon parachute (**unbranded OK**); thin rip-stop that rolls to about 44 × 90 mm | 1 | e.g. **Estes** 36 in rip-stop ([302249](https://edu.estesrockets.com/products/rip-stop-parachute-36-inch)) | UK rocketry shops, or Amazon UK [search](https://www.amazon.co.uk/s?k=36+inch+rocket+parachute) | ≈ £18–25 |
 | 16 | Kevlar shock cord 1.6 mm, 2 m + elastic shock cord 1 m + small swivel | 1 set | Estes [Pro Series II shock cords](https://radioshack-of-bozeman-640025.shoplightspeed.com/est3172-shock-cords-for-model-rockets-pro-series-i.html) or a UK shop's kevlar by the metre | UK rocketry shops | ≈ £10 |
 | 17 | Ejection spring 110 × 17.6 mm OD, 1.3 N/mm | 1 (pack of 10) | **RS PRO 121-236** (UK) | [RS Components](https://uk.rs-online.com/web/p/compression-springs/0121236) | ✔ £20.83 for 10 |
 | 18 | 5-minute epoxy | 1 | **Araldite Rapid** | Amazon UK [search](https://www.amazon.co.uk/s?k=Araldite+Rapid) | ≈ £8 |
+| 18b | Slow-setting epoxy, for the nose ballast and for gluing in the camera and radio cradles (where the build guide asks for slow epoxy) | 1 | **Araldite Standard**, 32 g | [RS Components](https://uk.rs-online.com/web/p/adhesives/7560118) | ✔ £8.45 inc. VAT |
 | 19 | Superglue (CA) | 1 | **Loctite** Super Glue | Amazon UK [search](https://www.amazon.co.uk/s?k=Loctite+super+glue) | ≈ £5 |
 | 20 | Filler primer spray (+ a colour if you like) | 1–2 cans | **Rust-Oleum** filler primer (or Halfords) | Amazon UK [search](https://www.amazon.co.uk/s?k=Rust-Oleum+filler+primer) | ≈ £8–14 |
 | 21 | Tough PLA filament 1.75 mm for the **legs** only (4 + 2 spares ≈ 30 g, printed solid) | — | your own extra-tough PLA | — | — |
@@ -92,13 +97,14 @@ tile clamps) + an M4 thumb screw (rod clamp); M6 × 70 bolt + wing nut (pad tilt
 | 26 | Ceramic floor tile 200 × 200 mm (blast plate the rocket stands on) | 1 | any | Wickes / B&Q / Topps Tiles | ≈ £3 |
 | 27 | Tent pegs | 3 | **Vango** or **Coleman** | Amazon UK [search](https://www.amazon.co.uk/s?k=Vango+tent+pegs) | ≈ £5 |
 | 28 | Launch controller with safety key (skip if your club provides one) | 1 | e.g. **Estes** Electron Beam | UK rocketry shops | ≈ £20 |
+| 29 | Hand-held wind meter (anemometer), for the wind limits and for Mission Control's landing prediction, which wants the wind at head height (skip if your club has one) | 1 | **Technoline** EA3010, or **Duratool** D03405 | [Weathershop](https://weathershop.co.uk/shop/electronic/anemometer) (✔ £32.95) · [Farnell](https://uk.farnell.com/duratool/d03405/hand-held-anemometer-0-2m-s-to/dp/3479190) (✔ £19.58 + VAT); both seen in a search on 29 Nov 2026 | £23.50–32.95 |
 
 ## 6. Motors (per flight, not in the build total)
 
 | Motor (single use, CE certified) | Rated (UKROC list) | Use | Simulated apogee, 25 g payload | Where |
 |---|---|---|---|---|
 | **TSP F35-0** (29 mm, twin pack) | 65 Ns, 2.0 s, 92 g | **the mission** (test plan flight 3 onwards) | **157 m** (162 m if the motor performs like its published test curve) | [modelrockets.co.uk](https://modelrockets.co.uk/rocket-motors-and-consumables/all-rocket-motors-chooser/f35-0-twin-pack-29mm-tsp-model-rocket-motors-engine-mid-power/): about £25–30 per twin pack (the prices I saw differ; most F35 delays were out of stock when checked, so order early) |
-| **TSP E20-0** (24 mm, in the printed adapter) | 36 Ns, 2.0 s, 64 g | **the first two flights** (buy a twin pack or two: a spare for a repeat) | 41 m (about 47 m with the empty bay of the first flights) | same shop |
+| **TSP E20-0** (24 mm, in the printed adapter) | 36 Ns, 2.0 s, 64 g | **the first two flights**: buy 2, plus a spare for a repeat | 41 m (about 47 m with the empty bay of the first flights) | same shop; no price found in a search on 29 Nov 2026, so check the shop |
 | **TSP D20-0** (24 mm, in the printed adapter) | 20 Ns, 1.0 s | optional: not in the flight programme (14 m is too low for the parachute to open with room to spare) | 14 m | same shop |
 
 Sold in the UK by [modelrockets.co.uk](https://modelrockets.co.uk/blog/tsp-rocket-motors-d20-e20-f35-rocket-motors-engines),
@@ -114,18 +120,19 @@ rest of the prints.
 
 | | £ |
 |---|---|
-| 1. Flight computer + electronics (without charger) | ≈ 107 |
+| 1. Flight computer + electronics (without charger) | ≈ 106 |
 | 1b. Telemetry radio (radio pair + antenna + extension + ties; the antenna and the extension have no UK price yet and are counted at ≈ £15 each, which may be low for the extension: see R3) | ≈ 86–105 |
-| 2. Servos, wiring, linkages | ≈ 41 |
-| 3. Camera + card | ≈ 20 |
-| 4. Airframe, recovery, consumables | ≈ 125 |
+| 2. Servos, wiring, linkages | ≈ 39–44 |
+| 3. Camera + card | ≈ 18–21 |
+| 4. Airframe, recovery, consumables (with the slow epoxy and the M3 × 18 leg screws) | ≈ 127–140 |
 | 5. Launch pad (without controller) | ≈ 24 |
-| **Total** | **≈ £403–422** (≈ £317 without the radio) |
-| with one primer can and a cheaper 36 in chute | ≈ £391–410 |
-| plus charger / launch controller if you have neither | + £35–48 |
+| **Total** | **≈ £399–439** (≈ £313–334 without the radio) |
+| recommended: a second LiPo and a second PETG spool | + £20 |
+| if you have none of them: charger, launch controller, wind meter | + £59–81 |
 
-The telemetry radio (asked for after the £270 figure was agreed) adds ≈ £86–105. Without it, the rocket is
-about **£35–47 over the agreed ~£270**. The overrun comes from what KESTREL-2 added since that figure:
+Every total is the sum of the rows above (low and high ends), the same as in the spreadsheet. The telemetry radio
+(asked for after the £270 figure was agreed) adds ≈ £86–105. Without it, the rocket is about **£43–64 over the
+agreed ~£270**. The overrun comes from what KESTREL-2 added since that figure:
 four more servos, the bigger 36 in parachute it needs for gentle landings at its weight, and the ejection spring,
 which RS only sells in packs of 10 (£21); putting the servos inside the fins added about £11 (longer tab-servo extensions, their M2
 screws, the ballast nuts, and the step from a 30 in to a 36 in parachute for the extra weight). Biggest single item: the PCB order (≈ £80), which gives you **two**

@@ -53,7 +53,7 @@ Deliver between **15:30 and 16:00 GMT, Mon 23 Nov 2026**. Keep testing and adjus
 
 - R14 apogee: F35 **157 m** nominal with 25 g payload: the multi-flight changes (R17) cost 48 g (188 -> 170 m),
   the radio, antenna, cradles and 5 g more ballast another 48 g (170 -> 157 m). ~190 m would need ~90 g off.
-- R15 budget: ≈ £317 without the radio vs ~£270; ≈ £403–422 with it. Antenna and antenna extension prices not
+- R15 budget: ≈ £313–334 without the radio vs ~£270; ≈ £399–439 with it (line-item sums, 29 Nov). Antenna and antenna extension prices not
   checked.
 - R16 live view: done with the radio (R18). Not yet proven on real hardware: the radio's range with the antenna
   inside the airframe (test plan A23, B5).

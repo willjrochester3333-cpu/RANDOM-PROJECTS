@@ -18,7 +18,7 @@ Files marked *(generated)* are made by a script in this project: change the scri
 | File | What it is |
 |---|---|
 | `STATUS.md` | **Where the project stands**: what this round added, the numbers, every test run on the final design, problems found and fixed, honest gaps, what to do next |
-| `BOM.md` | Shopping list: every part to buy, brand, shop link, price (≈ £403–422 with the telemetry radio, ≈ £317 without), and the motors |
+| `BOM.md` | Shopping list: every part to buy, brand, shop link, price (≈ £399–439 with the telemetry radio, ≈ £313–334 without), and the motors |
 | `BUILD_GUIDE.md` | Step-by-step build: printing, tubes, TVC module, fins and tabs, camera, radio and antenna, avionics bay, recovery, firmware set-up, launch pad, loading a motor and the balance check |
 | `PCB.md` | The flight-computer circuit board: what is on it, the pin map, how it was checked, and how to order it from JLCPCB |
 | `FIRMWARE.md` | The flight software: how it works, every USB command, the radio telemetry, logging, how to flash it, version history |

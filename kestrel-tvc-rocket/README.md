@@ -15,7 +15,8 @@ comes with its own launch pad. It is built to
 part that breaks after a hard landing, not the fin can), and a **battery hatch** with a gap-free door lets you swap
 the LiPo and plug in USB between flights without taking anything apart. **No soldering
 anywhere**: the PCB comes assembled from JLCPCB and everything else plugs, screws or glues together. Estimated
-build cost **≈ £403–422** with the telemetry radio, ≈ £317 without it (motors extra).
+build cost **≈ £399–439** with the telemetry radio, ≈ £313–334 without it (motors extra); the
+[shopping list](docs/BOM.md) is also a [spreadsheet to tick off](https://claude.ai/artifact/KmK2yUFyXcXdKwbsBvGThZ).
 
 <p>
 <img src="cad/renders/rocket_on_pad.png" width="24%" alt="KESTREL-2 standing on its fins on the launch pad">
@@ -102,7 +103,7 @@ Honest gaps against what we agreed:
   the E20 flies in a printed adapter for the first two flights. The price of height is drift: about 30 s under the
   parachute, so it needs a recovery area of about 500 m downwind in winds up to 6 m/s, or 250 m if you fly it only
   in 3 m/s or less. The details, with what-if numbers, are in the simulation report, section 3.
-- **Budget**: ≈ £317 without the radio against the ~£270 we aimed for (four extra servos, the larger 36 in
+- **Budget**: ≈ £313–334 without the radio against the ~£270 we aimed for (four extra servos, the larger 36 in
   parachute, the ejection spring that only comes in a pack of 10, the servos-in-the-fins design and the multi-flight
   parts); the radio adds ≈ £86–105. Two radio items (the antenna and the antenna extension) were not price-checked.
   → [docs/BOM.md](docs/BOM.md)
