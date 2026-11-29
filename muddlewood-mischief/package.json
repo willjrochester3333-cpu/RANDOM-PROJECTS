@@ -1,0 +1,14 @@
+{
+  "name": "muddlewood-mischief",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Muddlewood Mischief: a 5-book rhyming picture book series, generated as print-ready Amazon KDP files.",
+  "scripts": {
+    "build": "node src/build.js && python3 src/finalize.py output",
+    "preview": "node src/preview.js",
+    "modelsheet": "node src/modelsheet.js output/marketing/character-model-sheet.png"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

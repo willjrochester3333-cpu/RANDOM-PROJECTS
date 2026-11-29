@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "pages": 24,
+    "ebookPages": 22,
+    "cover": "17.3063 x 8.7500 in (spine 0.0563 in)",
+    "secs": "7.1"
+  },
+  {
+    "id": 2,
+    "pages": 24,
+    "ebookPages": 22,
+    "cover": "17.3063 x 8.7500 in (spine 0.0563 in)",
+    "secs": "6.5"
+  },
+  {
+    "id": 3,
+    "pages": 24,
+    "ebookPages": 22,
+    "cover": "17.3063 x 8.7500 in (spine 0.0563 in)",
+    "secs": "6.0"
+  },
+  {
+    "id": 4,
+    "pages": 24,
+    "ebookPages": 22,
+    "cover": "17.3063 x 8.7500 in (spine 0.0563 in)",
+    "secs": "6.5"
+  },
+  {
+    "id": 5,
+    "pages": 24,
+    "ebookPages": 22,
+    "cover": "17.3063 x 8.7500 in (spine 0.0563 in)",
+    "secs": "6.3"
+  }
+]

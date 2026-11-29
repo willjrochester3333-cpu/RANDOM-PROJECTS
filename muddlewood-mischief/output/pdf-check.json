@@ -1,0 +1,242 @@
+{
+ "ebook/book-1-the-evil-rabbit-steals-the-colours-ebook.pdf": {
+  "pages": 22,
+  "size_in": [
+   8.5,
+   8.5
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 7723742
+ },
+ "ebook/book-2-lord-magpire-loses-his-crown-ebook.pdf": {
+  "pages": 22,
+  "size_in": [
+   8.5,
+   8.5
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 7141143
+ },
+ "ebook/book-3-the-evil-rabbit-and-the-rainbow-cake-ebook.pdf": {
+  "pages": 22,
+  "size_in": [
+   8.5,
+   8.5
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 6682697
+ },
+ "ebook/book-4-lord-magpire-wants-the-moon-ebook.pdf": {
+  "pages": 22,
+  "size_in": [
+   8.5,
+   8.5
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 6712182
+ },
+ "ebook/book-5-the-great-muddlewood-race-ebook.pdf": {
+  "pages": 22,
+  "size_in": [
+   8.5,
+   8.5
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 6765566
+ },
+ "print/book-1-the-evil-rabbit-steals-the-colours-cover.pdf": {
+  "pages": 1,
+  "size_in": [
+   17.3063,
+   8.75
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 1464688
+ },
+ "print/book-1-the-evil-rabbit-steals-the-colours-interior.pdf": {
+  "pages": 24,
+  "size_in": [
+   8.625,
+   8.75
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 7936674
+ },
+ "print/book-2-lord-magpire-loses-his-crown-cover.pdf": {
+  "pages": 1,
+  "size_in": [
+   17.3063,
+   8.75
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 1383848
+ },
+ "print/book-2-lord-magpire-loses-his-crown-interior.pdf": {
+  "pages": 24,
+  "size_in": [
+   8.625,
+   8.75
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 7381584
+ },
+ "print/book-3-the-evil-rabbit-and-the-rainbow-cake-cover.pdf": {
+  "pages": 1,
+  "size_in": [
+   17.3063,
+   8.75
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 1349305
+ },
+ "print/book-3-the-evil-rabbit-and-the-rainbow-cake-interior.pdf": {
+  "pages": 24,
+  "size_in": [
+   8.625,
+   8.75
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 6878829
+ },
+ "print/book-4-lord-magpire-wants-the-moon-cover.pdf": {
+  "pages": 1,
+  "size_in": [
+   17.3063,
+   8.75
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 1276196
+ },
+ "print/book-4-lord-magpire-wants-the-moon-interior.pdf": {
+  "pages": 24,
+  "size_in": [
+   8.625,
+   8.75
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 6941029
+ },
+ "print/book-5-the-great-muddlewood-race-cover.pdf": {
+  "pages": 1,
+  "size_in": [
+   17.3063,
+   8.75
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 1365500
+ },
+ "print/book-5-the-great-muddlewood-race-interior.pdf": {
+  "pages": 24,
+  "size_in": [
+   8.625,
+   8.75
+  ],
+  "transparency_issues": [],
+  "unembedded_fonts": [],
+  "fonts": [
+   "/Type3",
+   "GrandstanderThin-ExtraBold",
+   "GrandstanderThin-Medium",
+   "LuckiestGuy-Regular"
+  ],
+  "bytes": 6926948
+ }
+}
