@@ -7,8 +7,8 @@ Blender is used for the assemblies, materials, the .blend files and rendering.
 
 The rocket comes apart into three parts:
   1. BOTTOM part - fin can (4 fins that are also the legs it stands on, 4 servo-driven control tabs in
-                   streamlined pods), TVC module, camera (inside, behind a door), telemetry radio, avionics bay (flight
-                   computer + battery), coupler
+                   streamlined pods), TVC module, camera (inside, behind a door), the telemetry radio's cradle and
+                   antenna mount (the radio itself is optional), avionics bay (flight computer + battery), coupler
   2. MIDDLE part - payload bay with a lockable door, a wall, the parachute bay, the release latch at the top
   3. NOSE cone   - printed; the ejection spring pushes it off when the release servo pulls the latch bolt
 
@@ -44,6 +44,11 @@ SEG = 48 if FAST else 128
 D = json.load(open(os.path.join(ROOT, "design.json")))
 AF, NOSE, AV, FIN, TVC = D["airframe"], D["nose"], D["avbay"], D["fins"], D["tvc"]
 REC, PAY, BAT = D["recovery"], D["payload"], D["battery"]
+# purchased parts left out for now (design.json "fitted": false, e.g. the telemetry radio). Their mounts are still printed
+# and fitted; the parts themselves stay in the fit check and in component_positions.json so they can be added later,
+# but the assemblies and renders show the rocket as built, without them
+NOT_FITTED = {r for c in D["components"] if c.get("fitted") is False
+              for r in (c["cad_ref"] if isinstance(c.get("cad_ref"), list) else [c["cad_ref"]] if "cad_ref" in c else [])}
 
 # ======================================================================================
 # Key dimensions (mm).  Z = height above the aft end of the bottom tube.
@@ -473,7 +478,7 @@ def nose_cone(M):
     m = m - cyl(NOSE_FILL_R, z_top + 1.0 - (z_apex - NOSE_FILL_R - 0.2), z_apex - NOSE_FILL_R - 0.2, segs=40)
     return register("nose_cone", m, M["orange"], part="nose",
                     note="Print tip-up, 3 walls, 10% gyroid, no supports (the bulkhead is a 45 deg cone). Slides over the top insert; the latch bolt clicks into its hole. "
-                         "Ballast (about 90 M3 nuts + epoxy) goes into the tip through the hole in the bulkhead")
+                         "Ballast (about 136 M3 nuts + epoxy) goes into the tip through the hole in the bulkhead")
 
 
 def nose_ballast():
@@ -1389,7 +1394,7 @@ def drill_guide_mid(M):
 # ======================================================================================
 # purchased-part stand-ins (assembly positions)
 # ======================================================================================
-def purchased(M, tab_delta=0.0, latch_open=False):
+def purchased(M, tab_delta=0.0, latch_open=False, include_not_fitted=False):
     s = SV
     out = {}
     out[LOWER_TUBE] = (lower_tube_cut(), M["kraft"])
@@ -1458,6 +1463,8 @@ def purchased(M, tab_delta=0.0, latch_open=False):
     out["rpsma_bulkhead_extension_jack"] = (polar(jack, ANT_ANG), M["steel"])
     out["antenna_433_rpsma_115mm"] = (polar(cyl(ANT_D / 2, ANT_L, ANT_Z0, ANT_R, 0.0, segs=32), ANT_ANG), M["black"])
     out["payload_example_25g"] = (bx(-8.0, 16.0, -12.0, 12.0, Z_FLOOR + 0.2, Z_FLOOR + 30.0), M["payload"])
+    if not include_not_fitted:
+        out = {k: v for k, v in out.items() if k not in NOT_FITTED}
     return out
 
 
@@ -1614,6 +1621,8 @@ def component_positions(buy, leads):
         cen, _, _, V = solid_props(m)
         out[name] = dict(z_from_tip=round(Z_TIP - float(cen[2]), 1), length=round(float(V[:, 2].max() - V[:, 2].min()), 1),
                          radius=round(float(np.sqrt((V[:, :2] ** 2).sum(1)).max()), 1))
+        if name in NOT_FITTED:
+            out[name]["fitted"] = False         # where it goes if it is added later
     for name, pts in leads.items():
         P = np.array(pts)
         seg = np.linalg.norm(np.diff(P, axis=0), axis=1)
@@ -1714,6 +1723,10 @@ def interference_report(buy):
         md += [f"| {a} | {b} | {v:.1f} | ({bb[0]:.1f}..{bb[3]:.1f}, {bb[1]:.1f}..{bb[4]:.1f}, {bb[2]:.1f}..{bb[5]:.1f}) |" for a, b, v, bb in bad]
     else:
         md.append("**No overlaps** (> 1 mm^3) between any printed part and any purchased part.")
+    nf = sorted(n for n, _ in objs if n in NOT_FITTED)
+    if nf:
+        md.append("\nIncluded although not fitted yet (they are left out for now, their mounts are fitted, so this checks they "
+                  "still drop in): " + ", ".join(nf) + ".")
     open(os.path.join(HERE, "interference_report.md"), "w").write("\n".join(md) + "\n")
     print("\n".join(md))
     return bad
@@ -2355,7 +2368,7 @@ def main():
     tail_z = build_all(M)
     export_stls()
     check_layout()
-    buy0 = purchased(M)
+    buy0 = purchased(M, include_not_fitted=True)     # the fit check includes the parts not fitted yet
     bad = interference_report(buy0)
     rows = sweep_reports(buy0)
     leads = lead_paths()

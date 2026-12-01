@@ -1,21 +1,22 @@
 # KESTREL-2: a thrust-vector-controlled model rocket with four steerable fins
 
-A reusable, 3D-printed, ~0.9 m model rocket that flies to about **157 m** on a TSP F35, **steers its motor**
+A reusable, 3D-printed, ~0.9 m model rocket that flies to about **168 m** on a TSP F35, **steers its motor**
 (two-axis thrust vector control) and its
 **four fin tabs** (roll, pitch and yaw; each tab's servo sits inside the thick bottom band of its fin and turns it
 directly),
 **stands up on its own four fins**, releases its parachute **at apogee**
 with a servo latch under the nose cone (no pyrotechnics), carries a **payload of up to 50 g** behind a lockable
 door, films the flight with a camera hidden inside it (looking out 30° down through a door with a lens port), logs
-IMU, barometer and GPS data on a **custom flight-computer PCB** built around a Raspberry Pi Pico 2 W, and **sends
-it all down live** over a licence-free 433 MHz telemetry radio (50 motion and 5 status frames a second) to
-**Mission Control**, which flies the rocket on a 3D map as it happens and **predicts where it will land**. It
+IMU, barometer and GPS data on a **custom flight-computer PCB** built around a Raspberry Pi Pico 2 W, and loads
+the whole flight into **Mission Control**, which replays it on a 3D map. It has room for an **optional telemetry
+radio** (left out for now: its cradle, antenna mount and the board's socket are built in) that would send it all
+down live (50 motion and 5 status frames a second) and let Mission Control **predict where it will land**. It
 comes with its own launch pad. It is built to
 **fly again and again**: the legs it stands and lands on are **replaceable** (one bolt each, and designed to be the
 part that breaks after a hard landing, not the fin can), and a **battery hatch** with a gap-free door lets you swap
 the LiPo and plug in USB between flights without taking anything apart. **No soldering
 anywhere**: the PCB comes assembled from JLCPCB and everything else plugs, screws or glues together. Estimated
-build cost **≈ £399–439** with the telemetry radio, ≈ £313–334 without it (motors extra); the
+build cost **≈ £316–337** (motors extra; the optional radio would add ≈ £83–102); the
 [shopping list](docs/BOM.md) is also a [spreadsheet to tick off](https://claude.ai/artifact/KmK2yUFyXcXdKwbsBvGThZ).
 
 <p>
@@ -31,29 +32,29 @@ build cost **≈ £399–439** with the telemetry radio, ≈ £313–334 without
 <img src="cad/renders/avbay_cutaway.png" width="24%" alt="avionics bay section">
 </p>
 <p>
-<img src="cad/renders/camera_radio_cutaway.png" width="25%" alt="the camera behind its door, the telemetry radio and its antenna inside the bottom tube">
+<img src="cad/renders/camera_radio_cutaway.png" width="25%" alt="the camera behind its door, and the empty radio cradle and antenna mount inside the bottom tube">
 </p>
 
 **Simulated launch video** (ground camera, onboard camera, live telemetry bottom left, graphs below; every seed is a
 different flight): [`kestrel2_flight_seed7.mp4`](sim/results/video/kestrel2_flight_seed7.mp4) (TSP F35, 4.9 m/s
 wind, 20 g payload). Make another with `python3 sim/video/make_flight_video.py --seed N`.
 
-**Mission Control** (the ground-station screen): a 3D map of the range with the rocket flying on it **live over the
-radio**, the flight events as they happen (liftoff, burnout, apogee, parachute out, landed), telemetry, steering
-dials and charts, the radio link's health, a **landing prediction** with a search ring and a position you can copy
-to a phone map, and every flight saved for replay; after landing the full 500 Hz log comes in over USB and is merged
-with the radio recording. Open [`ground/kestrel_mission_control.html`](ground/kestrel_mission_control.html) in Chrome
+**Mission Control** (the ground-station screen): after landing the full 500 Hz log comes in over USB and the flight
+is replayed on a 3D map of the range, with the flight events (liftoff, burnout, apogee, parachute out, landed),
+telemetry, steering dials and charts, and every flight saved for replay. With the optional radio it also shows the
+flight **live**, the radio link's health and a **landing prediction** with a search ring and a position you can
+copy to a phone map, and merges the radio recording with the USB log. Open [`ground/kestrel_mission_control.html`](ground/kestrel_mission_control.html) in Chrome
 or Edge (one file, works offline); **Simulated live** shows a whole flight through a simulated radio link. See
 [ground/README.md](ground/README.md).
 
 | | |
 |---|---|
-| Parts | **3**: bottom (fin can + 4 replaceable legs + TVC module + camera behind its door + telemetry radio + flight computer + battery behind a hatch), middle (payload bay with door · wall · parachute bay · release latch at the top), nose cone |
+| Parts | **3**: bottom (fin can + 4 replaceable legs + TVC module + camera behind its door + the optional radio's cradle and antenna mount + flight computer + battery behind a hatch), middle (payload bay with door · wall · parachute bay · release latch at the top), nose cone |
 | Length / diameter / fin span | 903 mm (929 mm standing on its fin feet) / 56.3 mm (Estes BT-70) / 159 mm |
-| Lift-off mass | 952 g with a TSP F35 and 25 g of payload (861 g without motor) |
+| Lift-off mass | 916 g with a TSP F35 and 25 g of payload (824 g without motor) |
 | Motors | 29 mm TSP **F35-0** (mission); 24 mm TSP **E20-0** for the first two flights, in a printed adapter sleeve (the D20 fits too, but is not in the flight programme) |
 | Apogee (simulated, F35) | **157 m** nominal with 25 g of payload (164 m with an empty bay); Monte Carlo mean 166 m, 90 % of flights 135–200 m. E20: 41 m (about 47 m on the first flights, which carry no payload) |
-| Stability | +0.72 to +0.84 calibres at lift-off (empty to full payload bay, with 51 g of nose ballast), +0.91 to +1.02 at burn-out: still flies straight enough to recover normally if all six steering servos fail |
+| Stability | +0.72 to +0.84 calibres at lift-off (empty to full payload bay, with 48 g of nose ballast), +0.91 to +1.03 at burn-out: still flies straight enough to recover normally if all six steering servos fail |
 | TVC | 2-axis gimbal for 29 mm motors, ±6° vector limit, 2 × MG90S, 500 Hz control loop |
 | Fins | 4 × normal 4 mm fins with a half-round leading edge; only the bottom band (45 mm next to the tail) is 15 mm thick (17 mm round the servo), joined by a smooth 15° wedge, and holds the tab hinge, the tab servo (in a pocket open at the tip) and its lead channel; band and tabs taper to thin trailing edges below the tail |
 | Multi-flight | **replaceable legs** (tough PLA, one M3 bolt onto a solid tongue under each fin tip; the post is the designed weak point at about 7.5 kg outward / 11.5 kg sideways at the foot, while the fin can holds about twice that); **battery hatch** on the rod side: the pack slides out and the Pico's USB socket is right there; the door sits on the tube and overlaps the opening by 2 mm all round |
@@ -87,7 +88,7 @@ or Edge (one file, works offline); **Simulated live** shows a whole flight throu
   strength of every section of the fin, leg and tongue is computed from slices of the real CAD solid.
 - **PCB** (v3, with the radio socket): schematic checked pin-for-pin against the circuit source, DRC 0
   violations, all 65 nets routed, gerbers re-read by an independent viewer. → [docs/PCB.md](docs/PCB.md)
-- **Firmware** (v3.00): 375,585 flight-core checks (including the radio frames against pymavlink's reference
+- **Firmware** (v3.01): 375,621 flight-core checks (including the radio frames against pymavlink's reference
   frames and an hour stuck at full rate against the airtime limit), 148 firmware-logic checks, a 0-warning
   cross-compile and a ready-to-flash UF2. → [docs/FIRMWARE.md](docs/FIRMWARE.md)
 - **Mission Control**: its radio decoder is tested against pymavlink frames and against a second, independent
@@ -97,19 +98,21 @@ or Edge (one file, works offline); **Simulated live** shows a whole flight throu
 Honest gaps against what we agreed:
 
 - **Apogee**: you asked for 200 m. On the 29 mm TSP F35 the rocket reached 188 m; making it a multiple-flight
-  rocket added 48 g (170 m), and the telemetry radio, its antenna and cradles and 5 g more nose ballast to keep the
-  same stability added another 48 g, so it now reaches **157 m** with 25 g of payload (164 m with an empty bay).
+  rocket added 48 g (170 m); the telemetry radio would have cost another 48 g (157 m). With the radio left out (its
+  cradle and mount stay, 8 g) and the nose ballast at 48 g, it reaches **168 m** with 25 g of payload (176 m with an
+  empty bay).
   Hiding the camera inside cut its drag by 71 % and won back a little of that. The TVC module takes 29 mm motors;
   the E20 flies in a printed adapter for the first two flights. The price of height is drift: about 30 s under the
   parachute, so it needs a recovery area of about 500 m downwind in winds up to 6 m/s, or 250 m if you fly it only
   in 3 m/s or less. The details, with what-if numbers, are in the simulation report, section 3.
-- **Budget**: ≈ £313–334 without the radio against the ~£270 we aimed for (four extra servos, the larger 36 in
-  parachute, the ejection spring that only comes in a pack of 10, the servos-in-the-fins design and the multi-flight
-  parts); the radio adds ≈ £86–105. Two radio items (the antenna and the antenna extension) were not price-checked.
+- **Budget**: ≈ £316–337 against the ~£270 we aimed for (four extra servos, the larger 36 in parachute, the
+  ejection spring that only comes in a pack of 10, the servos-in-the-fins design and the multi-flight parts); the
+  optional radio would add ≈ £83–102 (two of its items, the antenna and the antenna extension, were not
+  price-checked).
   → [docs/BOM.md](docs/BOM.md)
-- **Not checked on real hardware yet**: the radio's range inside the rocket (its antenna stands inside the
-  airframe, next to the wiring), and the masses of the radio parts (estimates). The test plan has a bench and a
-  field range test before the first flight.
+- **No live data in flight** while the radio is left out: no live view and no landing prediction, so you find the
+  rocket by watching it down and by its landing beeps. If the radio is added later, its range inside the rocket
+  (antenna inside the airframe, next to the wiring) is untested; the test plan has a bench and a field range test.
 
 **Where the project stands, in one page:** [docs/STATUS.md](docs/STATUS.md).
 
@@ -151,10 +154,11 @@ firmware/
   sil/                     simulator bridge (software-in-the-loop)
   tools/                   kestrel_link.py (USB shell, log download, plots, radio recorder), gen_motor_db.py
 sim/                     6-DOF simulator, scenarios, Monte Carlo, first-flight study, RocketPy validation, results/
+  radio_option_check.py    the rocket with the optional radio added, flown by the current firmware
   run_all.sh               every simulation suite in order (about 45 min on 4 cores)
   video/                   launch-video pipeline (simulation → Blender → telemetry + graphs → MP4)
 docs/                    shopping list, build guide, PCB, firmware, test plan, checklist, safety, simulation report
-ground/                  Mission Control: kestrel_mission_control.html = live radio, 3D map, landing prediction, replay (offline)
+ground/                  Mission Control: kestrel_mission_control.html = replay of USB logs on a 3D map; live radio + landing prediction once the radio is added (offline)
   radio_frames.py, test_radio.mjs   the radio frame format in Python + the page decoder's tests
 ```
 

@@ -4,6 +4,8 @@
 
 **No overlaps** (> 1 mm^3) between any printed part and any purchased part.
 
+Included although not fitted yet (they are left out for now, their mounts are fitted, so this checks they still drop in): antenna_433_rpsma_115mm, radio_sik_v3_433, rpsma_bulkhead_extension_jack.
+
 ## Gimbal sweep
 
 Motor, holder, both retainers, the 24 mm adapter sleeve and the ring swung round the whole deflection circle (24 directions at 7 deg = firmware limit 6.0 deg + 1 deg margin) against the frame, fin can, tube, servos, horns and pushrods: 1350 contact checks.

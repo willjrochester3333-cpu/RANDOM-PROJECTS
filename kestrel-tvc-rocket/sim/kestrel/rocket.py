@@ -159,6 +159,8 @@ class Rocket:
         pos_path = os.path.join(ROOT, "cad", "component_positions.json")
         pos = json.load(open(pos_path)) if os.path.exists(pos_path) else {}
         for c in self.design["components"]:
+            if c.get("fitted") is False:        # bought later if at all (e.g. the telemetry radio): not on the rocket
+                continue
             if c.get("auto") == "upper_tube":
                 z0 = self.L_nose + self.L_sleeve
                 comps.append(("upper_tube", self._tube_mass(self.L_upper), z0 + self.L_upper / 2, self.L_upper, self.R))

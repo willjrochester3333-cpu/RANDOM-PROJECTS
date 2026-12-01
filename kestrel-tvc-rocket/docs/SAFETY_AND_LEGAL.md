@@ -59,7 +59,7 @@ its parachute hits the ground at about 50 m/s after an F35 flight (`no_chute`).
   keep working (`tab_stuck`, `tabs_dead`); a fully jammed tab can still tumble it in the coast, so a **give-up rule**
   centres all tabs if it is more than 25° off course, and the parachute still opens at apogee (`tab_hardover`).
 - **All six steering servos dead**: it is still statically stable (+0.72 to +0.84 calibres at lift-off with the
-  F35 depending on payload, +0.91 to +1.02 at burn-out, thanks to the 51 g of nose ballast) and recovers normally in
+  F35 depending on payload, +0.91 to +1.03 at burn-out, thanks to the 48 g of nose ballast) and recovers normally in
   light wind (`passive_calm`, `passive_wind3`, `passive_empty_bay`).
 - **Excessive tilt (> 50°) or tumbling during the burn**: abort, parachute out as soon as it is slower than 30 m/s.
 - **Barometer failure**: apogee detected from the inertial estimate, with a backup timer (`baro_dead`).
@@ -75,14 +75,18 @@ pre-flight `status` check matters.
 ## Steering: straight up only
 
 KESTREL-2's steering (TVC and fin tabs) only keeps the rocket pointing the way it left the rod: straight up, or
-along the rod's small downwind tilt. It never steers towards a chosen place, and the radio link carries nothing that
-changes the flight: the rocket sends telemetry, and the only thing it reads from the radio is the ground station's
-heartbeat and its own radio's link report. That is deliberate. A rocket that can be flown to a point you pick is a
+along the rod's small downwind tilt. It never steers towards a chosen place, and the radio link (when the optional radio
+is fitted) carries nothing that changes the flight: the rocket sends telemetry, and the only thing it reads from the
+radio is the ground station's heartbeat and its own radio's link report. That is deliberate. A rocket that can be flown to a point you pick is a
 guided weapon, whether the point is in the sky or over the ground, and the safety codes expect model rockets to fly
 nearly straight up and never at targets (for example the [NAR Model Rocket Safety Code](https://nar.org/ModelRocketSafetyCode)).
 Mission Control's landing prediction only *shows* where the rocket will come down, so you can walk to it.
 
 ## Radio
+
+The telemetry radio is **left out for now** (its cradle and antenna mount are built in so it can be added later);
+this section applies once it is fitted. Without it the rocket transmits nothing (the firmware never switches on the
+Pico 2 W's own Wi-Fi/Bluetooth chip).
 
 The telemetry radio (a Holybro SiK V3 pair on 433 MHz) is a licence-exempt short-range device. For the
 433.05–434.79 MHz band the European rules (CEPT [ERC Recommendation 70-03](https://docdb.cept.org/download/4435))

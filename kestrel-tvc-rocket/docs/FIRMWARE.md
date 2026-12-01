@@ -1,10 +1,10 @@
-# Flight firmware (v3.00, KESTREL-2, board v3)
+# Flight firmware (v3.01, KESTREL-2, board v3)
 
 Two layers, one code base:
 
 | Layer | Where | What it does | Tested by |
 |---|---|---|---|
-| **Flight core** | `firmware/core/` | attitude estimator, altitude Kalman filter, TVC controller, **fin-tab controller and mixer**, flight state machine, log record, **radio frame format and airtime budget** (`telemetry.hpp`). Pure C++17, no hardware, no heap | 375,585 unit-test checks (`core_tests`, including pymavlink reference frames, a damaged-stream resync test and an hour stuck at full rate against the airtime cap) + **every simulated flight** (the 6-DOF simulator loads this exact code as a shared library: software-in-the-loop) |
+| **Flight core** | `firmware/core/` | attitude estimator, altitude Kalman filter, TVC controller, **fin-tab controller and mixer**, flight state machine, log record, **radio frame format and airtime budget** (`telemetry.hpp`). Pure C++17, no hardware, no heap | 375,621 unit-test checks (`core_tests`, including pymavlink reference frames, a damaged-stream resync test and an hour stuck at full rate against the airtime cap) + **every simulated flight** (the 6-DOF simulator loads this exact code as a shared library: software-in-the-loop) |
 | **Pico application** | `firmware/pico/` | drivers (LSM6DSO, BMP580, W25Q128, ATGM336H GPS, **7 servos**, buzzer/LEDs, battery ADC, **telemetry radio on UART1**), 500 Hz loop, flash logger, USB command line, bench test modes | 148 host checks (`pico_logic_tests`: NMEA, IMU axis calibration in all 24 mountings, TVC and **fin-tab** mapping, settings CRC, the logger against a model of the flash chip, **the radio link end to end**: rates by flight phase, flow control, range-test mode) + a clean cross-compile (`-Wall -Wextra -Wdouble-promotion`: 0 warnings) |
 
 Ready-to-flash binary: **`firmware/pico/kestrel_fc.uf2`** (hold BOOTSEL, plug in USB, drag the file onto the
@@ -122,6 +122,10 @@ landing point). `firmware/tools/example_flight_sim.csv` is a simulated F35 fligh
 
 ## Radio telemetry (3.00)
 
+The radio is **left out for now** (its cradle, antenna mount and the board's socket are ready for it). Nothing needs
+setting without it: the frames go to the empty socket, `radio` reports "no report from the radio", and the flight
+is the same. Everything below applies once it is plugged in.
+
 The board's radio socket (J7, Pixhawk TELEM pinout) carries a SiK 433 MHz radio on UART1 (GP4 = TX, GP5 = RX,
 57600 baud, the radio's default). The frames are **MAVLink v1 shaped** (0xFE, length, sequence, system 75, component,
 message id, payload, CRC-16/MCRF4XX with a per-message extra byte), so the SiK radio in its default `MAVLINK=1` mode
@@ -187,6 +191,16 @@ cmake -S firmware -B firmware/build-host && cmake --build firmware/build-host -j
 After changing `design.json`, the CAD or the motor list, regenerate the motor and airframe tables
 (`python3 firmware/tools/gen_motor_db.py`: thrust, inertia and lever arm against time for every motor, plus the
 tab mixer constants), rebuild, and re-run `sim/scenarios.py` and `sim/montecarlo.py`.
+
+## Updating from 3.00
+
+3.01 changes only the motor and airframe tables, for the rocket **without the telemetry radio** (left out for now,
+mounts kept): the radio, its antenna and lead come out (about 32 g) and the nose ballast goes from 51 to 48 g, so the
+rocket is 36 g lighter (916 g with the F35 and 25 g of payload) with its balance point where it was (634 mm from the
+nose tip). The nominal apogees become F35 168 m at 6.6 s, E20 45 m at 4.0 s and D20 16 m at 2.3 s. Nothing else
+changed: a board that ran 3.00 keeps its calibration, trims, motor selection and radio setting. If the radio is
+added later (with 51 g of ballast) 3.01 flies that rocket too: see
+[SIMULATION_REPORT.md](SIMULATION_REPORT.md) for the check.
 
 ## Updating from 2.00 – 2.04
 

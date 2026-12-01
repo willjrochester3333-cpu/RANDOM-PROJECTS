@@ -246,6 +246,7 @@
     },
     {
       "name": "radio_sik_v3_433_module",
+      "fitted": false,
       "mass_g": 16.0,
       "cad_ref": [
         "radio_sik_v3_433"
@@ -254,6 +255,7 @@
     },
     {
       "name": "antenna_433_rpsma_whip",
+      "fitted": false,
       "mass_g": 7.5,
       "cad_ref": [
         "antenna_433_rpsma_115mm"
@@ -262,6 +264,7 @@
     },
     {
       "name": "rpsma_extension_bulkhead_152mm",
+      "fitted": false,
       "mass_g": 7.0,
       "cad_ref": [
         "rpsma_bulkhead_extension_jack"
@@ -270,6 +273,7 @@
     },
     {
       "name": "radio_cable_jst_gh_6p",
+      "fitted": false,
       "mass_g": 2.0,
       "z_above_tail": 230.0,
       "length": 40,
@@ -337,9 +341,9 @@
     },
     {
       "name": "nose_ballast_M3_nuts_epoxy",
-      "mass_g": 51.0,
+      "mass_g": 48.0,
       "cad_ref": "nose_ballast_M3_nuts",
-      "note": "about 145 M3 nuts (0.33 g each) + 3 g epoxy in the nose tip. 46 g since the multi-flight changes (replaceable legs, thicker servo housings) put ~35 g at the tail; 51 g since the telemetry radio, its antenna and cradles put ~43 g aft of the CG (46 g would leave +0.67 cal with the F35 and an empty bay, a balance point 0.9 mm behind the 640 mm limit). 51 g: +0.72..+0.84 cal with the F35, as before. The balance test (BUILD_GUIDE) sets the real amount"
+      "note": "about 136 M3 nuts (0.33 g each) + 3 g epoxy in the nose tip. 46 g since the multi-flight changes (replaceable legs, thicker servo housings) put ~35 g at the tail; 51 g with the telemetry radio, its antenna and extension (~32 g aft of the CG); 48 g since the radio was left out for now (its cradle and antenna mount stay): +0.72..+0.84 cal with the F35, as before. Fitting the radio later: back to 51 g and redo the balance test. The balance test (BUILD_GUIDE) sets the real amount"
     },
     {
       "name": "glue_tape_paint_allowance",

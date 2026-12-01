@@ -32,8 +32,8 @@ Keep a notebook: date, test, result, battery voltage, firmware version (`status`
 | A19 | **Leg break test** (two **spare** legs and `tool_leg_test_block`) | clamp the block in a vice, slide a spare leg onto its tongue and bolt it as on the rocket; pull at the foot with a luggage scale, at right angles to the leg, until it breaks: the first leg **outward** (along the span), the second **sideways** (across the fin) | it breaks **at the top of the post** at about **7.5 kg outward** and **11.5 kg sideways**. Anything from 4 to 10 kg outward and 6 to 16 kg sideways is fine. **Stronger than 10 / 16 kg: do not fly legs from that print** (they could crack the fin can's servo housing before breaking): reduce `fins.leg.post_mm` in `design.json` by 10 %, rebuild the CAD and test again. Weaker than 4 / 6 kg: poor layer bonding, print them hotter and slower |
 | A20 | **Drop test** | the complete rocket as it lands: battery in, hatch shut, parachute packed, nose on, a 49 g dummy in the motor bore (a spent F35 case weighs about 49 g); hold it upright by the nose and drop it **feet-first from 1.4 m** (= the 5.2 m/s landing) onto grass, 5 times; then 5 times tilted 20° | no crack anywhere on the fin can, its servo housings or the tabs; `center` still lines the tabs up; the hatch still shut. A tilted drop may break a leg: that is what the legs are for (swap it and note it) |
 | A21 | **Battery hatch** | fit and remove the door 10 times and swap the pack; slide the rocket along the whole launch rod with the door shut; with the door open, `status` over USB through the hatch with the angled cable | the door lies flat with no visible gap and does not rattle when locked; a pack swap takes under a minute without tools; the rod passes the door without touching it; USB works through the hatch. Do A4 again with the door shut: the hatch must not leak |
-| A22 | **Radio set-up** | each radio in turn on the laptop's USB: Mission Control → Radio link → **Set up a radio (UK settings)…** | the table it shows after the restart reads network ID **75** and transmit power **8** on **both** radios |
-| A23 | **Radio link** (bench) | rocket READY on the bench, ground radio on the laptop, Mission Control → **Connect radio**; 10 min; then `radio test` over USB | frames arrive once a second with **0 lost** in 10 min, "At the rocket: hears this station"; `radio` (USB) shows the ground station heard. During `radio test`: about 55 frames a second, under 2 % lost, and the Airtime line rises by about 29 s |
+| A22 | **Radio set-up** (only once the radio is added) | each radio in turn on the laptop's USB: Mission Control → Radio link → **Set up a radio (UK settings)…** | the table it shows after the restart reads network ID **75** and transmit power **8** on **both** radios |
+| A23 | **Radio link** (bench; only with the radio) | rocket READY on the bench, ground radio on the laptop, Mission Control → **Connect radio**; 10 min; then `radio test` over USB | frames arrive once a second with **0 lost** in 10 min, "At the rocket: hears this station"; `radio` (USB) shows the ground station heard. During `radio test`: about 55 frames a second, under 2 % lost, and the Airtime line rises by about 29 s |
 | A24 | **Camera door** | fit and remove the door 10 times with the camera in, then shake the rocket | the door locks with a quarter turn, sits flat on the tube with no gap and does not rattle; the camera stays put; only the low brow over the lens stands out (about 5 mm) |
 
 ## B. Field tests (no motor)
@@ -44,8 +44,8 @@ Keep a notebook: date, test, result, battery voltage, firmware version (`status`
 | B2 | Pad set-up | rod vertical (spirit level), rocket stands on its four fin feet on the tile, slides freely on the rod |
 | B3 | Full countdown rehearsal: pack, power on in the pad position, wait for READY (double chirp), step back, wait 10 min | READY all the time, no red LED |
 | B4 | Recovery rehearsal: walk out 150 m and find the rocket by the landing beeps | audible at 30 m+ in wind |
-| B5 | **Radio range**: rocket READY standing on its pad (antenna upright), ground radio's antenna upright at head height. Type `radio test` (60 s at the flight rate) and walk away with the laptop, to the far edge of the recovery area for the next flight (500 m for an F35, 150 m for an E20); repeat `radio test` if the minute runs out. At most three tests in the hour before a flight: each uses about 29 s of the rocket's 360 s of airtime an hour | frames still arrive with under 10 % lost at that distance. If not, hold the ground radio up on a 2 m pole and repeat; this is the worst case, rocket and laptop both near the ground, and in flight the rocket is high up |
-| B6 | Landing prediction: before a flight, type the wind (speed, and the direction it comes from) into Mission Control's Landing prediction panel | the predicted landing point and search ring fall inside the recovery area |
+| B5 | **Radio range** (only with the radio): rocket READY standing on its pad (antenna upright), ground radio's antenna upright at head height. Type `radio test` (60 s at the flight rate) and walk away with the laptop, to the far edge of the recovery area for the next flight (500 m for an F35, 150 m for an E20); repeat `radio test` if the minute runs out. At most three tests in the hour before a flight: each uses about 29 s of the rocket's 360 s of airtime an hour | frames still arrive with under 10 % lost at that distance. If not, hold the ground radio up on a 2 m pole and repeat; this is the worst case, rocket and laptop both near the ground, and in flight the rocket is high up |
+| B6 | Landing prediction (only with the radio): before a flight, type the wind (speed, and the direction it comes from) into Mission Control's Landing prediction panel | the predicted landing point and search ring fall inside the recovery area |
 
 ## C. Flight programme
 
@@ -64,7 +64,7 @@ normally. A D20 only reaches about 14 m: the canopy would open with only a few m
 
 | Flight | Motor | Settings | Why | Simulated apogee | Go to the next flight when |
 |---|---|---|---|---|---|
-| 1 | TSP E20-0 in the 24 mm adapter (`motor 2`), **no payload** | `tabs 0` (TVC only) | proves launch detect, TVC, apogee detection, latch, parachute, landing, logging and the live radio, with as few active parts as possible | ≈ 47 m (36–60 m) | deploy within 1 s of apogee; tilt in boost < 10°; rocket undamaged; the log matches the simulation (`kestrel_link.py plot`); Mission Control showed the flight live and merged the full log afterwards |
+| 1 | TSP E20-0 in the 24 mm adapter (`motor 2`), **no payload** | `tabs 0` (TVC only) | proves launch detect, TVC, apogee detection, latch, parachute, landing and logging (and the live radio, if fitted), with as few active parts as possible | ≈ 47 m (36–60 m) | deploy within 1 s of apogee; tilt in boost < 10°; rocket undamaged; the log matches the simulation (`kestrel_link.py plot`, or **Get log over USB** in Mission Control); with the radio, Mission Control also showed the flight live and merged the full log afterwards |
 | 2 | TSP E20-0 in the adapter, no payload | `tabs 1` | first flight with the fin tabs: roll hold and coast steering | ≈ 47 m | as flight 1, plus roll rate in boost < 60 °/s and no tab oscillation in the log |
 | 3+ | **TSP F35-0** (`motor 5`, F35 retainer) | `tabs 1` | **the mission** | **157 m** nominal (calm, 25 g payload); Monte Carlo 135–200 m (5–95 %) | |
 
@@ -74,10 +74,10 @@ roll with the tabs off, up to about 140 °/s in boost, which the TVC handles.)
 Recovery area: at least 500 m clear downwind for an F35 in winds up to 6 m/s (simulated 95th-percentile drift
 282 m, farthest 432 m), or 250 m if you fly it only in 3 m/s or less (farthest 183 m); 150 m for an E20 (up to
 6 m/s: 95th percentile 67 m, farthest 101 m; flights 1–2 in 3 m/s or less: farthest 68 m) and 50 m for a D20.
-Mission Control's landing prediction shows where it is heading during the flight.
+With the radio fitted, Mission Control's landing prediction shows where it is heading during the flight.
 
 After every flight: download and plot the log (USB through the battery hatch; in Mission Control **Get log over USB**
-merges it with the radio recording), compare apogee, deploy time, tilt and roll with the simulation, check the gimbal pivots, the tab hinges and the latch for wear, look for cracks at the
+loads it into the replay, and merges it with the radio recording if the radio is fitted), compare apogee, deploy time, tilt and roll with the simulation, check the gimbal pivots, the tab hinges and the latch for wear, look for cracks at the
 top of each leg's post and round each fin tip (the servo housing), swap a cracked leg, swap in a charged pack,
 `status` before packing again. A leg that broke on landing did its job; a crack in a servo housing did not: stop
 and repair the fin can before flying again.
@@ -95,6 +95,6 @@ and repair the fin can before flying again.
 - Wind above the limit for this flight (3 m/s for flights 1 and 2, 6 m/s afterwards, 9 m/s ever), or gusts you
   would not fly a kite in; or more wind than the recovery area allows (F35: about 46 m of drift for every 1 m/s
   of wind).
-- (Not a stop on its own: no radio link. The flight computer logs everything to its own memory whatever the radio
-  does, and nothing the radio receives changes the flight.)
+- (With the radio fitted, not a stop on its own: no radio link. The flight computer logs everything to its own
+  memory whatever the radio does, and nothing the radio receives changes the flight.)
 - People, livestock, power lines or buildings inside the recovery area.

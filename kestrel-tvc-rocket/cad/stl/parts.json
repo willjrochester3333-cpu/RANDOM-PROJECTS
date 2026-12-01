@@ -2,7 +2,7 @@
  {
   "name": "nose_cone",
   "qty": 1,
-  "note": "Print tip-up, 3 walls, 10% gyroid, no supports (the bulkhead is a 45 deg cone). Slides over the top insert; the latch bolt clicks into its hole. Ballast (about 90 M3 nuts + epoxy) goes into the tip through the hole in the bulkhead",
+  "note": "Print tip-up, 3 walls, 10% gyroid, no supports (the bulkhead is a 45 deg cone). Slides over the top insert; the latch bolt clicks into its hole. Ballast (about 136 M3 nuts + epoxy) goes into the tip through the hole in the bulkhead",
   "group": "rocket",
   "part": "nose",
   "volume_mm3": 27380.969620846416,

@@ -5,6 +5,11 @@ telemetry radio**, the flight events as they happen (liftoff, burnout, apogee, p
 **where it will land**, the steering (nose direction, motor gimbal, the four fin tabs), the rocket's systems, the
 radio link's health, strip charts, and a recorder that keeps every flight for replay on the same 3D map.
 
+**The rocket is built without the telemetry radio for now** (its cradle, antenna mount and the board's socket are
+ready, so it can be added later: BUILD_GUIDE §6). Without it, Mission Control is used after the flight: **Connect
+USB** → **Get log over USB** loads the whole 500 Hz flight into the replay, with every event, chart and the 3D map.
+The parts that need the radio are marked below: the live view during the flight and the live landing prediction.
+
 | File | What it is |
 |---|---|
 | `kestrel_mission_control.html` | **Use this one at the launch field.** One self-contained file (three.js and the demo flight built in): works without internet, from a laptop or a USB stick. Open it in **Chrome or Edge** to use USB |
@@ -17,7 +22,7 @@ radio link's health, strip charts, and a recorder that keeps every flight for re
 
 ## What it can show
 
-- **Live over the radio** (Chrome or Edge, offline file): plug the ground radio into the laptop's USB, press
+- **Live over the radio** (needs the optional radio; Chrome or Edge, offline file): plug the ground radio into the laptop's USB, press
   **Connect radio** and choose its port. As soon as the rocket is switched on its frames arrive (1 a second on the
   pad, **50 motion frames + 5 status frames a second from liftoff to landing**), the flight appears on the map and
   follows the rocket live. See [Live radio link](#live-radio-link) below.
@@ -52,8 +57,8 @@ values.
 
 ## Live radio link
 
-The rocket carries a **Holybro SiK V3 433 MHz** radio on the flight computer's radio socket; its twin plugs into the
-laptop by USB. Set **both** radios up once, before the rocket's radio is built in: **Set up a radio (UK settings)…**
+Once the optional radio is added, the rocket carries a **Holybro SiK V3 433 MHz** radio on the flight computer's
+radio socket; its twin plugs into the laptop by USB. Set **both** radios up once, before the rocket's radio is built in: **Set up a radio (UK settings)…**
 in the Radio link panel (one radio on USB at a time). It sets the transmit power to 8 dBm (about 6 mW e.r.p. with
 the 2 dBi antennas, inside the UK's 10 mW licence-free limit) and both radios' network ID to 75, saves and
 restarts the radio; everything else stays at the SiK defaults.
@@ -80,10 +85,11 @@ plus the link statistics). Every radio flight is also kept under **Flights**; `f
 
 ## Landing prediction
 
-The **Landing prediction** panel says where the rocket will come down, as a distance and bearing from the pad, a
-latitude/longitude you can copy (for a phone map), and an orange search ring on the 3D map:
+It forecasts from the rocket's live frames, so it needs the optional radio. The **Landing prediction** panel says
+where the rocket will come down, as a distance and bearing from the pad, a latitude/longitude you can copy (for a
+phone map), and an orange search ring on the 3D map:
 
-- **On the pad**: from the motor's expected apogee (41 m on the E20, 157 m on the F35, calm air; the motor comes
+- **On the pad**: from the motor's expected apogee (45 m on the E20, 168 m on the F35, calm air; the motor comes
   from the rocket's status frames, or from a log's session line) and the wind you type in before launch: its speed
   **measured at head height** (a hand-held meter), and the direction it comes **from**. With no wind typed in it
   assumes calm, and is then no use: type it in.

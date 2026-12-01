@@ -29,7 +29,7 @@ using namespace kestrel;
 
 namespace {
 
-constexpr uint16_t kFwVersion = 300;            // 3.00 (board v3: SiK telemetry radio on UART1, live frames to Mission Control)
+constexpr uint16_t kFwVersion = 301;            // 3.01 (3.00 + tables for the rocket without the radio fitted)
 constexpr uint32_t kScratchMagic = 0x4B53u;     // watchdog scratch tag ("KS")
 constexpr float kPadTiltWarnDeg = 20.0f;        // pad rod tilt is 0-15 deg by design
 

@@ -682,8 +682,8 @@ class RadioSession {
    rate. The wind grows with height (1/7 power law over open ground, as in the simulator), so a wind measured at one
    height is turned into the average wind over the rest of the fall. Accuracy against 120 simulated flights:
    docs/SIMULATION_REPORT.md section 5b (ground/prediction_test/ re-runs it).                                     */
-const NOMINAL_APOGEE = { 0: 14, 2: 41, 5: 157 };   // motor index -> apogee (m) for D20, E20, F35: straight up, calm air, 25 g payload (firmware/tools/gen_motor_db.py)
-const NOMINAL_APOGEE_T = { 0: 2.2, 2: 3.9, 5: 6.4 };   // ... and the time from lift-off to apogee (s)
+const NOMINAL_APOGEE = { 0: 16, 2: 45, 5: 168 };   // motor index -> apogee (m) for D20, E20, F35: straight up, calm air, 25 g payload (firmware/tools/gen_motor_db.py)
+const NOMINAL_APOGEE_T = { 0: 2.3, 2: 4.0, 5: 6.6 };   // ... and the time from lift-off to apogee (s)
 const DESCENT_DEFAULT = 5.2;                        // m/s under the 36 in canopy (Monte Carlo mean landing speed)
 const WIND_ENTERED_H = 2.0;                         // the wind you type is measured at head height (m)
 const WIND_EXP = 1 / 7;

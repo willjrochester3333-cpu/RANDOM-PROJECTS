@@ -1,23 +1,24 @@
 # Build guide (KESTREL-2, no soldering)
 
 Everything electrical is either assembled by JLCPCB or plugs together: servo plugs, the Pico 2 WH on its sockets,
-the LiPo balance plug, the U.FL antenna lead, the radio's 6-pin cable and its antenna lead. You will print, cut, drill,
-glue and screw.
+the LiPo balance plug and the U.FL antenna lead (and, if you add the telemetry radio later, its 6-pin cable and antenna
+lead). You will print, cut, drill, glue and screw.
 
 The rocket comes apart into **three parts**:
 
 | Part | What is in it |
 |---|---|
-| **1. Bottom** | fin can (4 normal 4 mm fins with a 15 mm band along the bottom that holds the tab servo, 17 mm round the servo, and a control tab at the trailing edge), 4 replaceable legs bolted under the fin tips, the TVC module (motor gimbal + 2 servos), the camera (inside, behind a door with a lens port), the telemetry radio and its antenna, the avionics bay (flight computer, battery behind a hatch, GPS antenna) and its coupler |
+| **1. Bottom** | fin can (4 normal 4 mm fins with a 15 mm band along the bottom that holds the tab servo, 17 mm round the servo, and a control tab at the trailing edge), 4 replaceable legs bolted under the fin tips, the TVC module (motor gimbal + 2 servos), the camera (inside, behind a door with a lens port), the telemetry radio's cradle and antenna mount (the radio itself is left out for now: it can drop in later), the avionics bay (flight computer, battery behind a hatch, GPS antenna) and its coupler |
 | **2. Middle** | payload bay with a hinged, lockable door · a wall · the parachute bay (spring, piston, parachute, shock cord) · the release latch with its servo at the very top |
-| **3. Nose cone** | printed, with about 51 g of ballast (M3 nuts set in epoxy) in its tip; the spring pushes it off when the release servo pulls the latch bolt |
+| **3. Nose cone** | printed, with about 48 g of ballast (M3 nuts set in epoxy) in its tip; the spring pushes it off when the release servo pulls the latch bolt |
 
 Time: roughly 35 h of printing for the rocket, 20 h for the launch pad and 6 h for the two drill guides
 (estimates from the part volumes, depending on your printer), plus two weekends of building. **Order the PCB
 first**: it takes 1–3 weeks to arrive.
 
 Pictures that help: `cad/renders/rocket_exploded.png` (all parts), `tvc_module.png` and
-`tvc_module_assembly_steps.png` (TVC), `camera_radio_cutaway.png` (camera, radio and antenna),
+`tvc_module_assembly_steps.png` (TVC), `camera_radio_cutaway.png` (camera, radio cradle and antenna mount;
+`camera_radio_cutaway_radio_fitted.png` shows them with the radio and its antenna in),
 `avbay_cutaway.png`, `release_latch_cutaway.png`, `payload_bay_open.png`,
 `fin_tab_closeup.png`, `fin_servo_cutaway.png` (a fin cut open: servo, horn, tab, lead), `launch_pad.png`. Open
 `cad/kestrel.blend` in Blender 4 to turn any part around: scene 1 shows the complete rocket, the same rocket cut
@@ -33,10 +34,10 @@ Look down on the rocket from the nose. Angles go **anticlockwise**, exactly as i
 | Angle | Name used below | What is there |
 |---|---|---|
 | 0° | **door side** | payload door (middle part), one av-bay screw |
-| 30° | | inside: the radio antenna, standing up through the av-bay |
+| 30° | | inside: the antenna mount (and, if the radio is fitted, its antenna standing up through the av-bay) |
 | 45° | **fin 1** | the fin with a small raised **pip** near its root, on both faces |
 | 90° | **lug side** | the two launch lugs (the upper one on the middle part), one middle-part joint screw, one tail screw, the **battery hatch** |
-| 122° | | inside: the telemetry radio in its cradle |
+| 122° | | inside: the telemetry radio's cradle |
 | 135° | fin 2 | |
 | 180° | | the other av-bay screw; inside: the release-servo lead |
 | 225° | fin 3 | |
@@ -211,43 +212,32 @@ goes straight into a servo horn glued inside the tab. The tab turns exactly as f
    point of the whole tail: after a hard landing the leg breaks there and the fin can and servo are untouched. A new
    leg is a one-screw swap: keep two spare legs and two spare screws and nuts in the field box.
 
-## 6. Camera, radio and antenna (the bay between the TVC module and the av-bay)
+## 6. Camera, radio cradle and antenna mount (the bay between the TVC module and the av-bay)
 
 The 84 mm of tube between the top of the TVC module and the bottom of the av-bay holds three things
 (`cad/renders/camera_radio_cutaway.png`): the **camera** in a cradle behind the camera door (camera side, 270°), the
-**telemetry radio** in its cradle (122°) and the **antenna mount** (30°), from which the radio's antenna stands up
-through a channel in the av-bay sled. Nothing sticks out of the rocket except the camera door's low brow. All three
-cradles are glued in through the **top** of the bottom tube with the av-bay still out (the TVC module can already be
-in). Use a stick marked with the depth to push each one down, and slow (30-minute) epoxy on the faces that touch
-the tube.
+**radio cradle** (122°) and the **antenna mount** (30°). The telemetry radio itself is **left out for now**: its cradle
+and antenna mount go in anyway, because they can only be glued in easily now, so that the radio can drop in later
+(see "Adding the radio later" below; `camera_radio_cutaway_radio_fitted.png` shows it in). Nothing sticks out of the
+rocket except the camera door's low brow. All three are glued in through the **top** of the bottom tube with the
+av-bay still out (the TVC module can already be in). Use a stick marked with the depth to push each one down, and
+slow (30-minute) epoxy on the faces that touch the tube.
 
-1. **Set up both radios first**, before the rocket's radio goes in: open Mission Control
-   (`ground/kestrel_mission_control.html`, Chrome or Edge), plug **one** radio into the laptop's USB and press
-   **Set up a radio (UK settings)…** in the Radio link panel, then the other radio. Each one is set to network ID 75
-   and 8 dBm (about 6 mW e.r.p. with its 2 dBi antenna, inside the UK's 10 mW limit; see
-   [SAFETY_AND_LEGAL.md](SAFETY_AND_LEGAL.md#radio)), saved and restarted. Put a sticker on the rocket's radio. The
-   link between the two is checked on the bench once the rocket is built (test plan A23).
-2. **Camera cradle:** dry-fit it first. Push it down the tube from the top, turn it to the camera side and slide it
+1. **Camera cradle:** dry-fit it first. Push it down the tube from the top, turn it to the camera side and slide it
    down until its open front lines up with the 25 × 46 mm camera window (look through the window): its rim sits
    behind the window's top edge, its catch below the window. Epoxy the curved saddle round the window, push it
    against the wall from inside (reach through the window) and keep it there until the epoxy has set.
-3. **Antenna mount** (30°): epoxy its saddle and push it down on the 30° line until the **top of its shelf is 136 mm
+2. **Antenna mount** (30°): epoxy its saddle and push it down on the 30° line until the **top of its shelf is 136 mm
    below the tube's top end** (the stick). Hold it against the wall until the epoxy has set.
-4. **Radio cradle** (122°): first thread **two 150 × 2.5 mm cable ties**, one through each pair of slots in its back
+3. **Radio cradle** (122°): first thread **two 150 × 2.5 mm cable ties**, one through each pair of slots in its back
    plate: in through one slot from the flat back of the plate, out through the slot beside it, so that each tie makes a
    loose loop on the open side of the cradle, round the space where the radio will sit; close each tie loosely behind
-   the plate. Epoxy the curved ends of the two side rails (the faces that touch the tube), push the cradle down on the 122°
-   line until the **underside of its floor is 180 mm below the tube's top end**, and hold it against the wall until the
-   epoxy has set. The fin-2 tab lead runs up the tube wall here: let it lie flat against the wall between the cradle's
-   rails (it passes behind the radio).
-5. **Radio:** drop the rocket's radio into the cradle from the top, **antenna socket up**, through both cable-tie loops;
-   pull the ties tight with long-nose pliers (they pull the radio against the back plate) and trim them. Plug the radio's 6-pin cable into the radio now (its other
-   end goes to the flight computer in section 7) and leave it hanging out of the top of the tube.
-6. **Antenna lead:** screw the extension's plug onto the radio's antenna socket, finger-tight. Push the extension's
-   other end, the **bulkhead socket**, up through the hole in the antenna mount's shelf from below, and screw its nut
-   down on top of the shelf with a small spanner. Loop the spare cable loosely beside the radio. Screw the antenna onto
-   the bulkhead socket, **straight up** (its hinge straight): it stands up the tube on the 30° line.
-7. **Camera:** charge it and set it recording (or loop recording) at the field, then slide it into the cradle through
+   the plate. Do this now even though the radio is not going in yet: threading the slots 180 mm down the tube once
+   the cradle is glued in would be fiddly, and with the loops ready the radio just drops in later. Epoxy the curved ends of the two side rails (the
+   faces that touch the tube), push the cradle down on the 122° line until the **underside of its floor is 180 mm below
+   the tube's top end**, and hold it against the wall until the epoxy has set. The fin-2 tab lead runs up the tube
+   wall here: let it lie flat against the wall between the cradle's rails (it passes behind the radio's place).
+4. **Camera:** charge it and set it recording (or loop recording) at the field, then slide it into the cradle through
    the window, **lens outwards**: the cradle tilts it 30° down. Fit the camera door like the battery hatch (section
    7, step 9): hooks into the top of the window behind the cradle's rim, swing the bottom in, turn the coin slot
    horizontal to lock. The lens looks out of the port under the brow. To fit the latch, push the knob through the
@@ -255,14 +245,41 @@ the tube.
    **down when the coin slot is horizontal** (horizontal = locked).
 
 The servo leads coming up from the TVC module and the fins run up the tube wall past the cradles and cross over
-their tops into the av-bay; tuck them against the wall, clear of the camera window and the antenna.
+their tops into the av-bay; tuck them against the wall, clear of the camera window and the antenna mount.
+
+### Adding the radio later (optional)
+
+What it adds: the live view and the live landing prediction in Mission Control during a flight (without it, the
+full flight log comes over USB after landing). Parts: shopping list section 1b (radio pair, antenna, extension lead),
+a small adjustable spanner and an ordinary micro-USB cable. Firmware 3.01 needs no change for it.
+
+1. **Set up both radios first**, before the rocket's radio goes in: open Mission Control
+   (`ground/kestrel_mission_control.html`, Chrome or Edge), plug **one** radio into the laptop's USB and press
+   **Set up a radio (UK settings)…** in the Radio link panel, then the other radio. Each one is set to network ID 75
+   and 8 dBm (about 6 mW e.r.p. with its 2 dBi antenna, inside the UK's 10 mW limit; see
+   [SAFETY_AND_LEGAL.md](SAFETY_AND_LEGAL.md#radio)), saved and restarted. Put a sticker on the rocket's radio.
+2. **Take the av-bay out** (end of section 7) so the top of the bottom tube is open.
+3. **Radio:** drop the rocket's radio into the cradle from the top, **antenna socket up**, through both cable-tie loops;
+   pull the ties tight with long-nose pliers (they pull the radio against the back plate) and trim them. Plug the
+   radio's 6-pin cable into the radio and leave its other end hanging out of the top of the tube.
+4. **Antenna lead:** screw the extension's plug onto the radio's antenna socket, finger-tight. Push the extension's
+   other end, the **bulkhead socket**, up through the hole in the antenna mount's shelf from below, and screw its nut
+   down on top of the shelf with a small spanner. Loop the spare cable loosely beside the radio. Screw the antenna onto
+   the bulkhead socket, **straight up** (its hinge straight): it stands up the tube on the 30° line.
+5. **Refit the av-bay** (section 7, steps 7–8): plug the radio's 6-pin cable into the **RADIO** socket and slide the
+   av-bay down with the antenna going into its channel.
+6. **Ballast and balance:** the radio, antenna and lead add about 32 g, most of it behind the balance point. Pour **about 9 more
+   M3 nuts (3 g, for 51 g in all)** into the nose tip through the fill hole in its bulkhead, fix them with a few drops
+   of slow epoxy (section 9, step 0) and redo the balance check with the bay empty (section 12).
+7. Bench and field tests for the radio: test plan A23 and B5. Then the radio commands in section 10, step 12.
 
 ## 7. Avionics bay
 
 The av-bay is the **coupler** (a tube with a bulkhead on top: the payload-bay floor) with the **sled** inside it.
 
 1. **Board on the sled:** 3 × M2.5 × 8 self-tapping screws into the standoffs (the fourth corner, beside the radio
-   socket, rests on a plain pad). The servo headers point down (towards the tail), the U.FL GPS connector up.
+   socket, rests on a plain pad; the socket stays empty until a radio is added). The servo headers point down
+   (towards the tail), the U.FL GPS connector up.
 2. **Pico 2 WH** into its two sockets, USB connector up (as printed on the board).
 3. **GPS antenna:** stick the 15 × 15 mm patch, **ceramic side up**, on the U-shaped platform at the top of the
    sled (double-sided tape on the two arms and the back bar). Its lead goes down through the open middle of the U to
@@ -278,12 +295,12 @@ The av-bay is the **coupler** (a tube with a bulkhead on top: the payload-bay fl
 6. Push an M3 nut into each of the two pockets at the bottom of the sled. Slide the sled into the coupler from
    below; the slot in the coupler wall must line up with the power switch and the LEDs.
 7. Feed the six servo leads coming up out of the bottom tube (TVC 1–2, tabs 4–7) through the big hole in the sled
-   disc and plug each into its numbered port (signal wire, orange/yellow, towards the board edge marked `S`). Feed the
-   **radio's 6-pin cable** up the same way and plug it into the **RADIO** socket (J7, the small white socket in the
-   bottom corner beside port 1) until it clicks; it only fits one way round.
+   disc and plug each into its numbered port (signal wire, orange/yellow, towards the board edge marked `S`). If the
+   radio is fitted, feed its **6-pin cable** up the same way and plug it into the **RADIO** socket (J7, the small
+   white socket in the bottom corner beside port 1) until it clicks; it only fits one way round.
 8. Slide the coupler (with the sled) into the top of the bottom tube until its band sits on the tube end, the
-   small notch in the band on the lug side. Line it up before it goes in: the **antenna** standing up on the 30° line
-   must slide into the round channel through the sled, so go slowly and look in from above. Fix it with **2 × M3 radial screws** (door side and 180°) through tube
+   small notch in the band on the lug side. If the radio is fitted, line it up before it goes in: the **antenna**
+   standing up on the 30° line must slide into the round channel through the sled, so go slowly and look in from above. Fix it with **2 × M3 radial screws** (door side and 180°) through tube
    and coupler into the sled's nuts. Through the switch slot you can now see the green/red LEDs and reach the
    power switch with a toothpick.
 9. **Battery hatch:** press the latch **cam** onto the knob's square end (knob pushed through the door from
@@ -302,8 +319,8 @@ the charger. The Pico's own USB socket is just above the pack: plug in an angled
 leave the plug towards the hatch: see the shopping list) to download the log or change settings.
 
 To take the av-bay out for repairs: remove the hatch door and the middle part (section 8), remove the two av-bay
-screws and slide the av-bay up out of the tube (straight up: the antenna stays in its channel until the sled is clear
-of it). The tab extensions and the radio cable give the leads enough slack.
+screws and slide the av-bay up out of the tube (straight up: with the radio fitted, the antenna stays in its channel
+until the sled is clear of it). The tab extensions (and the radio cable) give the leads enough slack.
 
 ## 8. Middle part: release latch, wall, payload bay, joint
 
@@ -341,12 +358,12 @@ is allowed (the simulator flew the whole 0–50 g range).
 ## 9. Recovery
 
 0. **Nose ballast (once):** the thick servo bands, the replaceable legs and their bolts put weight at the tail, so
-   the nose carries **about 51 g of ballast**: roughly 145 M3 nuts (0.33 g each, two 100-packs) and 3 ml of epoxy. Hold the nose cone tip-down and
-   pour the nuts in through the 14 mm hole at the top of its conical bulkhead (beside the cord bar); they settle
-   into the tip. Tape over the hole for now and do the balance check (section 12) **with the payload bay empty**,
-   adding or removing nuts until it passes. Then, still tip-down, pour 3 ml of 30-minute epoxy through the hole
-   onto the nuts and leave it tip-down until it has cured. Leave the hole open afterwards: it also lets the nose
-   breathe.
+   the nose carries **about 48 g of ballast**: roughly 136 M3 nuts (0.33 g each, two 100-packs) and 3 ml of epoxy
+   (51 g if the radio is added later). Hold the nose cone tip-down and pour the nuts in through the 14 mm hole at
+   the top of its conical bulkhead (beside the cord bar); they settle into the tip. Tape over the hole for now and
+   do the balance check (section 12) **with the payload bay empty**, adding or removing nuts until it passes. Then,
+   still tip-down, pour 3 ml of 30-minute epoxy through the hole onto the nuts and leave it tip-down until it has
+   cured. Leave the hole open afterwards: it also lets the nose breathe.
 1. Shock cord: Kevlar from the wall's bridge (step 8.4), up through the notch in the **spring piston**,
    30 cm of Kevlar, the elastic section, a swivel with the **parachute's shroud lines**, then on to the bar inside
    the nose cone's conical bulkhead (reach in from the open end with long tweezers, tie a bowline, then a drop of CA).
@@ -384,11 +401,12 @@ is allowed (the simulator flew the whole 0–50 g range).
 11. Choose the motor: `motor` lists them, `motor 5` selects the TSP-F35 (the mission; the TVC gains and the backup
     deploy timer depend on it), `motor 2` the TSP-E20 for the first two flights (test plan flights 1 and 2) and
     `motor 0` the TSP-D20 (optional, not in the flight programme). `save`.
-12. **Radio:** `radio` shows the frames sent, the airtime used in the last hour and the radio's own link report;
-    with Mission Control connected to the ground radio (**Connect radio**) the rocket's frames arrive once a second
-    on the pad and the Radio link panel shows the signal at both ends. `radio test` sends 60 s of the in-flight rate
-    (55 frames a second) for the range test (test plan B5). `radio off` + `save` silences it; `radio on` turns it
-    back on (on by default).
+12. **Radio (only once a radio is fitted):** `radio` shows the frames sent, the airtime used in the last hour and the
+    radio's own link report; with Mission Control connected to the ground radio (**Connect radio**) the rocket's
+    frames arrive once a second on the pad and the Radio link panel shows the signal at both ends. `radio test` sends
+    60 s of the in-flight rate (55 frames a second) for the range test (test plan B5). `radio off` + `save` silences
+    it; `radio on` turns it back on (on by default). Without a radio the frames go to the empty socket and nothing
+    happens: there is nothing to set.
 
 ## 11. Launch pad
 
@@ -415,9 +433,9 @@ Always **"-0" (plugged) motors**. Check that the penny washer is still in the to
   hold it.
 
 With the motor in, the parachute packed and the payload loaded, balance the rocket on a finger or a string:
-**the balance point must be no further than 640 mm from the nose tip** (design with the F35 and the 51 g of nose
-ballast: 634 mm with 25 g of payload, 638 mm with an empty bay, 631 mm with 50 g; stability margin +0.72 to +0.84
-calibres at lift-off, +0.91 to +1.02 at burn-out, so it still flies if the TVC and tabs do nothing; with the E20 or
+**the balance point must be no further than 640 mm from the nose tip** (design with the F35 and the 48 g of nose
+ballast, no radio: 634 mm with 25 g of payload, 638 mm with an empty bay, 631 mm with 50 g; stability margin +0.72 to +0.84
+calibres at lift-off, +0.91 to +1.03 at burn-out, so it still flies if the TVC and tabs do nothing; with the E20 or
 D20 in the adapter it balances 1–4 mm further forward). The empty bay with the F35 is the closest to the limit: if
 it balances further back, add M3 nuts through the fill hole in the nose bulkhead and fix them with a few drops of
 epoxy (section 9, step 0). A fin can or legs that print heavier than the estimated 164 g and 4 × 5 g need more

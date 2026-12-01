@@ -40,7 +40,8 @@ The seven servo PWM pins sit on PWM slices 1, 3, 4, 6 and 7 (all at 50 Hz); GP12
 GP13 but is driven as a plain GPIO, so there is no conflict. The GPS PPS and IMU interrupt lines of v1 were not
 used by the firmware and gave their pins to the new servo ports.
 
-**What changed in v3 (radio).** The v2 Qwiic socket (J7) and its two I²C pull-ups (R35, R36) are gone; in their
+**What changed in v3 (radio).** (The radio itself is left out for now: the socket stays empty until one is added.)
+The v2 Qwiic socket (J7) and its two I²C pull-ups (R35, R36) are gone; in their
 place, in the bottom-left corner, is a vertical 6-pin JST-GH socket (JST BM06B-GHS-TBT, LCSC C189892) wired like a
 Pixhawk TELEM port, so a standard SiK telemetry radio plugs in with the cable it comes with. The radio draws about
 100 mA when it transmits, from VSYS (≈ 4.7 V after the Schottky; the SiK radio takes 5 V and regulates its own

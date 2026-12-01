@@ -23,10 +23,10 @@ Deliver between **15:30 and 16:00 GMT, Mon 23 Nov 2026**. Keep testing and adjus
 | R15 | Shopping list: mostly Amazon UK; UK or large international brands, except unbranded servos, camera, parachute (~£270) | Q&A |
 | R16 | Ground screen that runs live during the flight: everything about the rocket (parachute out, apogee reached…), a 3D map of where it is, and the 3D movement saved for replay | Mon 19:20 |
 | R17 | **A multiple-flight rocket** ("that is its purpose"): replaceable legs (user prints them in extra-tough PLA), stronger servo housings, battery out and USB without taking the rocket apart (door with no gaps), full package accepted at ~170 m with 46 g of nose ballast | Wed |
-| R18 | **Live radio link** to the flying rocket on Mission Control with all the live data and "lots and lots of packets a second" for analysis later: SiK 433 MHz pair, PCB v3 (radio socket replaces the Qwiic port) | Fri 27 Nov (user's choices: "SiK 433 + PCB v3", "Radio replaces Qwiic") |
+| R18 | **Live radio link** to the flying rocket on Mission Control with all the live data and "lots and lots of packets a second" for analysis later: SiK 433 MHz pair, PCB v3 (radio socket replaces the Qwiic port) | Fri 27 Nov (user's choices: "SiK 433 + PCB v3", "Radio replaces Qwiic") ; **deferred Tue 1 Dec** ("leave the radio out then"; "Keep the mounts": cradle, antenna mount and board socket stay, radio optional) |
 | R19 | Camera hidden to cut drag: **inside, behind a flush port, looking 30° down** | Fri 27 Nov ("Inside, flush port", "30° down") |
 | R20 | Smaller first motor that still deploys the parachute easily: **E20 first** (flight 1 TVC only, flight 2 with tabs), D20 hops dropped, then the F35 | Fri 27 Nov ("E20 first") |
-| R21 | **Live landing predictor** (instead of flying to a waypoint, which was declined: command guidance) | Fri 27 Nov |
+| R21 | **Live landing predictor** (instead of flying to a waypoint, which was declined: command guidance); needs the radio, so it waits with R18 | Fri 27 Nov |
 | R22 | A status check of where the rocket is; test everything; at least 200 simulations; work until 08:00 Sat | Fri 27 Nov |
 
 ## Plan / status
@@ -48,6 +48,8 @@ Deliver between **15:30 and 16:00 GMT, Mon 23 Nov 2026**. Keep testing and adjus
 - [x] 15. E20 first (R20): first-flight study (700 flights), test plan, motor table
 - [x] 16. Landing predictor (R21): model, search ring fitted and checked on 120 simulated flights
 - [x] 17. Status check (R22), all docs, final simulation run
+- [x] 18. Radio left out, mounts kept (Tue 1 Dec): mass model "fitted": false, ballast 51 -> 48 g, CAD (radio kept in
+      the fit check only), firmware 3.01 tables, every suite re-run, radio-added check, shopping list and docs
 
 ## Known gaps against the agreed requirements (report them)
 

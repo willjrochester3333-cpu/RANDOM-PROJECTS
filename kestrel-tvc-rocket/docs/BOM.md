@@ -12,8 +12,9 @@ How to read the prices:
   brand or by Amazon. (Product pages on Amazon change too often to link one by one.)
 
 Assumed you already have: a 3D printer that prints PETG, a craft knife, a drill (or pin vice) with 1.3 mm, 2 mm, 3.3 mm and 6 mm bits,
-needle-nose pliers, a small adjustable spanner (the antenna socket's nut), a ruler, sandpaper, an ordinary micro-USB cable (the
-ground radio on the laptop) and a laptop with Chrome or Edge (Mission Control). **No soldering iron is needed.**
+needle-nose pliers, a ruler, sandpaper and a laptop with Chrome or Edge (Mission Control). If you add the telemetry radio
+later, also a small adjustable spanner (the antenna socket's nut) and an ordinary micro-USB cable (the ground radio on the
+laptop). **No soldering iron is needed.**
 
 The same list as a spreadsheet you can tick off as you buy, with the totals worked out:
 [KESTREL-2 Shopping List](https://claude.ai/artifact/KmK2yUFyXcXdKwbsBvGThZ) (private to you unless you share it).
@@ -30,17 +31,23 @@ The same list as a spreadsheet you can tick off as you buy, with the totals work
 | 6a | Micro-USB cable with an **angled** plug, USB-A, 1–2 m: reaches the Pico's socket through the battery hatch. The cable must leave the plug on the side **facing away from the Pico's board** (towards the hatch): StarTech sell an up-angle and a down-angle version, so compare the product photo with your Pico before ordering | 1 | **StarTech.com** A to up-angle micro-B, or A to down-angle micro-B (USBAUB2MD) | [up angle, 2 m (BT Business Direct)](https://www.businessdirect.bt.com/products/startech-com-2m-micro-usb-cable---a-to-up-angle-micro-b-8ZCX.html) · [down angle, 2 m (Rapid)](https://www.rapidonline.com/startech-com-usbaub2md-startech-com-2m-micro-usb-cable-a-to-down-angle-micro-b-71-1981) | ≈ £5 |
 | 6 | 2S LiPo balance charger (skip if you have one) | 1 | SkyRC or ISDT USB-powered 2S/3S balance charger | Amazon UK [search](https://www.amazon.co.uk/s?k=SkyRC+lipo+balance+charger+2S) | ≈ £15–28 |
 
-## 1b. Telemetry radio (live data to Mission Control)
+## 1b. Telemetry radio: left out for now (optional, not in the total)
+
+**Not bought for now.** The rocket is built and flies without it, but its cradle and antenna mount are still printed
+and glued in (BUILD_GUIDE §6) and board v3 keeps its radio socket, so it can be added later: buy R1–R3, fit them,
+plug the radio into the board's radio socket, add **3 g of nose ballast (51 g in all)** and redo the balance test
+(TEST_PLAN A17). The two cable ties that will hold it (row 18c) are bought now and threaded into the cradle before it
+is glued in. Firmware 3.01 needs no change for it. What you miss without it: the live view and the live landing
+prediction in Mission Control during a flight; the full flight log still comes over USB after landing.
 
 | # | Item | Qty | Brand / exact part | Where | Price |
 |---|---|---|---|---|---|
 | R1 | SiK telemetry radio **pair, 433 MHz, the 100 mW version** (each radio has micro-USB and the 6-pin JST-GH socket; the box has the JST-GH 6-pin cable that plugs into the board's radio socket). Set to 8 dBm for the UK with Mission Control's set-up dialog before first use | 1 pair | **Holybro SiK Telemetry Radio V3, 433 MHz, 100 mW** | [Flyingtech](https://www.flyingtech.co.uk/product/holybro-100mw-500mw-telemetry-radio-set-v3/) (UK, ✔ £71.90; choose 433 MHz, 100 mW) · [Unmanned Tech](https://www.unmannedtechshop.co.uk/products/100mw-sik-telemetry-radio-kit-v3-433mhz) (UK, ✔ £52.99, sold out when checked) | £53–72 |
 | R2 | Rocket antenna: a 433 MHz whip with an **RP-SMA** plug, **no longer than 125 mm** (the channel it stands in). Known fit: the 3DR one, 115 mm with a hinged base. The antennas in the Holybro box (2 dBi, RP-SMA) can be used if they are no longer than 125 mm: measure one before ordering this | 1 | **3DR** RF Antenna 433 MHz RP-SMA | [3DR store](https://store.3dr.com/rf-antenna-433mhz-rp-sma/) | price not checked |
 | R3 | RP-SMA extension, RG-316, 152 mm: **bulkhead socket with nut** at one end (it goes through the antenna bracket), plug at the other (onto the radio) | 1 | **Amphenol RF 095-902-536-006** | [Digi-Key UK](https://www.digikey.co.uk/en/products/detail/amphenol-rf/095-902-536-006/13246160) | UK price not readable from here; US distributors list one at about $22–29 ([Techni-Tool](https://techni-tool.com/product/55624-1-095-902-536-006), [TestEquity](https://www.testequity.com/product/55624-1-095-902-536-006); search of 28 Nov 2026) |
-| R4 | Cable ties, 150 × 2.5 mm (hold the radio in its cradle; a 100 mm tie is too short to close round it) | 2 | **HellermannTyton** or any branded pack | Amazon UK [search](https://www.amazon.co.uk/s?k=HellermannTyton+cable+ties+150mm) | ≈ £3 |
 
-The ground radio stays at the launch field with the laptop: it plugs into the laptop's USB (Chrome or Edge) and keeps the
-second antenna from the box. Why this radio, and the UK rules it is set up for: [SAFETY_AND_LEGAL.md](SAFETY_AND_LEGAL.md#radio).
+If you add it: the ground radio stays at the launch field with the laptop: it plugs into the laptop's USB (Chrome or
+Edge) and keeps the second antenna from the box. Why this radio, and the UK rules it is set up for: [SAFETY_AND_LEGAL.md](SAFETY_AND_LEGAL.md#radio).
 
 ## 2. Servos, wiring, linkages
 
@@ -74,6 +81,7 @@ Some SQ12 clones stop recording in 1080p after a while; record in 720p if yours 
 | 17 | Ejection spring 110 × 17.6 mm OD, 1.3 N/mm | 1 (pack of 10) | **RS PRO 121-236** (UK) | [RS Components](https://uk.rs-online.com/web/p/compression-springs/0121236) | ✔ £20.83 for 10 |
 | 18 | 5-minute epoxy | 1 | **Araldite Rapid** | Amazon UK [search](https://www.amazon.co.uk/s?k=Araldite+Rapid) | ≈ £8 |
 | 18b | Slow-setting epoxy, for the nose ballast and for gluing in the camera and radio cradles (where the build guide asks for slow epoxy) | 1 | **Araldite Standard**, 32 g | [RS Components](https://uk.rs-online.com/web/p/adhesives/7560118) | ✔ £8.45 inc. VAT |
+| 18c | Cable ties, 150 × 2.5 mm: threaded into the radio cradle before it is glued in, so the radio can drop in later (a 100 mm tie is too short to close round it) | 2 | **HellermannTyton** or any branded pack | Amazon UK [search](https://www.amazon.co.uk/s?k=HellermannTyton+cable+ties+150mm) | ≈ £3 |
 | 19 | Superglue (CA) | 1 | **Loctite** Super Glue | Amazon UK [search](https://www.amazon.co.uk/s?k=Loctite+super+glue) | ≈ £5 |
 | 20 | Filler primer spray (+ a colour if you like) | 1–2 cans | **Rust-Oleum** filler primer (or Halfords) | Amazon UK [search](https://www.amazon.co.uk/s?k=Rust-Oleum+filler+primer) | ≈ £8–14 |
 | 21 | Tough PLA filament 1.75 mm for the **legs** only (4 + 2 spares ≈ 30 g, printed solid) | — | your own extra-tough PLA | — | — |
@@ -82,9 +90,9 @@ Some SQ12 clones stop recording in 1080p after a while; record in 720p if yours 
 
 Screws used: M2.5 × 8 self-tapping (3, the PCB); M3 × 10–16 + nuts (14: av-bay 2, fin can 2, gimbal pivots 4,
 middle-part joint 2, pad legs 3, rod stop 1; plus 4 if you screw a payload to the bay floor); **M3 × 18 button head
-(ISO 7380) + M3 nut** (4 + 2 spares: one through each leg; assortments often lack this length, so check, ≈ £3); about 145 more M3 nuts
-(0.33 g each, [Fabory](https://www.fabory.com/en-GB/p/01100030001)) as the ≈ 51 g nose ballast; M2 × 6 self-tapping
-(8, tab servos, row 9); the small screws that come with the servos (TVC and release servos); M4 × 16 (4,
+(ISO 7380) + M3 nut** (4 + 2 spares: one through each leg; assortments often lack this length, so check, ≈ £3); about 136 more M3 nuts
+(0.33 g each, [Fabory](https://www.fabory.com/en-GB/p/01100030001)) as the ≈ 48 g nose ballast (about 145 for 51 g if
+you add the radio); M2 × 6 self-tapping (8, tab servos, row 9); the small screws that come with the servos (TVC and release servos); M4 × 16 (4,
 tile clamps) + an M4 thumb screw (rod clamp); M6 × 70 bolt + wing nut (pad tilt); one M10 × 25 mm penny washer
 (burn-through shield on top of the motor). The payload-door hinge pin is a 22 mm piece of your 1.75 mm filament.
 
@@ -121,18 +129,18 @@ rest of the prints.
 | | £ |
 |---|---|
 | 1. Flight computer + electronics (without charger) | ≈ 106 |
-| 1b. Telemetry radio (radio pair + antenna + extension + ties; the antenna and the extension have no UK price yet and are counted at ≈ £15 each, which may be low for the extension: see R3) | ≈ 86–105 |
 | 2. Servos, wiring, linkages | ≈ 39–44 |
 | 3. Camera + card | ≈ 18–21 |
-| 4. Airframe, recovery, consumables (with the slow epoxy and the M3 × 18 leg screws) | ≈ 127–140 |
+| 4. Airframe, recovery, consumables (with the slow epoxy, the M3 × 18 leg screws and the radio cradle's cable ties) | ≈ 130–143 |
 | 5. Launch pad (without controller) | ≈ 24 |
-| **Total** | **≈ £399–439** (≈ £313–334 without the radio) |
+| **Total** | **≈ £316–337** |
 | recommended: a second LiPo and a second PETG spool | + £20 |
 | if you have none of them: charger, launch controller, wind meter | + £59–81 |
+| later, if you add it: 1b. telemetry radio (radio pair + antenna + extension; the antenna and the extension have no UK price yet and are counted at ≈ £15 each, which may be low for the extension: see R3) | + £83–102 |
 
-Every total is the sum of the rows above (low and high ends), the same as in the spreadsheet. The telemetry radio
-(asked for after the £270 figure was agreed) adds ≈ £86–105. Without it, the rocket is about **£43–64 over the
-agreed ~£270**. The overrun comes from what KESTREL-2 added since that figure:
+Every total is the sum of the line items (low and high ends), the same as in the spreadsheet; the section figures above are rounded. The telemetry radio
+(asked for after the £270 figure was agreed, then left out for now) would add ≈ £83–102. Without it, the rocket is
+about **£46–67 over the agreed ~£270**. The overrun comes from what KESTREL-2 added since that figure:
 four more servos, the bigger 36 in parachute it needs for gentle landings at its weight, and the ejection spring,
 which RS only sells in packs of 10 (£21); putting the servos inside the fins added about £11 (longer tab-servo extensions, their M2
 screws, the ballast nuts, and the step from a 30 in to a 36 in parachute for the extra weight). Biggest single item: the PCB order (≈ £80), which gives you **two**
