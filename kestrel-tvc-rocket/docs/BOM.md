@@ -111,9 +111,9 @@ tile clamps) + an M4 thumb screw (rod clamp); M6 × 70 bolt + wing nut (pad tilt
 
 | Motor (single use, CE certified) | Rated (UKROC list) | Use | Simulated apogee, 25 g payload | Where |
 |---|---|---|---|---|
-| **TSP F35-0** (29 mm, twin pack) | 65 Ns, 2.0 s, 92 g | **the mission** (test plan flight 3 onwards) | **157 m** (162 m if the motor performs like its published test curve) | [modelrockets.co.uk](https://modelrockets.co.uk/rocket-motors-and-consumables/all-rocket-motors-chooser/f35-0-twin-pack-29mm-tsp-model-rocket-motors-engine-mid-power/): about £25–30 per twin pack (the prices I saw differ; most F35 delays were out of stock when checked, so order early) |
-| **TSP E20-0** (24 mm, in the printed adapter) | 36 Ns, 2.0 s, 64 g | **the first two flights**: buy 2, plus a spare for a repeat | 41 m (about 47 m with the empty bay of the first flights) | same shop; no price found in a search on 29 Nov 2026, so check the shop |
-| **TSP D20-0** (24 mm, in the printed adapter) | 20 Ns, 1.0 s | optional: not in the flight programme (14 m is too low for the parachute to open with room to spare) | 14 m | same shop |
+| **TSP F35-0** (29 mm, twin pack) | 65 Ns, 2.0 s, 92 g | **the mission** (test plan flight 3 onwards) | **168 m** (174 m if the motor performs like its published test curve) | [modelrockets.co.uk](https://modelrockets.co.uk/rocket-motors-and-consumables/all-rocket-motors-chooser/f35-0-twin-pack-29mm-tsp-model-rocket-motors-engine-mid-power/): about £25–30 per twin pack (the prices I saw differ; most F35 delays were out of stock when checked, so order early) |
+| **TSP E20-0** (24 mm, in the printed adapter) | 36 Ns, 2.0 s, 64 g | **the first two flights**: buy 2, plus a spare for a repeat | 45 m (about 52 m with the empty bay of the first flights) | same shop; no price found in a search on 29 Nov 2026, so check the shop |
+| **TSP D20-0** (24 mm, in the printed adapter) | 20 Ns, 1.0 s | optional: not in the flight programme (16 m is too low for the parachute to open with room to spare) | 16 m | same shop |
 
 Sold in the UK by [modelrockets.co.uk](https://modelrockets.co.uk/blog/tsp-rocket-motors-d20-e20-f35-rocket-motors-engines),
 which states TSP motors are CE certified and legal to buy and use in the UK. Ratings from the

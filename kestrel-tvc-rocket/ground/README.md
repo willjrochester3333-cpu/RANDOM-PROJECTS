@@ -14,7 +14,7 @@ The parts that need the radio are marked below: the live view during the flight 
 |---|---|
 | `kestrel_mission_control.html` | **Use this one at the launch field.** One self-contained file (three.js and the demo flight built in): works without internet, from a laptop or a USB stick. Open it in **Chrome or Edge** to use USB |
 | `mission_control.html` | The page itself (loads three.js from a CDN and `demo_flight.csv` from beside it); also published as a private claude.ai page |
-| `demo_flight.csv` | A simulated F35 flight (Monte Carlo seed 7: 148 m, 4.9 m/s wind, 20 g payload) flown by the real flight code, in the flight computer's log format (firmware 3.00). Made by `make_demo_flight.py` |
+| `demo_flight.csv` | A simulated F35 flight (Monte Carlo seed 7: 159 m, 4.9 m/s wind, 20 g payload) flown by the real flight code, in the flight computer's log format (firmware 3.01). Made by `make_demo_flight.py` |
 | `build_offline.py` | Builds `kestrel_mission_control.html` from the page, the demo flight and `vendor/three-r128.min.js` (three.js r128, MIT licence in `vendor/THREE_LICENSE`) |
 | `radio_frames.py` | The radio frame format in Python (a second, independent implementation): decodes a raw radio recording to CSV (`decode rec.bin out.csv`), or makes the demo flight's radio bytes (`demo out.bin`) |
 | `test_radio.mjs` | Tests the page's own radio decoder against pymavlink reference frames and against `radio_frames.py`, including a damaged link (`python3 ground/radio_frames.py demo d.bin && node ground/test_radio.mjs d.bin`) |
@@ -92,7 +92,8 @@ phone map), and an orange search ring on the 3D map:
 - **On the pad**: from the motor's expected apogee (45 m on the E20, 168 m on the F35, calm air; the motor comes
   from the rocket's status frames, or from a log's session line) and the wind you type in before launch: its speed
   **measured at head height** (a hand-held meter), and the direction it comes **from**. With no wind typed in it
-  assumes calm, and is then no use: type it in.
+  assumes calm, and is then no use: type it in. (The expected apogees are for the rocket as now built, without the
+  radio; with it the rocket flies about 11 m lower, which the forecast takes up from burn-out on.)
 - **Going up**: in the boost, the motor's expected apogee; after burn-out, a drag-limited coast from the live
   vertical speed; then the descent.
 - **Under the parachute**: the wind is **measured** from the rocket's own GPS drift (from 3 s after the canopy
@@ -104,21 +105,24 @@ into the average wind over the rest of the fall with the 1/7 power law that open
 simulator uses the same law). The search ring is 5 m + 40 % of the drift still to come + 0.4 m for every second
 the rocket is still in the air (for gusts).
 
-How good it is, tested on 120 simulated flights flown by the real flight code (`ground/prediction_test/`; the ring
-was fitted on the first 60, the numbers below are the 60 fresh ones):
+How good it is, tested on 120 simulated flights flown by the real flight code (`ground/prediction_test/`). The search
+ring was fitted on 60 flights of the rocket with the radio; the numbers below are 60 fresh flights (set `b`) of the
+rocket as now built, without it (with the radio it is 35 g heavier and flies about 11 m lower: run
+`make_flights.py b` and `test_prediction.js b` again once it is added):
 
 | Forecast made | F35: typical miss (median) | F35: inside the ring | E20: typical miss | E20: inside the ring |
 |---|---|---|---|---|
-| on the pad, wind typed in | 26 m | 33 of 40 | 6 m | 16 of 20 |
-| 1 s into the boost | 24 m | 35 of 40 | 6 m | 18 of 20 |
-| just after apogee | 14 m | 37 of 40 | 4 m | 20 of 20 |
-| 8 s under the open canopy | 15 m | 36 of 40 | 0 m | 20 of 20 |
-| halfway down | 9 m | 38 of 40 | 1 m | 20 of 20 |
-| on the pad, **no wind typed in** | 152 m (all of the drift) | 2 of 40 | 19 m | 2 of 20 |
+| on the pad, wind typed in | 26 m | 38 of 40 | 9 m | 16 of 20 |
+| 1 s into the boost | 25 m | 39 of 40 | 8 m | 18 of 20 |
+| just after apogee | 10 m | 39 of 40 | 5 m | 20 of 20 |
+| 8 s under the open canopy | 17 m | 36 of 40 | 0.5 m | 20 of 20 |
+| halfway down | 7 m | 38 of 40 | 1 m | 20 of 20 |
+| on the pad, **no wind typed in** | 110 m (all of the drift) | 3 of 40 | 35 m | 2 of 20 |
 
-(The F35 flights drifted 102 m from the pad on average, up to 327 m; the E20 flights 28 m, up to 76 m. The "no
-wind" row is from the first 60 flights.) It is a forecast for finding the rocket, not a promise: real wind does not
-always follow the 1/7 law. The rocket itself does not steer towards it (it only ever steers straight up; see
+(The F35 flights typically drifted 110 m from the pad (median), up to 329 m; the E20 flights 35 m, up to 87 m. On
+the other 60 flights, set `a`, the pad forecast missed by 30 m typically and 34 of 40 F35 landings fell inside the
+ring.) It is a forecast for finding the rocket, not a promise: real wind does not always follow the 1/7 law. The
+rocket itself does not steer towards it (it only ever steers straight up; see
 [SAFETY_AND_LEGAL.md](../docs/SAFETY_AND_LEGAL.md#steering-straight-up-only)).
 
 ## Log line format

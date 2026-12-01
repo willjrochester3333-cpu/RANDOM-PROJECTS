@@ -30,7 +30,7 @@ Keep a notebook: date, test, result, battery voltage, firmware version (`status`
 | A17 | Balance | F35 (or a dummy of the same mass, 92 g), packed parachute, your payload; once with the **bay empty** to set the nose ballast | balance point ≤ 640 mm from the nose tip (BUILD_GUIDE §12) |
 | A18 | 24 mm adapter | sleeve in the holder, an E20 (and a D20 with the spacer) pushed in, 24 mm retainer clicked on; turn the rocket nose-down and shake | the motor cannot slide (D20: spacer + motor fill the bore), the retainer stays locked; the F35 retainer is put away |
 | A19 | **Leg break test** (two **spare** legs and `tool_leg_test_block`) | clamp the block in a vice, slide a spare leg onto its tongue and bolt it as on the rocket; pull at the foot with a luggage scale, at right angles to the leg, until it breaks: the first leg **outward** (along the span), the second **sideways** (across the fin) | it breaks **at the top of the post** at about **7.5 kg outward** and **11.5 kg sideways**. Anything from 4 to 10 kg outward and 6 to 16 kg sideways is fine. **Stronger than 10 / 16 kg: do not fly legs from that print** (they could crack the fin can's servo housing before breaking): reduce `fins.leg.post_mm` in `design.json` by 10 %, rebuild the CAD and test again. Weaker than 4 / 6 kg: poor layer bonding, print them hotter and slower |
-| A20 | **Drop test** | the complete rocket as it lands: battery in, hatch shut, parachute packed, nose on, a 49 g dummy in the motor bore (a spent F35 case weighs about 49 g); hold it upright by the nose and drop it **feet-first from 1.4 m** (= the 5.2 m/s landing) onto grass, 5 times; then 5 times tilted 20° | no crack anywhere on the fin can, its servo housings or the tabs; `center` still lines the tabs up; the hatch still shut. A tilted drop may break a leg: that is what the legs are for (swap it and note it) |
+| A20 | **Drop test** | the complete rocket as it lands: battery in, hatch shut, parachute packed, nose on, a 49 g dummy in the motor bore (a spent F35 case weighs about 49 g); hold it upright by the nose and drop it **feet-first from 1.4 m** (≈ 5.2 m/s, a touch harder than the simulated 5.1 m/s landing) onto grass, 5 times; then 5 times tilted 20° | no crack anywhere on the fin can, its servo housings or the tabs; `center` still lines the tabs up; the hatch still shut. A tilted drop may break a leg: that is what the legs are for (swap it and note it) |
 | A21 | **Battery hatch** | fit and remove the door 10 times and swap the pack; slide the rocket along the whole launch rod with the door shut; with the door open, `status` over USB through the hatch with the angled cable | the door lies flat with no visible gap and does not rattle when locked; a pack swap takes under a minute without tools; the rod passes the door without touching it; USB works through the hatch. Do A4 again with the door shut: the hatch must not leak |
 | A22 | **Radio set-up** (only once the radio is added) | each radio in turn on the laptop's USB: Mission Control → Radio link → **Set up a radio (UK settings)…** | the table it shows after the restart reads network ID **75** and transmit power **8** on **both** radios |
 | A23 | **Radio link** (bench; only with the radio) | rocket READY on the bench, ground radio on the laptop, Mission Control → **Connect radio**; 10 min; then `radio test` over USB | frames arrive once a second with **0 lost** in 10 min, "At the rocket: hears this station"; `radio` (USB) shows the ground station heard. During `radio test`: about 55 frames a second, under 2 % lost, and the Airtime line rises by about 29 s |
@@ -52,28 +52,28 @@ Keep a notebook: date, test, result, battery voltage, firmware version (`status`
 Fly at a club launch or with the landowner's permission. **Wind 3 m/s or less for flights 1 and 2**: on the E20
 KESTREL-2 leaves a 1 m rod at only about 6 m/s, and they are the flights that prove the steering. Once flights 1 and
 2 have shown that the steering works, the F35 may fly in up to 6 m/s with the **1.5 m rod**; never above 9 m/s.
-**The F35 flies about 157 m high and drifts a long way under the parachute** (about 135 m in a 3 m/s wind and
-276 m in 6 m/s in the simulator), so the size of the recovery area, not the rocket, usually sets the wind limit
+**The F35 flies about 168 m high and drifts a long way under the parachute** (about 154 m in a 3 m/s wind and
+319 m in 6 m/s in the simulator), so the size of the recovery area, not the rocket, usually sets the wind limit
 for an F35 flight.
 
 **Why the E20 first (and not the smaller D20):** the first flights should prove everything with a parachute that has
-time to open properly. On the E20 the rocket reaches about 47 m (no payload; 36 m in the worst 5 % of 300 simulated
-first flights), the canopy is fully open at about 40 m (28 m in the worst 5 %, never below 18 m) and it then hangs
-under the open canopy for about 7.5 s (never under 3.4 s): 600 of 600 simulated first and second flights landed
-normally. A D20 only reaches about 14 m: the canopy would open with only a few metres to spare.
+time to open properly. On the E20 the rocket reaches about 52 m (no payload; 40 m in the worst 5 % of 300 simulated
+first flights), the canopy is fully open at about 45 m (32 m in the worst 5 %, never below 22 m) and it then hangs
+under the open canopy for about 8.7 s (never under 4.2 s): 600 of 600 simulated first and second flights landed
+normally. A D20 only reaches about 16 m: the canopy would open with only a few metres to spare.
 
 | Flight | Motor | Settings | Why | Simulated apogee | Go to the next flight when |
 |---|---|---|---|---|---|
-| 1 | TSP E20-0 in the 24 mm adapter (`motor 2`), **no payload** | `tabs 0` (TVC only) | proves launch detect, TVC, apogee detection, latch, parachute, landing and logging (and the live radio, if fitted), with as few active parts as possible | ≈ 47 m (36–60 m) | deploy within 1 s of apogee; tilt in boost < 10°; rocket undamaged; the log matches the simulation (`kestrel_link.py plot`, or **Get log over USB** in Mission Control); with the radio, Mission Control also showed the flight live and merged the full log afterwards |
-| 2 | TSP E20-0 in the adapter, no payload | `tabs 1` | first flight with the fin tabs: roll hold and coast steering | ≈ 47 m | as flight 1, plus roll rate in boost < 60 °/s and no tab oscillation in the log |
-| 3+ | **TSP F35-0** (`motor 5`, F35 retainer) | `tabs 1` | **the mission** | **157 m** nominal (calm, 25 g payload); Monte Carlo 135–200 m (5–95 %) | |
+| 1 | TSP E20-0 in the 24 mm adapter (`motor 2`), **no payload** | `tabs 0` (TVC only) | proves launch detect, TVC, apogee detection, latch, parachute, landing and logging (and the live radio, if fitted), with as few active parts as possible | ≈ 52 m (40–66 m) | deploy within 1 s of apogee; tilt in boost < 10°; rocket undamaged; the log matches the simulation (`kestrel_link.py plot`, or **Get log over USB** in Mission Control); with the radio, Mission Control also showed the flight live and merged the full log afterwards |
+| 2 | TSP E20-0 in the adapter, no payload | `tabs 1` | first flight with the fin tabs: roll hold and coast steering | ≈ 52 m | as flight 1, plus roll rate in boost < 60 °/s and no tab oscillation in the log |
+| 3+ | **TSP F35-0** (`motor 5`, F35 retainer) | `tabs 1` | **the mission** | **168 m** nominal (calm, 25 g payload); Monte Carlo 146–212 m (5–95 %) | |
 
 (The ranges are the 5th to 95th percentiles of the simulated flights; flight 1 in the simulator spins slowly in
-roll with the tabs off, up to about 140 °/s in boost, which the TVC handles.)
+roll with the tabs off, up to about 160 °/s in boost, which the TVC handles.)
 
 Recovery area: at least 500 m clear downwind for an F35 in winds up to 6 m/s (simulated 95th-percentile drift
-282 m, farthest 432 m), or 250 m if you fly it only in 3 m/s or less (farthest 183 m); 150 m for an E20 (up to
-6 m/s: 95th percentile 67 m, farthest 101 m; flights 1–2 in 3 m/s or less: farthest 68 m) and 50 m for a D20.
+313 m, farthest 445 m), or 250 m if you fly it only in 3 m/s or less (farthest 196 m); 150 m for an E20 (up to
+6 m/s: 95th percentile 75 m, farthest 112 m; flights 1–2 in 3 m/s or less: farthest 76 m) and 50 m for a D20.
 With the radio fitted, Mission Control's landing prediction shows where it is heading during the flight.
 
 After every flight: download and plot the log (USB through the battery hatch; in Mission Control **Get log over USB**
@@ -93,7 +93,7 @@ and repair the fin can before flying again.
   or a 24 mm motor is loaded without its sleeve and 24 mm retainer.
 - Camera door not latched (coin slot not horizontal).
 - Wind above the limit for this flight (3 m/s for flights 1 and 2, 6 m/s afterwards, 9 m/s ever), or gusts you
-  would not fly a kite in; or more wind than the recovery area allows (F35: about 46 m of drift for every 1 m/s
+  would not fly a kite in; or more wind than the recovery area allows (F35: about 51 m of drift for every 1 m/s
   of wind).
 - (With the radio fitted, not a stop on its own: no radio link. The flight computer logs everything to its own
   memory whatever the radio does, and nothing the radio receives changes the flight.)

@@ -7,19 +7,19 @@ tilt, gusts...), no payload. *Full open* = the canopy has reached its full size 
 |---|---|---|---|
 | flights | 300 | 300 | 100 |
 | success (criteria as the main Monte Carlo) | 100.0 % | 100.0 % | 100.0 % |
-| apogee, median m | 47.1 | 46.9 | 45.4 |
-| apogee, 5th percentile m | 35.9 | 36.9 | 37.5 |
-| latch opens at, median m | 47.1 | 46.9 | 45.3 |
-| canopy fully open at, median m | 39.6 | 39.8 | 38.0 |
-| canopy fully open at, 5th percentile m | 27.8 | 28.7 | 28.9 |
-| canopy fully open at, lowest m | 18.2 | 22.9 | 27.6 |
-| time under the open canopy, median s | 7.5 | 7.6 | 7.2 |
-| time under the open canopy, shortest s | 3.4 | 4.2 | 4.7 |
-| speed when the latch opens, 95th pct m/s | 2.6 | 2.6 | 5.5 |
-| landing speed, 95th percentile m/s | 5.7 | 5.7 | 5.6 |
-| landing distance, 95th percentile m | 38 | 36 | 78 |
-| max tilt in boost, 95th percentile deg | 3.3 | 2.7 | 3.3 |
-| rod exit speed, median m/s | 6.3 | 6.3 | 6.2 |
-| roll rate in boost, 95th percentile deg/s | 142 | 4 | 3 |
+| apogee, median m | 52.1 | 51.8 | 50.2 |
+| apogee, 5th percentile m | 40.1 | 41.1 | 41.8 |
+| latch opens at, median m | 52.1 | 51.8 | 50.2 |
+| canopy fully open at, median m | 44.6 | 44.9 | 42.9 |
+| canopy fully open at, 5th percentile m | 31.9 | 33.1 | 33.0 |
+| canopy fully open at, lowest m | 21.7 | 26.4 | 32.3 |
+| time under the open canopy, median s | 8.7 | 8.8 | 8.3 |
+| time under the open canopy, shortest s | 4.2 | 4.9 | 5.6 |
+| speed when the latch opens, 95th pct m/s | 2.7 | 2.8 | 5.8 |
+| landing speed, 95th percentile m/s | 5.6 | 5.5 | 5.4 |
+| landing distance, 95th percentile m | 40 | 43 | 88 |
+| max tilt in boost, 95th percentile deg | 3.4 | 2.7 | 3.3 |
+| rod exit speed, median m/s | 6.5 | 6.5 | 6.4 |
+| roll rate in boost, 95th percentile deg/s | 162 | 4 | 3 |
 
-700 flights in 478 s.
+700 flights in 1290 s.

@@ -1,10 +1,10 @@
 # Safety and the rules (UK)
 
-KESTREL-2 is a model rocket: an F motor (TSP F35, rated 65 Ns), about 0.95 kg at lift-off, and no pyrotechnic
+KESTREL-2 is a model rocket: an F motor (TSP F35, rated 65 Ns), about 0.92 kg at lift-off, and no pyrotechnic
 ejection charge. With under 160 Ns of total impulse it stays in the simplest category (UKRA's "model rocket"; no
 CAA permission needed, see below). But a rocket that steers itself with six servos has failure modes that a passive
-rocket does not have: a servo that jams can push it sideways. It flies about **157 m** high, so it drifts a long
-way under its parachute, and on the E20 test motor it leaves its launch rod slowly (about 6 m/s; 9.5 m/s on the
+rocket does not have: a servo that jams can push it sideways. It flies about **168 m** high, so it drifts a long
+way under its parachute, and on the E20 test motor it leaves its launch rod slowly (about 6 m/s; 9.7 m/s on the
 F35), so it relies on its steering more than a light rocket would. Everything below assumes you take that
 seriously.
 
@@ -22,7 +22,7 @@ This page is guidance, not legal advice. Rules change; check the current version
   ([CAA: notifications for smaller rockets](https://www.caa.co.uk/space/licences-and-permissions/large-rocket-permission/notifications-for-smaller-rockets/)).
   You still must not enter controlled airspace without permission ([UKRA](https://ukra.org.uk/safety/launching-rockets/))
   or fly inside an aerodrome traffic zone, and you must never fly where you could endanger an aircraft. The F35
-  flights reach about 157 m (515 ft), and up to about 230 m (760 ft) on a light, calm day (the highest of 1,000
+  flights reach about 168 m (551 ft), and up to about 245 m (804 ft) on a light, calm day (the highest of 1,000
   simulated flights): check a current air chart or a drone app for airspace before choosing a site.
 - **Motors**: buy certified motors from a UK rocketry retailer; they will apply age (normally 18+) and storage
   rules. Store them cool and dry, away from igniters. Use **"-0" (plugged) motors only**: KESTREL-2 has no use for
@@ -35,10 +35,10 @@ Every number in this table comes from the simulator flying the real flight code 
 
 | Rule | Why |
 |---|---|
-| Spectators **≥ 40 m** from the pad for the F35 (≥ 30 m for the E20 / D20), **upwind or to the side of the pad, never downwind** | `servo_hardover`: if a TVC servo jams at full deflection 0.5 s after launch, the rocket loops over; the abort logic releases the parachute and it comes down under it. Flown with 6 gust seeds and 4 wind directions: F35 within 26 m of the pad in calm air; in 3–6 m/s never more than 8 m upwind or 28 m to the side, but up to 47 m **downwind**. E20 (0–3 m/s): within 28 m, at most 7 m upwind |
-| **Wind ≤ 3 m/s for the first two flights** (E20, E20) | the first flight has the fin tabs off. If the TVC servos failed on it as well (`e20_flight1_tvc_dead`), in 3 m/s the E20 still tilts only 18° in the boost and 47° in the coast, the parachute opens at 3 m/s and it lands normally. In 6 m/s the same failure tilts it 56° in the boost and 86° in the coast, and the parachute opens at 20 m/s |
-| Afterwards (F35) ≤ 6 m/s with the **1.5 m rod**, never above 9 m/s, and only as much wind as the recovery area allows | with working steering every case up to 9 m/s passes (`wind6_gusty`, `rod_1.5m_wind6`, `wind9_limit`); even with every steering servo dead the F35 (9.5 m/s off the rod) recovers normally in 3 m/s (`passive_wind3`). It drifts about 46 m per 1 m/s of wind: 135 m in 3 m/s, 276 m in 6 m/s, 419 m in 9 m/s |
-| Recovery area **≥ 500 m** clear downwind for the F35 in up to 6 m/s of wind, or **250 m** if it flies only in 3 m/s or less; 150 m (E20), 50 m (D20) | Monte Carlo: 95 % of F35 flights land within 282 m (wind up to 6 m/s), farthest 432 m; in 3 m/s or less farthest 183 m; E20 farthest 101 m; D20 farthest 19 m |
+| Spectators **≥ 40 m** from the pad for the F35 (≥ 30 m for the E20 / D20), **upwind or to the side of the pad, never downwind** | `servo_hardover`: if a TVC servo jams at full deflection 0.5 s after launch, the rocket loops over; the abort logic releases the parachute and it comes down under it. Flown with 6 gust seeds and 4 wind directions: F35 within 26 m of the pad in calm air; in 3–6 m/s never more than 11 m upwind or 28 m to the side, but up to 47 m **downwind**. E20 (0–3 m/s): within 29 m, at most 7 m upwind |
+| **Wind ≤ 3 m/s for the first two flights** (E20, E20) | the first flight has the fin tabs off. If the TVC servos failed on it as well (`e20_flight1_tvc_dead`), in 3 m/s the E20 still tilts only 18° in the boost and 46° in the coast, the parachute opens at 3 m/s and it lands normally. In 6 m/s (1.5 m/s gusts) the same failure tilts it 59° in the boost and 89° in the coast, and the parachute opens at 21 m/s |
+| Afterwards (F35) ≤ 6 m/s with the **1.5 m rod**, never above 9 m/s, and only as much wind as the recovery area allows | with working steering every case up to 9 m/s passes (`wind6_gusty`, `rod_1.5m_wind6`, `wind9_limit`); even with every steering servo dead the F35 (9.7 m/s off the rod) recovers normally in 3 m/s (`passive_wind3`). It drifts about 51 m per 1 m/s of wind: 154 m in 3 m/s, 319 m in 6 m/s, 449 m in 9 m/s |
+| Recovery area **≥ 500 m** clear downwind for the F35 in up to 6 m/s of wind, or **250 m** if it flies only in 3 m/s or less; 150 m (E20), 50 m (D20) | Monte Carlo: 95 % of F35 flights land within 313 m (wind up to 6 m/s), farthest 445 m; in 3 m/s or less farthest 196 m; E20 farthest 112 m; D20 farthest 22 m |
 | Rod tilt 0–5° **downwind** only, never towards people | the rocket holds the rod direction during the burn (`rod_tilt5`) |
 | Electric ignition with a key-switch controller, 5 s countdown | standard model-rocket safety code |
 | Misfire: key out, wait **60 s** before approaching | |

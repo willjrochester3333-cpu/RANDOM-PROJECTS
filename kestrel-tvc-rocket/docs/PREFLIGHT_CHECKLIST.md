@@ -29,7 +29,7 @@
 
 **At the field**
 - [ ] Wind measured: **≤ 3 m/s for flights 1 and 2**, ≤ 6 m/s afterwards (use the 1.5 m rod above 3 m/s), never
-      above 9 m/s, and no more than the recovery area allows (F35: about 46 m of drift per 1 m/s). Note the direction
+      above 9 m/s, and no more than the recovery area allows (F35: about 51 m of drift per 1 m/s). Note the direction
       and, with the radio fitted, **type the wind into Mission Control's Landing prediction panel** (speed measured at
       head height, and the direction it comes from)
 - [ ] Pad set up and pegged, rod tilted 0–5° **downwind** only, tile on, dry grass around the pad cleared

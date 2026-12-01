@@ -53,12 +53,12 @@ Deliver between **15:30 and 16:00 GMT, Mon 23 Nov 2026**. Keep testing and adjus
 
 ## Known gaps against the agreed requirements (report them)
 
-- R14 apogee: F35 **157 m** nominal with 25 g payload: the multi-flight changes (R17) cost 48 g (188 -> 170 m),
-  the radio, antenna, cradles and 5 g more ballast another 48 g (170 -> 157 m). ~190 m would need ~90 g off.
-- R15 budget: ≈ £313–334 without the radio vs ~£270; ≈ £399–439 with it (line-item sums, 29 Nov). Antenna and antenna extension prices not
-  checked.
-- R16 live view: done with the radio (R18). Not yet proven on real hardware: the radio's range with the antenna
-  inside the airframe (test plan A23, B5).
+- R14 apogee: F35 **168 m** nominal with 25 g payload: the multi-flight changes (R17) cost 48 g (188 -> 170 m);
+  the radio would have cost another 48 g (157 m) and is left out for now (its cradle and mount stay, ballast 48 g).
+- R15 budget: ≈ £316–337 vs ~£270 (line-item sums; the radio's 150 mm cable ties are bought now); the radio would add
+  ≈ £83–102. Antenna and antenna extension prices not checked.
+- R16 live view and R21 landing predictor: built and tested in software, but they need the radio (R18), which is left
+  out for now: without it Mission Control replays the USB log after landing. Radio range inside the airframe untested.
 - R19: the camera's own field of view is unknown (unbranded); the lens port leaves ±62° across and 38°/40° up/down
   clear. The brow stands 5 mm proud (not perfectly flush: a 30° tilt with the lens at the wall needs it).
 

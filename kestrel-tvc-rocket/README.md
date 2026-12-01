@@ -42,9 +42,10 @@ wind, 20 g payload). Make another with `python3 sim/video/make_flight_video.py -
 **Mission Control** (the ground-station screen): after landing the full 500 Hz log comes in over USB and the flight
 is replayed on a 3D map of the range, with the flight events (liftoff, burnout, apogee, parachute out, landed),
 telemetry, steering dials and charts, and every flight saved for replay. With the optional radio it also shows the
-flight **live**, the radio link's health and a **landing prediction** with a search ring and a position you can
-copy to a phone map, and merges the radio recording with the USB log. Open [`ground/kestrel_mission_control.html`](ground/kestrel_mission_control.html) in Chrome
-or Edge (one file, works offline); **Simulated live** shows a whole flight through a simulated radio link. See
+flight **live**, the radio link's health and a **landing prediction** with a search ring and a position you can copy
+to a phone map, and merges the radio recording with the USB log. Open
+[`ground/kestrel_mission_control.html`](ground/kestrel_mission_control.html) in Chrome or Edge (one file, works
+offline); **Simulated live** shows a whole flight through a simulated radio link. See
 [ground/README.md](ground/README.md).
 
 | | |
@@ -53,13 +54,13 @@ or Edge (one file, works offline); **Simulated live** shows a whole flight throu
 | Length / diameter / fin span | 903 mm (929 mm standing on its fin feet) / 56.3 mm (Estes BT-70) / 159 mm |
 | Lift-off mass | 916 g with a TSP F35 and 25 g of payload (824 g without motor) |
 | Motors | 29 mm TSP **F35-0** (mission); 24 mm TSP **E20-0** for the first two flights, in a printed adapter sleeve (the D20 fits too, but is not in the flight programme) |
-| Apogee (simulated, F35) | **157 m** nominal with 25 g of payload (164 m with an empty bay); Monte Carlo mean 166 m, 90 % of flights 135–200 m. E20: 41 m (about 47 m on the first flights, which carry no payload) |
+| Apogee (simulated, F35) | **168 m** nominal with 25 g of payload (176 m with an empty bay); Monte Carlo mean 178 m, 90 % of flights 146–212 m. E20: 45 m (about 52 m on the first flights, which carry no payload) |
 | Stability | +0.72 to +0.84 calibres at lift-off (empty to full payload bay, with 48 g of nose ballast), +0.91 to +1.03 at burn-out: still flies straight enough to recover normally if all six steering servos fail |
 | TVC | 2-axis gimbal for 29 mm motors, ±6° vector limit, 2 × MG90S, 500 Hz control loop |
 | Fins | 4 × normal 4 mm fins with a half-round leading edge; only the bottom band (45 mm next to the tail) is 15 mm thick (17 mm round the servo), joined by a smooth 15° wedge, and holds the tab hinge, the tab servo (in a pocket open at the tip) and its lead channel; band and tabs taper to thin trailing edges below the tail |
 | Multi-flight | **replaceable legs** (tough PLA, one M3 bolt onto a solid tongue under each fin tip; the post is the designed weak point at about 7.5 kg outward / 11.5 kg sideways at the foot, while the fin can holds about twice that); **battery hatch** on the rod side: the pack slides out and the Pico's USB socket is right there; the door sits on the tube and overlaps the opening by 2 mm all round |
 | Fin tabs | 4 trailing-edge tabs, ±15°, each turned directly by an MG90S inside its fin (servo shaft = hinge line: no pods, pushrods or hinge pins); hold roll in boost and coast, share pitch/yaw with the TVC in the burn, steer alone in the coast |
-| Recovery | 36 in parachute, spring ejection, servo-released snap-in latch, 5.2 m/s landing; from 157 m it drifts about 46 m for every 1 m/s of wind |
+| Recovery | 36 in parachute, spring ejection, servo-released snap-in latch, 5.1 m/s landing; from 168 m it drifts about 51 m for every 1 m/s of wind |
 | Payload | 130 mm bay, 32 × 50 mm hinged door with a quarter-turn lock, 4 × M3 mounting holes, up to 50 g |
 | Flight computer | Pico 2 W + LSM6DSO IMU + BMP580 baro + ATGM336H GPS + 16 MB log, 4-layer 40 × 82 mm PCB (v3), 7 servo ports, a radio socket |
 | Telemetry | Holybro SiK V3 433 MHz pair, set to 8 dBm (≈ 6 mW e.r.p., inside the UK's 10 mW limit) and kept under the 10 %-an-hour airtime rule by the firmware; MAVLink-framed binary frames with a CRC, 50 motion + 5 status a second in flight, 1.5 a second on the pad. Nothing sent from the ground changes the flight: the rocket only notes the ground station's heartbeat |
@@ -73,7 +74,7 @@ or Edge (one file, works offline); **Simulated live** shows a whole flight throu
   **Scenario and fault suite: 44 of 44 graded cases pass** (plus 3 informational cases).
   **1500-flight Monte Carlo** (1000 on the F35, 400 on the E20, 100 on the D20): **1500 of 1500** meet every
   normal-flight criterion. A **first-flight study** of the E20 (700 flights: flight 1 with the fin tabs off, flight
-  2 with them on, and 100 in more wind than allowed): 700 of 700, the canopy fully open at about 40 m. A stress Monte
+  2 with them on, and 100 in more wind than allowed): 700 of 700, the canopy fully open at about 45 m. A stress Monte
   Carlo with about twice the error spreads and wind up to 9 m/s: 99.7 % meet every normal-flight criterion and
   99.9 % recover safely; a tab-effectiveness Monte Carlo: 200 of 200. About 3,700 simulated flights on the final design.
   → [docs/SIMULATION_REPORT.md](docs/SIMULATION_REPORT.md)
