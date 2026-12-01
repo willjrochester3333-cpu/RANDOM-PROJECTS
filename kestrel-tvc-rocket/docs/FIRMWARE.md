@@ -199,8 +199,9 @@ mounts kept): the radio, its antenna and lead come out (about 32 g) and the nose
 rocket is 36 g lighter (916 g with the F35 and 25 g of payload) with its balance point where it was (634 mm from the
 nose tip). The nominal apogees become F35 168 m at 6.6 s, E20 45 m at 4.0 s and D20 16 m at 2.3 s. Nothing else
 changed: a board that ran 3.00 keeps its calibration, trims, motor selection and radio setting. If the radio is
-added later (with 51 g of ballast) 3.01 flies that rocket too: see
-[SIMULATION_REPORT.md](SIMULATION_REPORT.md) for the check.
+added later (with 51 g of ballast) 3.01 flies that rocket too, with no change: 44 of 44 graded scenarios and 400 of
+400 Monte Carlo flights in the simulator
+([SIMULATION_REPORT.md §5c](SIMULATION_REPORT.md#5c-adding-the-radio-later-simradio_option_checkpy)).
 
 ## Updating from 2.00 – 2.04
 

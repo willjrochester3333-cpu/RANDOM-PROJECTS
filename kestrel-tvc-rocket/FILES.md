@@ -181,7 +181,7 @@ Files marked *(generated)* are made by a script in this project: change the scri
 | `montecarlo.json`, `montecarlo_console.txt` | Monte Carlo results (1500 of 1500 succeed) |
 | `first_flight_mc.md`, `.json`, `_console.txt` | First-flight study results (700 of 700) |
 | `montecarlo_summary.png`, `montecarlo_payload.png` | Monte Carlo charts |
-| `stress_montecarlo.json`, `stress_montecarlo_console.txt` | Stress Monte Carlo results (99.7 %; 99.9 % safe recovery) |
+| `stress_montecarlo.json`, `stress_montecarlo_console.txt` | Stress Monte Carlo results (99.6 %; 99.9 % safe recovery) |
 | `rocketpy_validation.md`, `.json` | Comparison with RocketPy (within 0.33 %) |
 | `whatif.md` | Drag breakdown and what-if apogees |
 | `radio_option_check.md`, `.json`, `_console.txt` | The rocket with the optional radio added later (51 g ballast), flown by firmware 3.01: report section 5c |

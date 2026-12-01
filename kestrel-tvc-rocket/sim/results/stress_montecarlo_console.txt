@@ -1,0 +1,10 @@
+stress Monte Carlo, TSP-F35, n=1000: success 99.6 %, parachute out and landing < 7 m/s in 99.9 %
+   wind 0-3 m/s: n=337 success 99.7 %
+   wind 3-6 m/s: n=316 success 99.7 %
+   wind 6-9 m/s: n=347 success 99.4 %
+   apogee mean 169.2 m (5-95 % 119-230), tilt in boost p95 6.6 deg, landing distance p95 482 m
+   FAIL {'i': 329, 'wind': 8.4, 'tab_eff': 1.06, 'misalign': 1.2, 'why': ['landing 7.1 m/s']}
+   FAIL {'i': 347, 'wind': 1.6, 'tab_eff': 1.09, 'misalign': 3.65, 'why': ['tilt in boost 12.6 deg']}
+   FAIL {'i': 383, 'wind': 3.4, 'tab_eff': 1.14, 'misalign': 0.75, 'why': ['tilt in boost 11.2 deg']}
+   FAIL {'i': 567, 'wind': 8.3, 'tab_eff': 0.93, 'misalign': 1.17, 'why': ['deploy at 15.0 m/s']}
+total 2285 s

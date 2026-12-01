@@ -198,3 +198,14 @@ Deliver between **15:30 and 16:00 GMT, Mon 23 Nov 2026**. Keep testing and adjus
   (spectators upwind or to the side). Landing predictor tested on 120 simulated flights: fixed the boost forecast
   (used a coast formula while the motor still burned: 108 m median miss -> 23 m) and added the wind's growth with
   height; search ring fitted (5 m + 40 % drift + 0.4 m/s x time left). Motor read from a log's session line.
+- Sun 29 Nov: shopping list as a spreadsheet (claude.ai Sheets) with line-item totals. Then price-reduction ideas (in chat).
+- Tue 1 Dec ("leave the radio out then"; asked first whether to keep its mounts: "Keep the mounts"): radio, antenna,
+  extension lead and cable marked "fitted": false (mass model skips them; the CAD keeps them in the fit check and in
+  component_positions.json but not in the assemblies and renders: the cut-away now shows the empty cradle, the old
+  one is kept as camera_radio_cutaway_radio_fitted.png). Ballast 51 -> 48 g (F35 empty bay +0.72 cal, balance
+  point 638 mm, as before); 36 g lighter, 916 g. Firmware 3.01 (tables only): F35 168 m at 6.6 s, E20 45 m, D20
+  16 m. Every suite re-run: scenarios 44/44, Monte Carlo 1500/1500 (F35 mean 178 m), first-flight 700/700. New
+  sim/radio_option_check.py: radio + 51 g flown by 3.01: 44/44 and 400/400, so adding it needs no firmware change.
+  Servo-jam spectator check, landing-prediction test (120 flights) and demo flight re-run; Mission Control's
+  nominal apogees updated and the page republished. The radio cradle's two cable ties must be threaded before it
+  is glued in, so they stay on the list (now £316-337 required; the radio £83-102 later).
