@@ -2,10 +2,12 @@
 import { esc, link, markup } from './dom.js';
 import { flagSVG } from './flags.js';
 import { ERAS, TECHS } from '../sim/data.js';
-import { yearOf, TICKS_PER_YEAR, fullName, personTitleName } from '../sim/core.js';
+import { yearOf, TICKS_PER_YEAR, fullName, personTitleName, needsArticle } from '../sim/core.js';
 import { fmtPop, fmtInt, listJoin, numWord, ordinal } from '../core/util.js';
 
-const nl = (st, id) => { const n = st.nations[id]; return n ? link('n', n.id, n.name, n.alive ? '' : 'dead') : 'a forgotten realm'; };
+const nl = (st, id) => { const n = st.nations[id]; return n ? (needsArticle(n.name) ? 'the ' : '') + link('n', n.id, n.name, n.alive ? '' : 'dead') : 'a forgotten realm'; };
+const wl = (w) => 'the ' + link('w', w.id, w.name.replace(/^The /, ''));
+const dl = (d) => 'the ' + link('d', d.id, d.name.replace(/^The /, ''));
 
 /** One section per age of the world, newest first. */
 export function worldHistoryHTML(app) {
@@ -48,25 +50,25 @@ function eraSection(app, era, t0, t1, current) {
   }
   // wars
   const wars = Object.values(st.wars).filter((w) => inRange(w.start));
-  const warEvents = st.events.filter((ev) => ev.cat === 'war' && inRange(ev.t) && /went to war/.test(ev.text)).length;
+  const warEvents = st.events.filter((ev) => ev.cat === 'war' && inRange(ev.t) && (ev.k === 'war_start' || (!ev.k && /went to war/.test(ev.text)))).length;
   if (wars.length || warEvents) {
     const bloodiest = wars.slice().sort((a, b) => (b.attLoss + b.defLoss) - (a.attLoss + a.defLoss))[0];
     let txt = `${Math.max(wars.length, warEvents) > 1 ? `Some ${fmtInt(Math.max(wars.length, warEvents))} wars were fought` : 'One war was fought'}`;
-    if (bloodiest) txt += `; the bloodiest was ${link('w', bloodiest.id, bloodiest.name)}, in which ${fmtInt(bloodiest.attLoss + bloodiest.defLoss)} soldiers died${bloodiest.outcome && bloodiest.outcome !== 'white' ? ` before ${nl(st, bloodiest.outcome === 'attacker' ? bloodiest.attLeader : bloodiest.defLeader)} prevailed` : ''}`;
+    if (bloodiest) txt += `; the bloodiest was ${wl(bloodiest)}, in which ${fmtInt(bloodiest.attLoss + bloodiest.defLoss)} soldiers died${bloodiest.outcome && bloodiest.outcome !== 'white' ? ` before ${nl(st, bloodiest.outcome === 'attacker' ? bloodiest.attLeader : bloodiest.defLeader)} prevailed` : ''}`;
     const great = wars.filter((w) => w.great);
-    if (great.length) txt += `. ${listJoin(great.map((w) => link('w', w.id, w.name)))} set the whole world ablaze`;
+    if (great.length) txt += `. ${listJoin(great.map((w) => wl(w)))} set the whole world ablaze`;
     parts.push(txt + '.');
   }
   // plagues
   const dis = Object.values(st.diseases).filter((d) => inRange(d.start)).sort((a, b) => b.deaths - a.deaths);
   if (dis.length) {
     const worst = dis[0];
-    parts.push(`${dis.length > 1 ? `${numWord(dis.length)[0].toUpperCase() + numWord(dis.length).slice(1)} epidemics struck; the worst` : 'An epidemic struck:'} ${link('d', worst.id, worst.name)} killed ${fmtPop(worst.deaths)} people.`);
+    parts.push(`${dis.length > 1 ? `${numWord(dis.length)[0].toUpperCase() + numWord(dis.length).slice(1)} epidemics struck; the worst` : 'An epidemic struck:'} ${dl(worst)} killed ${fmtPop(worst.deaths)} people.`);
   }
   // faiths
   const faiths = Object.values(st.religions).filter((r) => r.founded > 0 && inRange(r.founded));
   const newFaiths = faiths.filter((r) => !r.parent), schisms = faiths.filter((r) => r.parent);
-  if (newFaiths.length) parts.push(`New faiths were born: ${listJoin(newFaiths.slice(0, 4).map((r) => `${link('r', r.id, r.name)}${r.founder && st.people[r.founder] ? `, preached by ${link('p', r.founder, fullName(st.people[r.founder]))}` : ''}`))}.`);
+  if (newFaiths.length) parts.push(`New faiths were born: ${listJoin(newFaiths.slice(0, 4).map((r) => `${/^(Cult|Worship|Spirits|Old Ways|Faith|Church|Way|Order|Temple|Mysteries|Path|School|Light|Celestial|Reformed|Orthodox|New |Free |Mystic|Primitive)/.test(r.name) ? 'the ' : ''}${link('r', r.id, r.name)}${r.founder && st.people[r.founder] ? `, preached by ${link('p', r.founder, fullName(st.people[r.founder]))}` : ''}`))}.`);
   if (schisms.length) parts.push(`Old churches split: ${listJoin(schisms.slice(0, 3).map((r) => link('r', r.id, r.name)))} broke away.`);
   // inventions
   const inv = Object.entries(st.firstTech).filter(([, v]) => inRange(v.tick)).sort((a, b) => a[1].tick - b[1].tick);

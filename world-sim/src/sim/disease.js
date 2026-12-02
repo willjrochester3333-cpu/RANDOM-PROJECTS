@@ -1,5 +1,5 @@
 // Epidemics: per-province SIR model spreading along borders, trade routes and armies.
-import { newId, L, logEvent, TICKS_PER_YEAR } from './core.js';
+import { newId, L, logEvent, TICKS_PER_YEAR, vary } from './core.js';
 import { DISEASE_KINDS, DISEASE_ADJ } from './data.js';
 import { killPerson } from './people.js';
 import { clamp, fmtPop, fmtPct } from '../core/util.js';
@@ -44,7 +44,12 @@ export function spawnDisease(sim, origin, opts = {}) {
   sim.activeDiseases.add(d.id);
   const owner = st.nations[pr.owner];
   const sevWord = ['A new sickness', 'A deadly new disease', 'A terrible pestilence'][severe];
-  logEvent(sim, 'plague', severe === 2 ? 4 : 3, `${sevWord}, ${L.d(d)}, broke out in ${L.v(pr)}${owner ? ` (${L.n(owner)})` : ''}.`, { nations: owner ? [owner.id] : [], loc: origin });
+  const healers = sim.worldEra >= 6 ? 'doctors' : 'healers';
+  logEvent(sim, 'plague', severe === 2 ? 4 : 3, vary(sim, [
+    `${sevWord}, ${L.d(d)}, broke out in ${L.v(pr)}${owner ? ` (${L.nt(owner)})` : ''}.`,
+    `In ${L.v(pr)}${owner ? `, in ${L.nt(owner)}` : ''}, people began to fall sick with a new illness: ${L.d(d)}.`,
+    `${L.d(d)} appeared in ${L.v(pr)}${owner ? ` (${L.nt(owner)})` : ''}; the ${healers} had never seen its like.`,
+  ]), { nations: owner ? [owner.id] : [], loc: origin, k: 'plague_start' });
   return d;
 }
 
@@ -110,7 +115,7 @@ export function monthlyDisease(sim) {
         if (owner && !d.nationsHit.includes(owner.id)) {
           d.nationsHit.push(owner.id);
           if (d.severity >= 1 && owner.provs.length >= 6 && owner.capital === p) {
-            logEvent(sim, 'plague', 2, `${L.d(d)} reached ${L.v(pr)}, capital of ${L.n(owner)}.`, { nations: [owner.id], loc: p });
+            logEvent(sim, 'plague', 2, `${L.d(d)} reached ${L.v(pr)}, capital of ${L.nt(owner)}.`, { nations: [owner.id], loc: p });
           }
           // wise rulers order quarantines
           const ruler = st.people[owner.ruler];

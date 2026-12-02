@@ -61,7 +61,7 @@ export function monthlyDisasters(sim) {
         }
         const owner = st.nations[pr.owner];
         const imp = dead > 1e5 ? 4 : dead > 5000 ? 3 : 2;
-        logEvent(sim, 'disaster', imp, `A magnitude ${mag.toFixed(1)} earthquake struck ${L.v(pr)}${owner ? ` in ${L.n(owner)}` : ''}, killing ${fmtPop(dead)}.${tsunami}`, { nations: owner ? [owner.id] : [], loc: id });
+        logEvent(sim, 'disaster', imp, `A magnitude ${mag.toFixed(1)} earthquake struck ${L.v(pr)}${owner ? ` in ${L.nt(owner)}` : ''}, killing ${fmtPop(dead)}.${tsunami}`, { nations: owner ? [owner.id] : [], loc: id });
         destroyWonders(sim, pr, 0.25 * sev);
       }
     }
@@ -103,7 +103,7 @@ export function monthlyDisasters(sim) {
       const months = rng.int(14, 48);
       for (const id of region) st.provinces[id].drought = Math.max(st.provinces[id].drought, months);
       const owner = st.nations[center.owner];
-      logEvent(sim, 'disaster', 3, `A great drought began around ${L.v(center)}${owner ? ` in ${L.n(owner)}` : ''}; the rains failed for ${Math.round(months / 12)} years.`, { nations: owner ? [owner.id] : [], loc: center.id });
+      logEvent(sim, 'disaster', 3, `A great drought began around ${L.v(center)}${owner ? ` in ${L.nt(owner)}` : ''}; the rains failed for ${Math.round(months / 12)} years.`, { nations: owner ? [owner.id] : [], loc: center.id });
     }
   }
   // tropical storms
@@ -144,7 +144,7 @@ export function monthlyDisasters(sim) {
       const dead = hitProvince(sim, pr, 0.002, 0.1);
       pr.devast = Math.min(1, pr.devast + 0.4);
       const owner = st.nations[pr.owner];
-      logEvent(sim, 'disaster', 4, `A reactor meltdown poisoned the land around ${L.v(pr)}${owner ? ` in ${L.n(owner)}` : ''}; ${fmtPop(dead)} died and thousands fled.`, { nations: owner ? [owner.id] : [], loc: pr.id });
+      logEvent(sim, 'disaster', 4, `A reactor meltdown poisoned the land around ${L.v(pr)}${owner ? ` in ${L.nt(owner)}` : ''}; ${fmtPop(dead)} died and thousands fled.`, { nations: owner ? [owner.id] : [], loc: pr.id });
     }
   }
   // meteor impact: the rarest of all

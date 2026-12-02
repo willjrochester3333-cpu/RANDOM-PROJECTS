@@ -45,9 +45,9 @@ export function yearlySteppe(sim) {
     khan.traits = ['ambitious', 'warlike', khan.traits[0] === 'craven' ? 'brave' : khan.traits[0] || 'brave'].filter((v, i, a) => a.indexOf(v) === i);
     khan.mil = Math.max(khan.mil, 9);
     khan.fame += 10;
-    addDeed(sim, khan, `United the riders of the steppe into the ${L.n(horde)}.`);
+    addDeed(sim, khan, `United the riders of the steppe into ${L.nt(horde)}.`);
   }
-  logEvent(sim, 'war', 4, `A great khan arose among the ${L.c(st.cultures[seed.culture])} riders: ${L.p(khan)} united the clans into the ${L.n(horde)}, and the settled lands trembled.`, { nations: [horde.id, ...prevOwners], loc: seed.id });
+  logEvent(sim, 'war', 4, `A great khan arose among the ${L.c(st.cultures[seed.culture])} riders: ${L.p(khan)} united the clans into ${L.nt(horde)}, and the settled lands trembled.`, { nations: [horde.id, ...prevOwners], loc: seed.id });
   // immediately ride against a former master or the richest neighbour
   let target = null, best = 0;
   for (const p of group) for (const nb of W[p].nbrs) {
@@ -70,7 +70,7 @@ export function techMilestone(sim, nation, key) {
   const mk = () => makeWord(cul.lang, rng, 2, 3);
   if (key === 'satellites') {
     const name = rng.chance(0.5) ? rng.pick(SAT_NAMES) : mk();
-    logEvent(sim, 'science', 5, `${L.n(nation)} launched "${name}", the first artificial moon, into orbit. For the first time, a made thing circled the world.`, { nations: [nation.id], loc: nation.capital });
+    logEvent(sim, 'science', 5, `${L.nt(nation)} launched "${name}", the first artificial moon, into orbit. For the first time, a made thing circled the world.`, { nations: [nation.id], loc: nation.capital });
     st.flags.spaceRace = st.tick;
   } else if (key === 'rocketry' && !st.flags.firstFlightNoted) {
     st.flags.firstFlightNoted = true;
@@ -80,17 +80,17 @@ export function techMilestone(sim, nation, key) {
     const pioneer = createPerson(sim, { nation: nation.id, culture: nation.culture, religion: nation.religion, born: st.tick - age * TICKS_PER_YEAR, role: 'great', great: 'explorer', traits: ['brave', 'diligent'], birthplace: nation.capital, fame: 25 });
     addDeed(sim, pioneer, `Led the founding of ${moon} Station, the first settlement beyond the world.`);
     st.flags.colonyName = moon;
-    logEvent(sim, 'science', 5, `${L.pn(pioneer)} of ${L.n(nation)} led the first settlers to the moon ${moon}: humanity now lives beyond the world.`, { nations: [nation.id], loc: nation.capital });
+    logEvent(sim, 'science', 5, `${L.pn(pioneer)} of ${L.nt(nation)} led the first settlers to the moon ${moon}: humanity now lives beyond the world.`, { nations: [nation.id], loc: nation.capital });
   } else if (key === 'starships') {
     const ship = mk();
-    logEvent(sim, 'science', 5, `The generation ship "${ship}" departed from orbit above ${L.n(nation)}, carrying ten thousand souls toward a distant star. They will not arrive for centuries.`, { nations: [nation.id], loc: nation.capital });
+    logEvent(sim, 'science', 5, `The generation ship "${ship}" departed from orbit above ${L.nt(nation)}, carrying ten thousand souls toward a distant star. They will not arrive for centuries.`, { nations: [nation.id], loc: nation.capital });
     st.flags.starships = (st.flags.starships || 0) + 1;
   } else if (key === 'fission') {
-    logEvent(sim, 'science', 4, `${L.n(nation)} tested the first atomic bomb. A new sun briefly rose over its deserts; the world would never be quite safe again.`, { nations: [nation.id], loc: nation.capital });
+    logEvent(sim, 'science', 4, `${L.nt(nation)} tested the first atomic bomb. A new sun briefly rose over its deserts; the world would never be quite safe again.`, { nations: [nation.id], loc: nation.capital });
   } else if (key === 'internet') {
-    logEvent(sim, 'science', 4, `A web of linked thinking-machines spread out from ${L.n(nation)}: soon anyone could speak to anyone, anywhere in the world.`, { nations: [nation.id], loc: nation.capital });
+    logEvent(sim, 'science', 4, `A web of linked thinking-machines spread out from ${L.nt(nation)}: soon anyone could speak to anyone, anywhere in the world.`, { nations: [nation.id], loc: nation.capital });
   } else if (key === 'ai') {
-    logEvent(sim, 'science', 5, `In ${L.n(nation)}, a machine first spoke with a mind of its own. Scholars argued whether it was alive.`, { nations: [nation.id], loc: nation.capital });
+    logEvent(sim, 'science', 5, `In ${L.nt(nation)}, a machine first spoke with a mind of its own. Scholars argued whether it was alive.`, { nations: [nation.id], loc: nation.capital });
   }
 }
 
@@ -105,10 +105,10 @@ export function yearlySpace(sim) {
   const cul = st.cultures[n.culture];
   const place = makeWord(cul.lang, rng, 2, 3);
   const texts = [
-    `${L.n(n)} founded a mining outpost on the asteroid ${place}.`,
-    `A city of glass domes, ${place}, was raised by ${L.n(n)} on a red and dusty world.`,
+    `${L.nt(n)} founded a mining outpost on the asteroid ${place}.`,
+    `A city of glass domes, ${place}, was raised by ${L.nt(n)} on a red and dusty world.`,
     `The colony of ${st.flags.colonyName} grew past a million people; its children had never seen a sky with clouds.`,
-    `Explorers from ${L.n(n)} landed on the frozen moon ${place} and found oceans beneath the ice.`,
+    `Explorers from ${L.nt(n)} landed on the frozen moon ${place} and found oceans beneath the ice.`,
   ];
   logEvent(sim, 'science', 3, rng.pick(texts), { nations: [n.id], loc: n.capital });
 }
@@ -130,7 +130,7 @@ export function maybeGreatWar(sim, war) {
     war.oldName = war.name;
     war.name = k === 1 ? 'The Great War' : `The ${ordinalWord(k)} World War`;
     war.great = true;
-    logEvent(sim, 'war', 5, `The world went to war: ${L.w(war)} engulfed ${n} nations, from ${L.n(st.nations[war.attLeader])} to ${L.n(st.nations[war.defLeader])}.`, { nations: [...war.att, ...war.def], loc: st.nations[war.defLeader]?.capital ?? -1 });
+    logEvent(sim, 'war', 5, `The world went to war: ${L.w(war)} engulfed ${n} nations, from ${L.nt(st.nations[war.attLeader])} to ${L.nt(st.nations[war.defLeader])}.`, { nations: [...war.att, ...war.def], loc: st.nations[war.defLeader]?.capital ?? -1 });
   }
 }
 
@@ -180,7 +180,7 @@ function nuclearStrike(sim, war, user, victim, retaliation = false) {
   user.stability = clamp(user.stability - 10, 0, 100);
   const names = targets.map((p) => L.v(st.provinces[p])).join(' and ');
   const first = st.flags.nukesUsed <= targets.length;
-  logEvent(sim, 'war', 5, `${retaliation ? 'In retaliation, ' : ''}${L.n(user)} unleashed atomic fire on ${names}${first ? ' — the first time such weapons were used in war' : ''}. ${fmtPop(dead)} people died, and the cities burned for days (${L.w(war)}).`, { nations: [user.id, victim.id], loc: targets[0] });
+  logEvent(sim, 'war', 5, `${retaliation ? 'In retaliation, ' : ''}${L.nt(user)} unleashed atomic fire on ${names}${first ? ' — the first time such weapons were used in war' : ''}. ${fmtPop(dead)} people died, and the cities burned for days (${L.w(war)}).`, { nations: [user.id, victim.id], loc: targets[0] });
   if (st.flags.nukesUsed >= 6 && !st.flags.nuclearWinter) {
     st.flags.nuclearWinter = st.tick;
     st.climate.volcanic = 2.5;
@@ -221,7 +221,7 @@ export function yearlyCrisis(sim) {
     const lead = rng.pick(alive.filter((n) => n.provs.length >= 8)) || alive[0];
     const texts = [
       `The great markets crashed: a world depression began. Factories fell silent, savings vanished and angry crowds filled the squares of every capital.`,
-      `A banking panic that started in ${L.n(lead)} spread around the world: trade collapsed, and millions lost their work and their homes.`,
+      `A banking panic that started in ${L.nt(lead)} spread around the world: trade collapsed, and millions lost their work and their homes.`,
       `The ${st.flags.depressions === 1 ? 'first' : 'latest'} great depression struck: prices tumbled, farms were abandoned and strongmen promised easy answers to desperate people.`,
     ];
     logEvent(sim, 'world', 5, rng.pick(texts), { nations: lead ? [lead.id] : [] });

@@ -66,7 +66,7 @@ export function yearlyReligion(sim) {
       pr.convTo = -1;
       const rel = st.religions[best];
       if (owner && owner.capital === pr.id && rel) {
-        logEvent(sim, 'religion', 2, `${L.v(pr)}, capital of ${L.n(owner)}, turned from ${L.r(old)} to ${L.r(rel)}.`, { nations: [owner.id], loc: pr.id });
+        logEvent(sim, 'religion', 2, `${L.v(pr)}, capital of ${L.nt(owner)}, turned from ${L.r(old)} to ${L.r(rel)}.`, { nations: [owner.id], loc: pr.id });
       }
     }
   }
@@ -85,7 +85,7 @@ export function yearlyReligion(sim) {
       n.religion = best;
       const ruler = st.people[n.ruler];
       if (ruler) { ruler.religion = best; addDeed(sim, ruler, `Converted to ${L.r(rel)}.`); }
-      logEvent(sim, 'religion', n.provs.length >= 8 ? 3 : 2, `${L.p(ruler)} of ${L.n(n)} abandoned ${L.r(old)} and embraced ${L.r(rel)}.`, { nations: [n.id], loc: n.capital });
+      logEvent(sim, 'religion', n.provs.length >= 8 ? 3 : 2, `${L.p(ruler)} of ${L.nt(n)} abandoned ${L.r(old)} and embraced ${L.r(rel)}.`, { nations: [n.id], loc: n.capital });
     }
   }
   // dead religions
@@ -154,7 +154,7 @@ export function maybeFoundReligion(sim, forcedProv = -1, divine = false) {
     if (ruler && (hasTrait(ruler, 'pious') || hasTrait(ruler, 'zealot') || rng.chance(0.3))) {
       owner.religion = rel.id;
       ruler.religion = rel.id;
-      text += ` ${L.p(ruler)} of ${L.n(owner)} converted and made it the state faith.`;
+      text += ` ${L.p(ruler)} of ${L.nt(owner)} converted and made it the state faith.`;
       if (rng.chance(0.15) && owner.gov !== 'theocracy' && owner.provs.length <= 12) {
         owner.gov = 'theocracy';
         sim.nameVersion++;
@@ -215,7 +215,7 @@ export function maybeSchism(sim) {
   }
   n.religion = branch.id;
   addDeed(sim, reformer, `Led the schism that founded ${L.r(branch)}.`);
-  logEvent(sim, 'religion', 4, `Schism! ${L.pn(reformer)} denounced the corruption of ${L.r(rel)}; ${L.n(n)} broke away to found ${L.r(branch)}.`, { nations: [n.id], loc: n.capital });
+  logEvent(sim, 'religion', 4, `Schism! ${L.pn(reformer)} denounced the corruption of ${L.r(rel)}; ${L.nt(n)} broke away to found ${L.r(branch)}.`, { nations: [n.id], loc: n.capital });
 }
 
 // ---------------------------------------------------------------------------------------
@@ -291,7 +291,7 @@ function splitCulture(sim, cul) {
   st.cultures[nc.id] = nc;
   for (const p of provs) st.provinces[p].culture = nc.id;
   if (nation) nation.culture = nc.id;
-  logEvent(sim, 'culture', 3, `Over the centuries the ${L.ca(cul)} speech of ${nation ? L.n(nation) : 'the far provinces'} drifted apart: a new people, the ${L.c(nc)}, had emerged.`, { nations: nation ? [nation.id] : [], loc: provs[0] });
+  logEvent(sim, 'culture', 3, `Over the centuries the ${L.ca(cul)} speech of ${nation ? L.nt(nation) : 'the far provinces'} drifted apart: a new people, the ${L.c(nc)}, had emerged.`, { nations: nation ? [nation.id] : [], loc: provs[0] });
 }
 
 // ---------------------------------------------------------------------------------------
@@ -340,27 +340,27 @@ export function yearlyGreatPeople(sim, nation) {
     addDeed(sim, per, `Taught ${t}.`);
   } else if (kind === 'artist') {
     const art = era >= 6 ? rng.pick(['novel', 'symphony', 'painting', 'film']) : rng.pick(['epic poem', 'great painting', 'tragedy', 'hymn cycle', 'sculpture']);
-    text = `${L.pn(per)} of ${L.n(nation)} created the ${art} "${workTitle}", celebrated for generations.`;
+    text = `${L.pn(per)} of ${L.nt(nation)} created the ${art} "${workTitle}", celebrated for generations.`;
     nation.prestige += 5;
     nation.stability = clamp(nation.stability + 2, 0, 100);
     addDeed(sim, per, `Created the ${art} "${workTitle}".`);
   } else if (kind === 'scholar' || kind === 'inventor') {
     nation.research += 60 * Math.pow(1.8, era);
-    text = `The ${kind} ${L.pn(per)} of ${L.n(nation)} made remarkable discoveries${rng.chance(0.4) ? ` and wrote "${workTitle}"` : ''}.`;
-    addDeed(sim, per, `Made remarkable discoveries in ${L.n(nation)}.`);
+    text = `The ${kind} ${L.pn(per)} of ${L.nt(nation)} made remarkable discoveries${rng.chance(0.4) ? ` and wrote "${workTitle}"` : ''}.`;
+    addDeed(sim, per, `Made remarkable discoveries in ${L.nt(nation)}.`);
   } else if (kind === 'architect') {
     if (nation.treasury > 80 + nation.era * 60 && rng.chance(0.3)) { buildWonder(sim, nation, cap, ruler, per); return; }
     text = `The architect ${L.pn(per)} rebuilt ${L.v(cap)} in stone and marble.`;
     cap.dev += 1;
   } else if (kind === 'explorer') {
     const ocean = sim.world.provinces[nation.capital].coastal || nation.provs.some((q) => sim.world.provinces[q].coastal);
-    text = ocean ? `The explorer ${L.pn(per)} sailed from ${L.n(nation)} beyond the edge of the known world and returned with tales of distant lands.` : `The traveller ${L.pn(per)} of ${L.n(nation)} journeyed across distant lands and wrote "${workTitle}".`;
+    text = ocean ? `The explorer ${L.pn(per)} sailed from ${L.nt(nation)} beyond the edge of the known world and returned with tales of distant lands.` : `The traveller ${L.pn(per)} of ${L.nt(nation)} journeyed across distant lands and wrote "${workTitle}".`;
     if (nation.mods) nation.mods.naval += 10;
     addDeed(sim, per, ocean ? 'Explored distant seas.' : 'Travelled to distant lands.');
   } else if (kind === 'reformer') {
-    text = `The reformer ${L.pn(per)} transformed the government of ${L.n(nation)}.`;
+    text = `The reformer ${L.pn(per)} transformed the government of ${L.nt(nation)}.`;
     nation.stability = clamp(nation.stability + 8, 0, 100);
-    addDeed(sim, per, `Reformed the government of ${L.n(nation)}.`);
+    addDeed(sim, per, `Reformed the government of ${L.nt(nation)}.`);
   }
   if (text) logEvent(sim, 'people', 2, text, { nations: [nation.id], loc: birth });
 }
@@ -379,6 +379,6 @@ export function buildWonder(sim, nation, pr, ruler, architect) {
   nation.prestige += 15;
   if (ruler) { addDeed(sim, ruler, `Built the ${w.name}.`); ruler.fame += 5; }
   if (architect) { addDeed(sim, architect, `Designed the ${w.name}.`); architect.fame += 5; }
-  logEvent(sim, 'culture', 3, `${architect ? `The architect ${L.pn(architect)} completed` : `${L.p(ruler)} of ${L.n(nation)} completed`} the ${w.name}, a wonder of the age.`, { nations: [nation.id], loc: pr.id });
+  logEvent(sim, 'culture', 3, `${architect ? `The architect ${L.pn(architect)} completed` : `${L.p(ruler)} of ${L.nt(nation)} completed`} the ${w.name}, a wonder of the age.`, { nations: [nation.id], loc: pr.id });
   return w;
 }

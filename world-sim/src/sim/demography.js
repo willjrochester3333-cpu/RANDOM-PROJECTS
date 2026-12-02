@@ -1,5 +1,5 @@
 // Population: carrying capacity, growth, famine, migration, development, cities.
-import { L, logEvent, TICKS_PER_YEAR } from './core.js';
+import { L, logEvent, TICKS_PER_YEAR, vary } from './core.js';
 import { clamp } from '../core/util.js';
 
 export const KBASE = 40000;
@@ -112,7 +112,11 @@ export function yearlyDemography(sim) {
         nat.stability = clamp(nat.stability - 3 * Math.min(4, list.length), 0, 100);
         if (nat.lastFamine != null && st.tick - nat.lastFamine < 15 * 12) continue; // one report per long famine
         nat.lastFamine = st.tick;
-        logEvent(sim, 'disaster', imp, `Famine struck ${L.n(nat)}: crops failed across ${where} and the hungry died in their thousands.`, { nations: [nid], loc: list[0].id });
+        logEvent(sim, 'disaster', imp, vary(sim, [
+          `Famine struck ${L.nt(nat)}: crops failed across ${where} and the hungry died in their thousands.`,
+          `The harvests failed in ${L.nt(nat)}: across ${where} families ate bark and grass, and many starved.`,
+          `Hunger stalked ${L.nt(nat)} as famine gripped ${where}.`,
+        ]), { nations: [nid], loc: list[0].id, k: 'famine' });
       } else if (list.length >= 3) {
         logEvent(sim, 'disaster', 2, `Famine ravaged the tribal lands around ${L.v(list[0])}.`, { loc: list[0].id });
       }

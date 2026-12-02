@@ -548,10 +548,10 @@ export class App {
     const c = this.catchup;
     if (c) {
       c.counts[ev.cat] = (c.counts[ev.cat] || 0) + 1;
-      if (ev.cat === 'war' && /went to war/.test(ev.text)) c.counts.warStart = (c.counts.warStart || 0) + 1;
-      if (ev.cat === 'plague' && /broke out/.test(ev.text)) c.counts.plagueStart = (c.counts.plagueStart || 0) + 1;
-      if (/organised into|was born\.|proclaimed the|broke away|rose in rebellion|became the/.test(ev.text) && ev.cat === 'politics') c.founded++;
-      if (/(was conquered|collapsed into|was overthrown|was annexed|faded away|was absorbed)/.test(ev.text)) c.fell++;
+      if (ev.k === 'war_start') c.counts.warStart = (c.counts.warStart || 0) + 1;
+      if (ev.k === 'plague_start') c.counts.plagueStart = (c.counts.plagueStart || 0) + 1;
+      if (ev.k === 'nation_new') c.founded++;
+      if (ev.k === 'nation_fall') c.fell++;
       if (ev.imp >= 4) { c.big.push(ev); if (c.big.length > 60) c.big.shift(); }
       if (ev.imp >= (c.skip ? 5 : 4)) c.feed.push(ev);
       return;

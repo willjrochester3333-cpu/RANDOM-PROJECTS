@@ -123,12 +123,12 @@ export function learnTech(sim, nation, i, opts = {}) {
         traits: rng.chance(0.4) ? ['genius'] : ['wise'], birthplace: rng.pick(nation.provs), fame: 8,
       });
       who.lrn = Math.max(who.lrn, 8);
-      addDeed(sim, who, `Pioneered ${L.t(i, t.name)} in ${L.n(nation)}.`);
+      addDeed(sim, who, `Pioneered ${L.t(i, t.name)} in ${L.nt(nation)}.`);
     }
     const imp = t.era >= 4 ? 4 : 3;
     const text = who
-      ? `${L.pn(who)} of ${L.n(nation)} pioneered ${L.t(i, t.name)} — the first in the world. ${t.desc}`
-      : `${L.n(nation)} became the first nation to master ${L.t(i, t.name)}. ${t.desc}`;
+      ? `${L.pn(who)} of ${L.nt(nation)} pioneered ${L.t(i, t.name)} — the first in the world. ${t.desc}`
+      : `${L.nt(nation)} became the first nation to master ${L.t(i, t.name)}. ${t.desc}`;
     logEvent(sim, 'science', imp, text, { nations: [nation.id], loc: nation.capital });
     if (sim.techMilestone) sim.techMilestone(nation, t.key);
   }
@@ -137,7 +137,7 @@ export function learnTech(sim, nation, i, opts = {}) {
     sim.worldEra = nation.era;
     st.worldEra = nation.era;
     st.eraHistory.push({ era: nation.era, tick: st.tick, nation: nation.id });
-    logEvent(sim, 'world', 5, `A new age begins: ${L.n(nation)} leads the world into the ${ERAS[nation.era].name}.`, { nations: [nation.id], loc: nation.capital });
+    logEvent(sim, 'world', 5, `A new age begins: ${L.nt(nation)} leads the world into the ${ERAS[nation.era].name}.`, { nations: [nation.id], loc: nation.capital });
   }
 }
 

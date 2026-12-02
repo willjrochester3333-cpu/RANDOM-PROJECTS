@@ -1,6 +1,6 @@
 // Nations: creation, territory changes, stability, unrest, government change,
 // expansion into empty land, rebellion, collapse.
-import { newId, L, logEvent, TICKS_PER_YEAR, yearOf, rulerTitle } from './core.js';
+import { newId, L, logEvent, TICKS_PER_YEAR, yearOf, rulerTitle, vary, needsArticle } from './core.js';
 import { GOVS, TECHS, ERAS } from './data.js';
 import { nationName, adjective, landName, placeName } from './naming.js';
 import { createPerson, createDynasty, crown, killPerson, traitSum, traitMult, hasTrait, addDeed, newRulerFromNobility } from './people.js';
@@ -211,13 +211,19 @@ export function killNation(sim, nation, reason, killer) {
   const big = nation.peakProvs >= 15;
   const imp = big ? 4 : nation.peakProvs >= 6 ? 3 : 2;
   const how = {
-    conquest: killer ? `was conquered by ${L.n(killer)}` : 'was conquered',
+    conquest: killer ? `was conquered by ${L.nt(killer)}` : 'was conquered',
     collapse: 'collapsed into warring successor states',
-    union: killer ? `was united with ${L.n(killer)}` : 'was absorbed',
+    union: killer ? `was united with ${L.nt(killer)}` : 'was absorbed',
     rebellion: 'was overthrown',
     extinct: 'faded away',
   }[reason] || 'fell';
-  logEvent(sim, 'politics', imp, `${L.n(nation)} ${how}, ${age} years after its founding.${big ? ` At its height it had held ${nation.peakProvs} provinces.` : ''}`, { nations: [nation.id].concat(killer ? [killer.id] : []), loc: nation.capital });
+  const N = L.nt(nation);
+  const text = vary(sim, [
+    `${N} ${how}, ${age} years after its founding.`,
+    `After ${age} years, ${N} was no more: it ${how}.`,
+    reason === 'conquest' && killer && `${L.nt(killer)} swallowed ${N}, which had stood for ${age} years.`,
+  ]);
+  logEvent(sim, 'politics', imp, text + (big ? ` At its height it had held ${nation.peakProvs} provinces.` : ''), { nations: [nation.id].concat(killer ? [killer.id] : []), loc: nation.capital, k: 'nation_fall' });
 }
 
 export function processPendingDeaths(sim) {
@@ -362,7 +368,7 @@ export function yearlyNation(sim, nation) {
   if (nation.golden < st.tick && nation.stability > 78 && n >= 3 && rng.chance(0.012)) {
     const dur = rng.int(20, 45);
     nation.golden = st.tick + dur * TICKS_PER_YEAR;
-    logEvent(sim, 'culture', n >= 10 ? 4 : 3, `A golden age dawned in ${L.n(nation)} under ${L.p(ruler)}: arts, learning and trade flourished.`, { nations: [nation.id], loc: nation.capital });
+    logEvent(sim, 'culture', n >= 10 ? 4 : 3, `A golden age dawned in ${L.nt(nation)} under ${L.p(ruler)}: arts, learning and trade flourished.`, { nations: [nation.id], loc: nation.capital });
     if (ruler) { addDeed(sim, ruler, `Presided over the start of a golden age.`); ruler.fame += 6; }
   }
 
@@ -404,7 +410,8 @@ function rename(sim, nation, newGov, reasonText, imp = 3) {
     ruler.titles.push({ t: `${ruler.title} of ${nation.name}`, nation: nation.id, from: st.tick, to: null });
   }
   sim.nameVersion++;
-  if (reasonText) logEvent(sim, 'politics', imp, reasonText.replace('{OLD}', old).replace('{NEW}', L.n(nation)), { nations: [nation.id], loc: nation.capital });
+  const oldRef = (needsArticle(old) ? 'the ' : '') + old;
+  if (reasonText) logEvent(sim, 'politics', imp, reasonText.replace('{OLD}', oldRef).replace('the {NEW}', L.nt(nation)).replace('{NEW}', L.nt(nation)), { nations: [nation.id], loc: nation.capital });
 }
 
 function evolveGovernment(sim, nation) {
@@ -416,16 +423,16 @@ function evolveGovernment(sim, nation) {
   const has = (k) => sim.hasTech(nation, k);
   const cultures = new Set(nation.provs.map((id) => st.provinces[id].culture));
   if (gov === 'tribe' && (n >= 2 || nation.pop > 150000) && rng.chance(0.2)) {
-    rename(sim, nation, 'chiefdom', `The tribes of {OLD} united into the {NEW}.`, 2);
+    rename(sim, nation, 'chiefdom', `{OLD} united into the {NEW}.`, 2);
   } else if (gov === 'chiefdom' && n >= 4 && (has('writing') || nation.era >= 1) && rng.chance(0.15)) {
-    rename(sim, nation, 'kingdom', `${L.p(ruler)} proclaimed the {NEW}, ending the old chiefdom of {OLD}.`, 3);
+    rename(sim, nation, 'kingdom', `${L.p(ruler)} proclaimed the {NEW}, replacing {OLD}.`, 3);
   } else if ((gov === 'kingdom' || gov === 'theocracy') && n >= 16 && cultures.size >= 2 && nation.stability > 40 && rng.chance(0.12)) {
     rename(sim, nation, 'empire', `${L.p(ruler)} was crowned ${ruler && ruler.gender === 'f' ? 'Empress' : 'Emperor'}: {OLD} became the {NEW}.`, 4);
-    if (ruler) { addDeed(sim, ruler, `Crowned first ${ruler.gender === 'f' ? 'Empress' : 'Emperor'} of ${L.n(nation)}.`); ruler.fame += 10; }
+    if (ruler) { addDeed(sim, ruler, `Crowned first ${ruler.gender === 'f' ? 'Empress' : 'Emperor'} of ${L.nt(nation)}.`); ruler.fame += 10; }
   } else if (gov === 'empire' && n < 6 && rng.chance(0.2)) {
     rename(sim, nation, 'kingdom', `Shrunken and humbled, {OLD} was reduced to the {NEW}.`, 3);
   } else if (gov === 'citystate' && n >= 4 && rng.chance(0.2)) {
-    rename(sim, nation, nation.era >= 1 ? 'republic' : 'kingdom', `The city of {OLD} grew into the {NEW}.`, 3);
+    rename(sim, nation, nation.era >= 1 ? 'republic' : 'kingdom', `{OLD} grew into the {NEW}.`, 3);
   } else if (gov === 'horde' && n >= 3 && nation.era >= 1 && rng.chance(0.03)) {
     rename(sim, nation, n >= 14 ? 'empire' : 'kingdom', `The khans of {OLD} settled down to rule as the {NEW}.`, 3);
   } else if ((gov === 'kingdom' || gov === 'chiefdom') && nation.era >= 1 && n <= 6 && nation.legitimacy < 45 && sim.worldEra >= 1 && rng.chance(0.012)) {
@@ -530,7 +537,7 @@ export function expandNation(sim, nation) {
       nation.colonies++;
       const native = pr.pop > 20000;
       logEvent(sim, 'politics', nation.colonies <= 3 || pr.pop > 2e5 ? 3 : 2,
-        `Settlers from ${L.n(nation)} founded a colony at ${L.v(pr)}${native ? `, among the ${L.c(st.cultures[pr.culture])} natives` : ''}.`, { nations: [nation.id], loc: best });
+        `Settlers from ${L.nt(nation)} founded a colony at ${L.v(pr)}${native ? `, among the ${L.c(st.cultures[pr.culture])} natives` : ''}.`, { nations: [nation.id], loc: best });
       return;
     }
   }
@@ -542,7 +549,7 @@ export function expandNation(sim, nation) {
   if (native) {
     pr.pop *= 0.92;
     if (pr.pop > 150000 || nation.provs.length <= 3) {
-      logEvent(sim, 'politics', 2, `${L.n(nation)} subdued the ${L.c(st.cultures[pr.culture])} tribes of ${L.v(pr)}.`, { nations: [nation.id], loc: best });
+      logEvent(sim, 'politics', 2, `${L.nt(nation)} subdued the ${L.c(st.cultures[pr.culture])} tribes of ${L.v(pr)}.`, { nations: [nation.id], loc: best });
     }
   }
   if (ruler) ruler.provsGained = (ruler.provsGained || 0) + 1;
@@ -578,9 +585,14 @@ export function formNewStates(sim) {
     const ruler = st.people[nat.ruler];
     if (isHorde) {
       nat.army *= 2.5;
-      logEvent(sim, 'war', 3, `${L.p(ruler)} united the riders of the steppe: the ${L.n(nat)} was born.`, { nations: [nat.id], loc: pr.id });
+      logEvent(sim, 'war', 3, `${L.p(ruler)} united the riders of the steppe: ${L.nt(nat)} was born.`, { nations: [nat.id], loc: pr.id, k: 'nation_new' });
     } else {
-      logEvent(sim, 'politics', provs.length > 1 ? 3 : 2, `The ${L.c(st.cultures[pr.culture])} people of ${L.v(pr)} organised into the ${L.n(nat)} under ${L.p(ruler)}.`, { nations: [nat.id], loc: pr.id });
+      const C = L.c(st.cultures[pr.culture]);
+      logEvent(sim, 'politics', provs.length > 1 ? 3 : 2, vary(sim, [
+        `The ${C} people of ${L.v(pr)} organised into ${L.nt(nat)} under ${L.p(ruler)}.`,
+        `${L.p(ruler)} gathered the ${C} clans around ${L.v(pr)} into a new realm: ${L.nt(nat)}.`,
+        `A new state was born at ${L.v(pr)}: ${L.p(ruler)} founded ${L.nt(nat)}.`,
+      ]), { nations: [nat.id], loc: pr.id, k: 'nation_new' });
     }
   }
 }
@@ -653,7 +665,7 @@ export function checkRebellions(sim, nation) {
       pr.pop *= 0.96;
       pr.unrest *= 0.5;
       nation.stability = clamp(nation.stability - 5, 0, 100);
-      logEvent(sim, 'politics', 2, `A peasant uprising in ${L.v(pr)} was bloodily suppressed by ${L.n(nation)}.`, { nations: [nation.id], loc: id });
+      logEvent(sim, 'politics', 2, `A peasant uprising in ${L.v(pr)} was bloodily suppressed by ${L.nt(nation)}.`, { nations: [nation.id], loc: id });
     }
     return; // at most one per year
   }
@@ -667,7 +679,7 @@ export function grantIndependence(sim, nation, provs) {
   inheritTechs(sim, nn, nation, 0.97);
   for (const p of provs) { st.provinces[p].unrest = 5; st.provinces[p].prevOwner = nation.id; }
   nn.rel[nation.id] = 20; nation.rel[nn.id] = 10;
-  logEvent(sim, 'politics', 3, `${L.n(nation)} granted independence to ${provs.length === 1 ? L.v(pr) : `${provs.length} provinces`}, which became the ${L.n(nn)}.`, { nations: [nation.id, nn.id], loc: capital });
+  logEvent(sim, 'politics', 3, `${L.nt(nation)} granted independence to ${provs.length === 1 ? L.v(pr) : `${provs.length} provinces`}, which became ${L.nt(nn)}.`, { nations: [nation.id, nn.id], loc: capital, k: 'nation_new' });
 }
 
 export function collapseNation(sim, nation) {
@@ -716,7 +728,7 @@ export function collapseNation(sim, nation) {
   nation.stability = 35;
   nation.overext = 0;
   logEvent(sim, 'politics', nation.peakProvs >= 20 ? 5 : 4,
-    `The ${L.n(nation)} collapsed! ${created.map((c) => L.n(c)).join(', ')} broke away from the old realm.`, { nations: [nation.id, ...created.map((c) => c.id)], loc: nation.capital });
+    `${L.ntc(nation)} collapsed! ${created.map((c) => L.n(c)).join(', ')} broke away from the old realm.`, { nations: [nation.id, ...created.map((c) => c.id)], loc: nation.capital });
 }
 
 export { yearOf, ERAS };

@@ -17,16 +17,25 @@ export function newId(state, kind) {
 
 // ---- markup helpers ----------------------------------------------------------
 const esc = (s) => String(s).replace(/[[\]|]/g, '');
+/** formal realm names read with "the": the Kingdom of Oku, the Rodogi Empire (but just "Rodogad") */
+export function needsArticle(name) {
+  return /(^|\s)(Kingdom|Empire|Republic|Chiefdom|Tribes|City|Holy State|Theocracy|Horde|Commonwealth|Directorate|Federation|State|Union|Military Government|Confederation)(\s|$)/.test(String(name));
+}
+export function faithArticle(name) {
+  return /(^|\s)(Cult|Worship|Spirits|Old Ways|Faith|Church|Way|Order|Temple|Mysteries|Path|School|Light|Pantheon|Teaching|Dualism|Mysticism)(\s|$)/.test(name) || /^(Reformed|Orthodox|New|Free|Mystic|Primitive|Celestial)\s/.test(name);
+}
 export const L = {
   n: (nat) => (nat ? `[[n:${nat.id}|${esc(nat.name)}]]` : 'an unknown realm'),
+  nt: (nat) => (nat ? `${needsArticle(nat.name) ? 'the ' : ''}[[n:${nat.id}|${esc(nat.name)}]]` : 'an unknown realm'),
+  ntc: (nat) => (nat ? `${needsArticle(nat.name) ? 'The ' : ''}[[n:${nat.id}|${esc(nat.name)}]]` : 'An unknown realm'),
   p: (per, withTitle = true) => (per ? `[[p:${per.id}|${esc(withTitle ? personTitleName(per) : fullName(per))}]]` : 'someone'),
   pn: (per) => (per ? `[[p:${per.id}|${esc(fullName(per))}]]` : 'someone'),
   v: (prov) => (prov ? `[[v:${prov.id}|${esc(prov.name)}]]` : 'somewhere'),
   c: (cul) => (cul ? `[[c:${cul.id}|${esc(cul.name)}]]` : 'a people'),
   ca: (cul) => (cul ? `[[c:${cul.id}|${esc(cul.adj)}]]` : 'local'),
-  r: (rel) => (rel ? `[[r:${rel.id}|${esc(rel.name)}]]` : 'the old gods'),
-  w: (war) => (war ? `[[w:${war.id}|${esc(war.name)}]]` : 'the war'),
-  d: (dis) => (dis ? `[[d:${dis.id}|${esc(dis.name)}]]` : 'a sickness'),
+  r: (rel) => (rel ? `${faithArticle(rel.name) ? 'the ' : ''}[[r:${rel.id}|${esc(rel.name)}]]` : 'the old gods'),
+  w: (war) => (war ? `the [[w:${war.id}|${esc(war.name.replace(/^The /, ''))}]]` : 'the war'),
+  d: (dis) => (dis ? `the [[d:${dis.id}|${esc(dis.name.replace(/^The /, ''))}]]` : 'a sickness'),
   y: (dyn) => (dyn ? `[[y:${dyn.id}|House ${esc(dyn.name)}]]` : 'an upstart house'),
   t: (techIdx, name) => `[[t:${techIdx}|${esc(name)}]]`,
 };
@@ -62,6 +71,7 @@ export function rulerTitle(nation, person) {
  */
 export function logEvent(sim, cat, imp, text, opts = {}) {
   const st = sim.state;
+  if (text) text = text.replace(/([.!?]\s+)the (\[\[)/g, '$1The $2');
   if (text && /^[a-z]/.test(text)) text = text[0].toUpperCase() + text.slice(1);
   const ev = {
     id: newId(st, 'event'),
@@ -73,6 +83,7 @@ export function logEvent(sim, cat, imp, text, opts = {}) {
     loc: opts.loc ?? -1,
     n: opts.nations || [],
   };
+  if (opts.k) ev.k = opts.k;
   st.events.push(ev);
   if (sim.onEvent) sim.onEvent(ev);
   // attach to nations' personal history
@@ -110,3 +121,11 @@ export function pruneEvents(state) {
 export function fmtDate(tick, day) {
   return day ? `Year ${yearOf(tick)}` : `Year ${yearOf(tick)}`;
 }
+
+/** pick one of several phrasings (falsy entries are skipped) */
+export function vary(sim, variants) {
+  const v = variants.filter(Boolean);
+  return v[Math.floor(sim.rng.next() * v.length)];
+}
+/** the weapons of an era, for prose */
+export const arms = (era) => (era >= 6 ? 'guns' : 'swords');

@@ -97,7 +97,7 @@ export function applyPower(sim, key, a, b) {
       n.stability = clamp(n.stability + 30, 0, 100);
       n.treasury += 200;
       for (const p of n.provs) { st.provinces[p].dev += 1; st.provinces[p].unrest *= 0.5; }
-      logEvent(sim, 'divine', 4, `The heavens smiled on ${L.n(n)}: harvests overflowed and a golden age began.`, { nations: [n.id], loc: n.capital });
+      logEvent(sim, 'divine', 4, `The heavens smiled on ${L.nt(n)}: harvests overflowed and a golden age began.`, { nations: [n.id], loc: n.capital });
       note(sim, key, n.id);
       return `${n.name} is blessed.`;
     }
@@ -108,7 +108,7 @@ export function applyPower(sim, key, a, b) {
       n.legitimacy = clamp(n.legitimacy - 40, 0, 100);
       n.golden = 0;
       for (const p of n.provs) st.provinces[p].unrest = clamp(st.provinces[p].unrest + 35, 0, 100);
-      logEvent(sim, 'divine', 4, `A curse fell upon ${L.n(n)}: omens multiplied, nobles plotted and the people grew restless.`, { nations: [n.id], loc: n.capital });
+      logEvent(sim, 'divine', 4, `A curse fell upon ${L.nt(n)}: omens multiplied, nobles plotted and the people grew restless.`, { nations: [n.id], loc: n.capital });
       note(sim, key, n.id);
       return `${n.name} is cursed.`;
     }
@@ -126,7 +126,7 @@ export function applyPower(sim, key, a, b) {
         addDeed(sim, per, `Mastered ${L.t(i, TECHS[i].name)}.`);
         learned++;
       }
-      logEvent(sim, 'divine', 4, `A child of rare genius, ${L.pn(per)}, was born in ${L.n(n)} and changed the world's knowledge forever.`, { nations: [n.id], loc: n.capital });
+      logEvent(sim, 'divine', 4, `A child of rare genius, ${L.pn(per)}, was born in ${L.nt(n)} and changed the world's knowledge forever.`, { nations: [n.id], loc: n.capital });
       note(sim, key, n.id);
       return `${per.name} brings ${learned} new discoveries to ${n.name}.`;
     }
@@ -135,7 +135,7 @@ export function applyPower(sim, key, a, b) {
       if (!n || !n.alive) return 'Choose a nation.';
       const r = st.people[n.ruler];
       if (!r) return 'There is no ruler to smite.';
-      logEvent(sim, 'divine', 4, `Lightning from a clear sky struck down ${L.p(r)} of ${L.n(n)}.`, { nations: [n.id], loc: n.capital });
+      logEvent(sim, 'divine', 4, `Lightning from a clear sky struck down ${L.p(r)} of ${L.nt(n)}.`, { nations: [n.id], loc: n.capital });
       killPerson(sim, r, 'disaster', { silent: true });
       note(sim, key, n.id);
       return `${r.name} is no more.`;
@@ -149,7 +149,7 @@ export function applyPower(sim, key, a, b) {
       if (A.overlord === B.id) { A.overlord = -1; B.vassals = B.vassals.filter((x) => x !== A.id); }
       if (B.overlord === A.id) { B.overlord = -1; A.vassals = A.vassals.filter((x) => x !== B.id); }
       const w = declareWar(sim, A, B, 'conquest', B.capital);
-      if (w) logEvent(sim, 'divine', 3, `Whispers from the heavens drove ${L.n(A)} to war against ${L.n(B)}.`, { nations: [A.id, B.id], loc: B.capital });
+      if (w) logEvent(sim, 'divine', 3, `Whispers from the heavens drove ${L.nt(A)} to war against ${L.nt(B)}.`, { nations: [A.id, B.id], loc: B.capital });
       note(sim, key, [a, b]);
       return w ? `${w.name} has begun.` : 'War could not be started.';
     }
@@ -159,7 +159,7 @@ export function applyPower(sim, key, a, b) {
       const wars = n.wars.map((w) => st.wars[w]).filter((w) => w && w.active);
       if (!wars.length) return `${n.name} is already at peace.`;
       for (const w of wars) endWar(sim, w, 'white');
-      logEvent(sim, 'divine', 3, `A divine sign stilled the swords: ${L.n(n)} made peace with all its foes.`, { nations: [n.id], loc: n.capital });
+      logEvent(sim, 'divine', 3, `A divine sign stilled the swords: ${L.nt(n)} made peace with all its foes.`, { nations: [n.id], loc: n.capital });
       note(sim, key, n.id);
       return `${wars.length} war${wars.length === 1 ? '' : 's'} ended.`;
     }

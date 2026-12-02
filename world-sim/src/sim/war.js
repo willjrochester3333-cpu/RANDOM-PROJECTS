@@ -1,12 +1,12 @@
 // War and diplomacy: declarations, alliances, armies, battles, sieges, peace.
-import { newId, L, logEvent, TICKS_PER_YEAR, yearOf } from './core.js';
+import { newId, L, logEvent, TICKS_PER_YEAR, yearOf, vary, arms } from './core.js';
 import { BIOMES } from '../world/biomes.js';
 import { GOVS } from './data.js';
 import { createPerson, killPerson, addDeed, traitMult, hasTrait, crown, newRulerFromNobility, createDynasty } from './people.js';
 import { setOwner, createNation, killNation, nationPop, neighborNations, adminCapacity, govForNewState } from './nations.js';
 import { inheritTechs } from './tech.js';
 import { warName, battleName, treatyName } from './naming.js';
-import { clamp, listJoin, fmtInt } from '../core/util.js';
+import { clamp, listJoin, fmtInt, ordinalWord } from '../core/util.js';
 
 // ---------------------------------------------------------------------------------------
 export function power(sim, nation) {
@@ -106,9 +106,15 @@ export function declareWar(sim, attacker, defender, cb, goal) {
     colonial: goal >= 0 ? `to carve out a colony at ${L.v(st.provinces[goal])}` : 'to win an overseas empire',
   }[cb] || 'for reasons of state';
   const big = nationPop(sim, attacker) + nationPop(sim, defender) > sim.bigWarPop || war.att.length + war.def.length >= 5;
-  let text = `${L.w(war)}: ${L.n(attacker)}${ruler ? ` under ${L.p(ruler)}` : ''} went to war against ${L.n(defender)}, ${cbText}.`;
-  if (joined.length) text += ` ${listJoin(joined.map((j) => L.n(j)))} joined the fighting.`;
-  logEvent(sim, 'war', big ? 4 : 3, text, { nations: [...war.att, ...war.def], loc: goal >= 0 ? goal : defender.capital });
+  const A = L.nt(attacker), D = L.nt(defender), W = L.w(war);
+  let text = vary(sim, [
+    `${W}: ${A}${ruler ? ` under ${L.p(ruler)}` : ''} went to war against ${D}, ${cbText}.`,
+    ruler && `${L.p(ruler)} of ${A} declared war on ${D}, ${cbText}: ${W} had begun.`,
+    `War! ${A} marched against ${D}, ${cbText} (${W}).`,
+    `${W} broke out when ${A} invaded ${D}, ${cbText}.`,
+  ]);
+  if (joined.length) text += ` ${listJoin(joined.map((j) => L.nt(j)))} ${joined.length === 1 ? 'was' : 'were'} drawn into the fighting.`;
+  logEvent(sim, 'war', big ? 4 : 3, text, { nations: [...war.att, ...war.def], loc: goal >= 0 ? goal : defender.capital, k: 'war_start' });
   if (sim.maybeGreatWar) sim.maybeGreatWar(war);
   return war;
 }
@@ -337,10 +343,10 @@ function armyMonth(sim, army, war, nat) {
           pr.dev = Math.max(0.5, pr.dev * 0.85);
           nat.treasury += pr.pop / 2e5;
           if (isCap || pr.pop > 3e5) {
-            logEvent(sim, 'war', isCap ? 3 : 2, `${L.n(nat)} sacked ${L.v(pr)}${isCap ? `, capital of ${L.n(defNat)}` : ''}, during ${L.w(war)}.`, { nations: [nat.id, pr.owner], loc: pr.id });
+            logEvent(sim, 'war', isCap ? 3 : 2, `${L.nt(nat)} sacked ${L.v(pr)}${isCap ? `, capital of ${L.nt(defNat)}` : ''}, during ${L.w(war)}.`, { nations: [nat.id, pr.owner], loc: pr.id });
           }
         } else if (isCap) {
-          logEvent(sim, 'war', 3, `${L.n(nat)} captured ${L.v(pr)}, the capital of ${L.n(defNat)}.`, { nations: [nat.id, pr.owner], loc: pr.id });
+          logEvent(sim, 'war', 3, `${L.nt(nat)} captured ${L.v(pr)}, the capital of ${L.nt(defNat)}.`, { nations: [nat.id, pr.owner], loc: pr.id });
         }
         const gen = st.people[army.general];
         if (gen && isCap) { addDeed(sim, gen, `Captured ${L.v(pr)}.`); gen.fame += 3; }
@@ -443,8 +449,10 @@ function battle(sim, war, att, def, provId) {
   if (lGen) { lGen.losses++; }
   const winNat = st.nations[W[0].nation], loseNat = st.nations[Ls[0].nation];
   const total = nA + nD;
+  const nth = war.battles.filter((b) => b.prov === provId).length;
+  const bName = (nth ? ordinalWord(nth + 1) + ' ' : '') + battleName(pr);
   const record = {
-    t: st.tick, prov: provId, name: battleName(pr),
+    t: st.tick, prov: provId, name: bName,
     winner: attWins ? 'att' : 'def', attN: Math.round(nA), defN: Math.round(nD), attLoss: Math.round(aLoss), defLoss: Math.round(dLoss),
     wGen: wGen ? wGen.id : null, lGen: lGen ? lGen.id : null, wNat: winNat ? winNat.id : null, lNat: loseNat ? loseNat.id : null,
   };
@@ -455,12 +463,23 @@ function battle(sim, war, att, def, provId) {
   if (lGen && rng.chance(0.08)) { genDied = lGen; killPerson(sim, lGen, 'battle'); }
   else if (wGen && rng.chance(0.02)) { genDied = wGen; killPerson(sim, wGen, 'battle'); }
   const bigBattle = total > sim.bigBattle;
-  if (wGen && bigBattle) addDeed(sim, wGen, `Won the ${battleName(pr)} against ${L.n(loseNat)}.`);
-  const imp = total > sim.bigBattle * 15 ? 4 : bigBattle ? 3 : 2;
+  if (wGen && bigBattle) addDeed(sim, wGen, `Won the ${bName} against ${L.nt(loseNat)}.`);
+  const imp = total > sim.bigBattle * 15 ? 4 : total > sim.bigBattle * 3 ? 3 : 2;
   if (imp >= 2) {
-    let text = `${L.n(winNat)}${wGen ? ` under ${L.pn(wGen)}` : ''} defeated ${L.n(loseNat)} at the ${battleName(pr)} (${L.w(war)}). ${fmtInt(aLoss + dLoss)} soldiers fell.`;
+    const wp = sim.world.provinces[provId];
+    const where = wp.mountainFrac > 0.3 ? 'in the mountain passes near' : wp.river >= 2 ? 'at the river crossing of' : wp.forestFrac > 0.4 ? 'in the forests of' : (BIOMES[wp.mainBiome].key === 'desert' ? 'in the desert outside' : 'at');
+    const wN = attWins ? nA : nD, lN = attWins ? nD : nA;
+    const verb = loserFrac > 0.4 ? vary(sim, ['crushed', 'annihilated', 'shattered']) : vary(sim, ['defeated', 'routed', 'beat', 'drove off']);
+    const Wn = L.nt(winNat), Ln = L.nt(loseNat), Bn = bName, Wr = L.w(war), dead = fmtInt(aLoss + dLoss);
+    let text;
+    if (wN < lN * 0.75 && wGen) text = `Outnumbered almost two to one, ${L.pn(wGen)} of ${Wn} ${verb} ${Ln} ${where} ${L.v(pr)} (the ${Bn}, ${Wr}); ${dead} soldiers fell.`;
+    else text = vary(sim, [
+      `${Wn}${wGen ? ` under ${L.pn(wGen)}` : ''} ${verb} ${Ln} at the ${Bn} (${Wr}). ${dead} soldiers fell.`,
+      `At the ${Bn}, ${where === 'at' ? '' : where.replace(/ (near|of|outside)$/, '') + ', '}${Wn} ${verb} ${Ln}; ${dead} soldiers lay dead when the ${arms(winNat.era)} fell silent (${Wr}).`,
+      `The ${Bn}: ${wGen ? `${L.pn(wGen)} led ${Wn} to victory` : `${Wn} triumphed`} over ${Ln} ${where} ${L.v(pr)}, at the cost of ${dead} lives (${Wr}).`,
+    ]);
     if (genDied) text += ` ${L.pn(genDied)} was killed in the fighting.`;
-    logEvent(sim, 'war', imp, text, { nations: [winNat.id, loseNat.id], loc: provId });
+    logEvent(sim, 'war', imp, text, { nations: [winNat.id, loseNat.id], loc: provId, k: 'battle' });
   }
 }
 
@@ -547,7 +566,7 @@ export function endWar(sim, war, outcome) {
     if (outcome === 'attacker' && A && A.alive && D && D.alive) {
       // the pretender takes the whole realm
       for (const p of D.provs.slice()) transfers.push([p, A.id]);
-      terms.push(`${L.n(A)} won the throne and reunited the realm`);
+      terms.push(`${L.nt(A)} won the throne and reunited the realm`);
       D._deathReason = 'rebellion';
       D._killer = A.id;
     } else if (outcome === 'defender' && A && A.alive && D && D.alive) {
@@ -558,7 +577,7 @@ export function endWar(sim, war, outcome) {
     } else terms.push('the realm remained divided');
   } else if (war.cb === 'independence' || war.cb === 'revolt') {
     if (outcome !== 'defender') {
-      terms.push(`${L.n(D)} recognised the independence of ${L.n(A)}`);
+      terms.push(`${L.nt(D)} recognised the independence of ${L.nt(A)}`);
       // rebels also take occupied provinces of their culture
       for (const p of D ? D.provs.slice() : []) {
         const pr = st.provinces[p];
@@ -566,7 +585,7 @@ export function endWar(sim, war, outcome) {
       }
     } else {
       if (A && A.alive) for (const p of A.provs.slice()) transfers.push([p, D.id]);
-      terms.push(`the rebellion was crushed and its lands returned to ${L.n(D)}`);
+      terms.push(`the rebellion was crushed and its lands returned to ${L.nt(D)}`);
       if (A) { A._deathReason = 'conquest'; A._killer = D.id; }
     }
   } else if (winner && loser) {
@@ -583,7 +602,7 @@ export function endWar(sim, war, outcome) {
     const cap = adminCapacity(sim, winner);
     if (allOcc && (loser.provs.length <= Math.max(6, cap - winner.provs.length + 6) || winner.gov === 'horde')) {
       for (const p of loser.provs.slice()) transfers.push([p, occupierOf(st, p, winner)]);
-      terms.push(`${L.n(loser)} was annexed`);
+      terms.push(`${L.nt(loser)} was annexed`);
       loser._deathReason = 'conquest';
       loser._killer = winner.id;
     } else if (allOcc || (score >= 90 && loser.provs.length > 6 && isAtt && rng.chance(0.4))) {
@@ -593,7 +612,7 @@ export function endWar(sim, war, outcome) {
       if (!winner.vassals.includes(loser.id)) winner.vassals.push(loser.id);
       for (const aid of loser.allies) { const al = st.nations[aid]; if (al) al.allies = al.allies.filter((x) => x !== loser.id); }
       loser.allies = [];
-      terms.push(`${L.n(loser)} became a vassal of ${L.n(winner)}`);
+      terms.push(`${L.nt(loser)} became a vassal of ${L.nt(winner)}`);
       budget *= 0.4;
     }
     if (!terms.length || budget > 0) {
@@ -608,11 +627,11 @@ export function endWar(sim, war, outcome) {
         transfers.push([p, occupierOf(st, p, winner)]);
       }
       const n = transfers.length;
-      if (n && !terms.length) terms.push(`${L.n(loser)} ceded ${n === 1 ? L.v(st.provinces[transfers[0][0]]) : `${n} provinces`} to ${L.n(winner)}`);
+      if (n && !terms.length) terms.push(`${L.nt(loser)} ceded ${n === 1 ? L.v(st.provinces[transfers[0][0]]) : `${n} provinces`} to ${L.nt(winner)}`);
       if (!n && !terms.length) {
         const gold = Math.max(5, loser.treasury * 0.3);
         loser.treasury -= gold; winner.treasury += gold;
-        terms.push(`${L.n(loser)} paid reparations to ${L.n(winner)}`);
+        terms.push(`${L.nt(loser)} paid reparations to ${L.nt(winner)}`);
       }
     }
     winner.prestige += 10;
@@ -674,8 +693,22 @@ export function endWar(sim, war, outcome) {
   war.terms = terms.join('; ');
   const dead = Math.round(war.attLoss + war.defLoss);
   const big = dead > sim.bigBattle * 6 || war.att.length + war.def.length >= 5;
-  const outcomeText = outcome === 'white' ? 'ended in a stalemate' : `ended in victory for ${L.n(winner)}`;
-  logEvent(sim, 'war', big ? 4 : 3, `${L.w(war)} ${outcomeText} after ${years < 1 ? 'less than a year' : `${Math.round(years)} year${Math.round(years) === 1 ? '' : 's'}`} (${fmtInt(dead)} soldiers dead). By the ${war.treaty}, ${war.terms}.`, { nations: [...war.att, ...war.def], loc });
+  const span = years < 1 ? 'less than a year' : `${Math.round(years)} year${Math.round(years) === 1 ? '' : 's'}`;
+  const Wr = L.w(war);
+  let endText;
+  if (outcome === 'white') {
+    endText = vary(sim, [
+      `${Wr} ended in a stalemate after ${span} (${fmtInt(dead)} soldiers dead). By the ${war.treaty}, ${war.terms}.`,
+      `Exhausted, both sides signed the ${war.treaty}, ending ${Wr} without victory after ${span} and ${fmtInt(dead)} dead; ${war.terms}.`,
+    ]);
+  } else {
+    endText = vary(sim, [
+      `${Wr} ended in victory for ${L.nt(winner)} after ${span} (${fmtInt(dead)} soldiers dead). By the ${war.treaty}, ${war.terms}.`,
+      `After ${span} and ${fmtInt(dead)} dead, ${Wr} was over: ${L.nt(winner)} had won. By the ${war.treaty}, ${war.terms}.`,
+      `The ${arms(winner.era)} fell silent: ${L.nt(loser)} sued for peace, ending ${Wr} after ${span} (${fmtInt(dead)} dead). By the ${war.treaty}, ${war.terms}.`,
+    ]);
+  }
+  logEvent(sim, 'war', big ? 4 : 3, endText, { nations: [...war.att, ...war.def], loc, k: 'war_end' });
 }
 
 function occupierOf(st, p, fallback) {
@@ -746,7 +779,7 @@ export function yearlyDiplomacy(sim, nation) {
         if (!nation.allies.includes(best.id)) nation.allies.push(best.id);
         if (!best.allies.includes(nation.id)) best.allies.push(nation.id);
         bumpOpinion(nation, best, 20); bumpOpinion(best, nation, 20);
-        if (nation.provs.length + best.provs.length >= 12) logEvent(sim, 'politics', 2, `${L.n(nation)} and ${L.n(best)} formed a defensive alliance.`, { nations: [nation.id, best.id], loc: nation.capital });
+        if (nation.provs.length + best.provs.length >= 12) logEvent(sim, 'politics', 2, `${L.nt(nation)} and ${L.nt(best)} formed a defensive alliance.`, { nations: [nation.id, best.id], loc: nation.capital });
       }
     }
   }
@@ -760,7 +793,7 @@ export function yearlyDiplomacy(sim, nation) {
       declareWar(sim, nation, ol, 'independence', -1);
       return;
     } else if (nation.culture === ol.culture && (nation.rel[ol.id] || 0) > 30 && rng.chance(0.03)) {
-      logEvent(sim, 'politics', 3, `${L.n(ol)} peacefully absorbed its vassal ${L.n(nation)}.`, { nations: [nation.id, ol.id], loc: nation.capital });
+      logEvent(sim, 'politics', 3, `${L.nt(ol)} peacefully absorbed its vassal ${L.nt(nation)}.`, { nations: [nation.id, ol.id], loc: nation.capital });
       nation._deathReason = 'union'; nation._killer = ol.id;
       for (const p of nation.provs.slice()) setOwner(sim, p, ol.id);
       return;
@@ -847,8 +880,12 @@ export function startRevolt(sim, nation, provIds, type) {
   rebels.stability = 60;
   for (const p of provIds) { st.provinces[p].unrest = 10; st.provinces[p].prevOwner = nation.id; }
   const leader = st.people[rebels.ruler];
-  if (leader) { addDeed(sim, leader, `Led the rising of ${L.v(pr)} against ${L.n(nation)}.`); leader.fame += 4; }
-  logEvent(sim, 'politics', provIds.length >= 4 ? 4 : 3, `${L.v(pr)} rose in rebellion against ${L.n(nation)}! ${L.p(leader)} proclaimed the ${L.n(rebels)}.`, { nations: [nation.id, rebels.id], loc: capital });
+  if (leader) { addDeed(sim, leader, `Led the rising of ${L.v(pr)} against ${L.nt(nation)}.`); leader.fame += 4; }
+  logEvent(sim, 'politics', provIds.length >= 4 ? 4 : 3, vary(sim, [
+    `${L.v(pr)} rose in rebellion against ${L.nt(nation)}! ${L.p(leader)} proclaimed ${L.nt(rebels)}.`,
+    `The people of ${L.v(pr)} threw off the rule of ${L.nt(nation)}: ${L.p(leader)} proclaimed ${L.nt(rebels)}.`,
+    `Rebellion! ${L.p(leader)} raised the banner of revolt in ${L.v(pr)} and declared ${L.nt(rebels)}, free of ${L.nt(nation)}.`,
+  ]), { nations: [nation.id, rebels.id], loc: capital, k: 'nation_new' });
   declareWar(sim, rebels, nation, type, -1);
 }
 
@@ -878,7 +915,7 @@ export function startSuccessionWar(sim, nation) {
   inheritTechs(sim, reb, nation, 1);
   reb.army = nation.army * 0.45;
   nation.army *= 0.6;
-  logEvent(sim, 'war', 4, `The succession of ${L.n(nation)} was disputed: ${L.p(pretender)} of ${L.y(dyn)} claimed the throne and seized ${take.length === 1 ? L.v(st.provinces[take[0]]) : `${take.length} provinces`}.`, { nations: [nation.id, reb.id], loc: capital });
+  logEvent(sim, 'war', 4, `The succession of ${L.nt(nation)} was disputed: ${L.p(pretender)} of ${L.y(dyn)} claimed the throne and seized ${take.length === 1 ? L.v(st.provinces[take[0]]) : `${take.length} provinces`}.`, { nations: [nation.id, reb.id], loc: capital });
   declareWar(sim, reb, nation, 'succession', nation.capital);
 }
 

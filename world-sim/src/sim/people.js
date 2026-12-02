@@ -1,5 +1,5 @@
 // Notable people: rulers and their families, generals and great figures.
-import { newId, L, logEvent, yearOf, fullName, rulerTitle, TICKS_PER_YEAR } from './core.js';
+import { newId, L, logEvent, yearOf, fullName, rulerTitle, TICKS_PER_YEAR, vary } from './core.js';
 import { TRAITS, TRAIT_KEYS, GOVS } from './data.js';
 import { personName, familyName } from './naming.js';
 import { clamp, roman } from '../core/util.js';
@@ -189,7 +189,17 @@ export function killPerson(sim, per, cause, opts = {}) {
         disaster: 'perished in a disaster',
         deposed: 'died in exile',
       }[cause] || 'died';
-      logEvent(sim, 'politics', imp, `${L.p(per)} of ${L.n(nation)} ${causeText} after ${Math.max(1, Math.round(reign))} years on the throne.`, { loc: nation.capital, nations: [nation.id] });
+      const yrs = Math.max(1, Math.round(reign));
+      const P = L.p(per), N = L.nt(nation);
+      const text = vary(sim, [
+        `${P} of ${N} ${causeText} after ${yrs} year${yrs === 1 ? '' : 's'} on the throne.`,
+        `${N} mourned ${P}, who ${causeText} after a reign of ${yrs} year${yrs === 1 ? '' : 's'}.`,
+        cause === 'old_age' && `${P} of ${N} died peacefully in old age, having ruled for ${yrs} years.`,
+        cause === 'battle' && `${P} of ${N} fell in battle at the head of the army.`,
+        cause === 'plague' && `Plague struck down ${P} of ${N} after ${yrs} year${yrs === 1 ? '' : 's'} of rule.`,
+        cause === 'accident' && `${P} of ${N} died in ${vary(sim, ['a hunting accident', 'a fall from a horse', 'a shipwreck', 'a collapsing bridge'])}.`,
+      ]);
+      logEvent(sim, 'politics', imp, text, { loc: nation.capital, nations: [nation.id], k: 'ruler_death' });
     }
     if (!opts.noSuccession) succeed(sim, nation, opts);
   } else if (nation && nation.heir === per.id) {
@@ -232,7 +242,7 @@ export function succeed(sim, nation, opts = {}) {
     crown(sim, nation, newRuler, 'crisis');
     nation.stability = clamp(nation.stability - 10, 0, 100);
     nation.legitimacy = 40;
-    logEvent(sim, 'politics', nation.provs.length >= 8 ? 3 : 2, `With no heir, the nobles of ${L.n(nation)} raised ${L.p(newRuler)} of ${L.y(st.dynasties[newRuler.dynasty])} to the throne.`, { nations: [nation.id], loc: nation.capital });
+    logEvent(sim, 'politics', nation.provs.length >= 8 ? 3 : 2, `With no heir, the nobles of ${L.nt(nation)} raised ${L.p(newRuler)} of ${L.y(st.dynasties[newRuler.dynasty])} to the throne.`, { nations: [nation.id], loc: nation.capital });
     return;
   }
   if (heir) {
@@ -241,9 +251,13 @@ export function succeed(sim, nation, opts = {}) {
     nation.legitimacy = clamp(nation.legitimacy + 5, 0, 100);
     if (age < 16) {
       nation.stability = clamp(nation.stability - 8, 0, 100);
-      if (nation.provs.length >= 5) logEvent(sim, 'politics', 2, `The child ${L.p(heir)}, aged ${age}, inherited ${L.n(nation)}; a regency council governs.`, { nations: [nation.id], loc: nation.capital });
+      if (nation.provs.length >= 5) logEvent(sim, 'politics', 2, `The child ${L.p(heir)}, aged ${age}, inherited ${L.nt(nation)}; a regency council governs.`, { nations: [nation.id], loc: nation.capital });
     } else if (nation.provs.length >= 10) {
-      logEvent(sim, 'politics', 2, `${L.p(heir)} succeeded to the throne of ${L.n(nation)}.`, { nations: [nation.id], loc: nation.capital });
+      logEvent(sim, 'politics', 2, vary(sim, [
+        `${L.p(heir)} succeeded to the throne of ${L.nt(nation)}.`,
+        `${L.p(heir)} was crowned in ${L.v(sim.state.provinces[nation.capital])}, the new ruler of ${L.nt(nation)}.`,
+        `${L.nt(nation)} hailed its new ruler, ${L.p(heir)}.`,
+      ]), { nations: [nation.id], loc: nation.capital, k: 'succession' });
     }
     return;
   }
@@ -252,9 +266,9 @@ export function succeed(sim, nation, opts = {}) {
   crown(sim, nation, newRuler, how);
   if (how === 'coup') {
     nation.stability = clamp(nation.stability - 6, 0, 100);
-    if (nation.provs.length >= 4) logEvent(sim, 'politics', 2, `${L.p(newRuler)} seized power in ${L.n(nation)}.`, { nations: [nation.id], loc: nation.capital });
+    if (nation.provs.length >= 4) logEvent(sim, 'politics', 2, `${L.p(newRuler)} seized power in ${L.nt(nation)}.`, { nations: [nation.id], loc: nation.capital });
   } else if (nation.provs.length >= 6) {
-    logEvent(sim, 'politics', 2, `${L.p(newRuler)} was ${how === 'party' ? 'chosen by the party to lead' : 'elected to lead'} ${L.n(nation)}.`, { nations: [nation.id], loc: nation.capital });
+    logEvent(sim, 'politics', 2, `${L.p(newRuler)} was ${how === 'party' ? 'chosen by the party to lead' : 'elected to lead'} ${L.nt(nation)}.`, { nations: [nation.id], loc: nation.capital });
   }
 }
 
@@ -335,7 +349,7 @@ export function yearlyPeople(sim, nation) {
       if (age < 60 && rng.chance(0.08)) cause = 'accident';
       if (p.id === nation.ruler && rng.chance(0.035 + (nation.stability < 30 ? 0.08 : 0))) cause = 'assassinated';
       if (p.role === 'ruler' && cause === 'assassinated') {
-        logEvent(sim, 'politics', nation.provs.length >= 6 ? 3 : 2, `${L.p(p)} of ${L.n(nation)} was murdered by conspirators.`, { nations: [nation.id], loc: nation.capital });
+        logEvent(sim, 'politics', nation.provs.length >= 6 ? 3 : 2, `${L.p(p)} of ${L.nt(nation)} was murdered by conspirators.`, { nations: [nation.id], loc: nation.capital });
         killPerson(sim, p, cause, { silent: true });
       } else killPerson(sim, p, cause);
       continue;
@@ -411,7 +425,7 @@ function marry(sim, nation, per) {
     a[spouseNation.id] = (a[spouseNation.id] || 0) + 25;
     b[nation.id] = (b[nation.id] || 0) + 25;
     if (nation.provs.length >= 6 || spouseNation.provs.length >= 6) {
-      logEvent(sim, 'politics', 2, `${L.p(per)} of ${L.n(nation)} married ${L.pn(sp)} of ${L.n(spouseNation)}, binding the two houses.`, { nations: [nation.id, spouseNation.id], loc: nation.capital });
+      logEvent(sim, 'politics', 2, `${L.p(per)} of ${L.nt(nation)} married ${L.pn(sp)} of ${L.nt(spouseNation)}, binding the two houses.`, { nations: [nation.id, spouseNation.id], loc: nation.capital });
     }
   }
 }

@@ -464,6 +464,6 @@ function seedWorld(sim, opts) {
   const lang0 = cultures[0].lang;
   st.worldName = opts.worldName || makeWord(lang0, rng, 2, 3);
   const nations = sim.aliveNations().map((id) => st.nations[id]).sort((a, b) => b.provs.length - a.provs.length);
-  const first = nations.slice(0, 3).map((n) => L.n(n));
+  const first = nations.slice(0, 3).map((n) => L.nt(n));
   logEvent(sim, 'world', 5, `The chronicle of ${st.worldName} begins. The age of iron has dawned: ${cultures.length} peoples dwell across the land, and the first states — ${first.join(', ')} and ${nations.length - 3} others — have risen in the fertile river valleys.`, { nations: nations.slice(0, 3).map((n) => n.id) });
 }
