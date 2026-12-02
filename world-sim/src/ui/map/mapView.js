@@ -339,6 +339,8 @@ export class MapView {
       ctx.lineWidth = Math.max(rw[b] * Math.min(1.6, Math.sqrt(z)), 0.6) * px1;
       ctx.stroke(this.riverPaths[b]);
     }
+    // atlas glyphs (mountains, forests)
+    this._drawGlyphs(ctx, px1);
     // province borders when zoomed in
     if (z > 1.3 && this.mode !== 'terrain') {
       ctx.strokeStyle = 'rgba(40,30,20,0.22)';
@@ -364,8 +366,78 @@ export class MapView {
       if (this.showArmies) this._drawArmies(ctx, px1, now);
       this._drawMarkers(ctx, px1, now);
     }
-    if (this.showLabels) this._drawLabels(ctx, px1);
+    if (this.showLabels) { this._drawSeaLabels(ctx, px1); this._drawLabels(ctx, px1); }
     this._drawFx(ctx, px1, now);
+  }
+
+  _viewRect(margin = 20) {
+    const tl = this.screenToWorld(-margin, -margin), br = this.screenToWorld(this.cssW + margin, this.cssH + margin);
+    return { x0: tl.x, y0: tl.y, x1: br.x, y1: br.y };
+  }
+
+  _drawGlyphs(ctx, px1) {
+    const z = this.cam.zoom;
+    const terrain = this.mode === 'terrain';
+    if (!terrain && z < 1.6) return;
+    const v = this._viewRect();
+    const alpha = terrain ? 0.85 : 0.55;
+    // mountains: shaded little peaks, like an old atlas
+    const minM = terrain ? 0.5 : 1.6;
+    if (z >= minM) {
+      const keep = z < 1.0 ? 0.35 : z < 2 ? 0.6 : 1;
+      for (const m of this.rd.mountains) {
+        if (m.h > keep || m.x < v.x0 || m.x > v.x1 || m.y < v.y0 || m.y > v.y1) continue;
+        const w = 6.5 * m.s, hgt = 6 * m.s;
+        ctx.beginPath();
+        ctx.moveTo(m.x - w, m.y + hgt * 0.45); ctx.lineTo(m.x, m.y - hgt); ctx.lineTo(m.x + w, m.y + hgt * 0.45);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(250,244,230,${alpha * 0.55})`;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y - hgt); ctx.lineTo(m.x + w, m.y + hgt * 0.45); ctx.lineTo(m.x + w * 0.15, m.y + hgt * 0.45); ctx.closePath();
+        ctx.fillStyle = `rgba(70,58,46,${alpha * 0.45})`;
+        ctx.fill();
+        if (m.snow) {
+          ctx.beginPath();
+          ctx.moveTo(m.x - w * 0.32, m.y - hgt * 0.42); ctx.lineTo(m.x, m.y - hgt); ctx.lineTo(m.x + w * 0.32, m.y - hgt * 0.42); ctx.closePath();
+          ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.moveTo(m.x - w, m.y + hgt * 0.45); ctx.lineTo(m.x, m.y - hgt); ctx.lineTo(m.x + w, m.y + hgt * 0.45);
+        ctx.strokeStyle = `rgba(60,48,38,${alpha * 0.8})`;
+        ctx.lineWidth = 0.9 * px1;
+        ctx.stroke();
+      }
+    }
+    // forests: little trees, only when close
+    const minF = terrain ? 1.4 : 2.6;
+    if (z >= minF) {
+      for (const f of this.rd.forests) {
+        if (f.x < v.x0 || f.x > v.x1 || f.y < v.y0 || f.y > v.y1) continue;
+        ctx.beginPath();
+        if (f.conifer) { ctx.moveTo(f.x - 2.2, f.y + 2); ctx.lineTo(f.x, f.y - 3.8); ctx.lineTo(f.x + 2.2, f.y + 2); ctx.closePath(); }
+        else ctx.arc(f.x, f.y - 1, 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(40,82,44,${alpha * 0.55})`;
+        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(f.x, f.y + 1); ctx.lineTo(f.x, f.y + 3.2);
+        ctx.strokeStyle = `rgba(60,44,30,${alpha * 0.6})`; ctx.lineWidth = 0.7 * px1; ctx.stroke();
+      }
+    }
+  }
+
+  _drawSeaLabels(ctx, px1) {
+    const z = this.cam.zoom;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const s of this.rd.seas) {
+      const fs = Math.min(s.size, 26 / z) ;
+      if (fs * z < 8) continue;
+      ctx.font = `italic 500 ${fs}px "EB Garamond", Georgia, serif`;
+      ctx.fillStyle = 'rgba(200,222,236,0.72)';
+      const spaced = s.name.split('').join(String.fromCharCode(8202));
+      ctx.fillText(spaced, s.x, s.y);
+    }
   }
 
   _drawRoutes(ctx, px1, now) {
@@ -448,14 +520,29 @@ export class MapView {
       const r = clamp(Math.log10(c + 10) - 2.2, 0.8, 4.5) * px1 * (isCap ? 1.3 : 1) * 1.2;
       ctx.beginPath();
       if (isCap) {
-        // star-ish square for capitals
-        ctx.rect(wp.sx - r, wp.sy - r, r * 2, r * 2);
+        // a little five-pointed star for capitals
+        const R = r * 1.35, rr = R * 0.45;
+        for (let k = 0; k < 10; k++) {
+          const a = -Math.PI / 2 + (k * Math.PI) / 5;
+          const rad = k % 2 ? rr : R;
+          if (k) ctx.lineTo(wp.sx + Math.cos(a) * rad, wp.sy + Math.sin(a) * rad); else ctx.moveTo(wp.sx + Math.cos(a) * rad, wp.sy + Math.sin(a) * rad);
+        }
+        ctx.closePath();
       } else ctx.arc(wp.sx, wp.sy, r, 0, Math.PI * 2);
-      ctx.fillStyle = isCap ? '#fff7d6' : '#f4efe4';
+      ctx.fillStyle = isCap ? '#ffe9a8' : '#f4efe4';
       ctx.fill();
       ctx.lineWidth = 0.9 * px1;
       ctx.strokeStyle = '#2a2018';
       ctx.stroke();
+      if (p.wonders && p.wonders.length && z > 1.1) {
+        // a tiny temple glyph for wonders
+        const x = wp.sx - r - 5 * px1, y = wp.sy - r - 3 * px1, s = 3.2 * px1;
+        ctx.beginPath();
+        ctx.moveTo(x - s * 1.3, y - s * 0.4); ctx.lineTo(x, y - s * 1.3); ctx.lineTo(x + s * 1.3, y - s * 0.4); ctx.closePath();
+        ctx.rect(x - s * 1.1, y + s * 0.9, s * 2.2, s * 0.35);
+        ctx.fillStyle = '#c9a227'; ctx.fill();
+        ctx.fillRect(x - s * 0.9, y - s * 0.4, s * 0.35, s * 1.3); ctx.fillRect(x - s * 0.17, y - s * 0.4, s * 0.35, s * 1.3); ctx.fillRect(x + s * 0.55, y - s * 0.4, s * 0.35, s * 1.3);
+      }
       shown++;
       if (z > 1.6 || (isCap && z > 0.9) || (c > 2e5 && z > 0.7)) {
         const fs = clamp((isCap ? 12 : 10.5) + Math.log10(c + 1) - 4, 9, 15) * px1;
@@ -533,6 +620,24 @@ export class MapView {
       const a = 1 - age / 3;
       const s = clamp(Math.log10(b.size + 10) * 1.6, 4, 10) * px1;
       drawSwords(ctx, wp.sx + s * 0.8, wp.sy + s * 0.8, s, `rgba(150,20,20,${0.4 + 0.6 * a})`, px1);
+    }
+    // recent disasters (from the chronicle)
+    const evs = st.events;
+    for (let i = evs.length - 1, n = 0; i >= 0 && n < 400; i--, n++) {
+      const ev = evs[i];
+      if (st.tick - ev.t > 36) break;
+      if (ev.cat !== 'disaster' || ev.loc < 0 || ev.imp < 3) continue;
+      const wp = W[ev.loc];
+      const a = 1 - (st.tick - ev.t) / 36;
+      const s = 5.5 * px1 * clamp(Math.sqrt(z), 0.8, 1.5);
+      ctx.save();
+      ctx.translate(wp.sx + 7 * px1, wp.sy - 7 * px1);
+      ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * 0.95, s * 0.75); ctx.lineTo(-s * 0.95, s * 0.75); ctx.closePath();
+      ctx.fillStyle = `rgba(255,200,40,${0.55 + 0.4 * a})`; ctx.fill();
+      ctx.strokeStyle = `rgba(60,40,0,${0.7 * a + 0.2})`; ctx.lineWidth = 1 * px1; ctx.stroke();
+      ctx.fillStyle = `rgba(40,25,0,${0.8 * a + 0.2})`;
+      ctx.fillRect(-s * 0.08, -s * 0.45, s * 0.16, s * 0.65); ctx.fillRect(-s * 0.08, s * 0.33, s * 0.16, s * 0.16);
+      ctx.restore();
     }
     // plague hotspots
     for (const did of this.app.sim.activeDiseases) {

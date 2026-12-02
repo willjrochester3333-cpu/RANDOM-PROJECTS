@@ -421,9 +421,13 @@ export function prunePeople(sim) {
   const st = sim.state;
   const cutoff = st.tick - 100 * TICKS_PER_YEAR;
   const cutoffOld = st.tick - 600 * TICKS_PER_YEAR;
+  const cutoffMinor = st.tick - 25 * TICKS_PER_YEAR;
   for (const id in st.people) {
     const p = st.people[id];
-    if (p.died == null || p.died >= cutoff) continue;
+    if (p.died == null) continue;
+    // minor figures (consorts, children, nobles, unremarkable officers) fade quickly
+    if (p.died < cutoffMinor && p.died >= cutoff && !p.great && !p.titles.length && p.fame < 6 && !(p.wins >= 2)) { delete st.people[id]; continue; }
+    if (p.died >= cutoff) continue;
     const isRuler = p.titles.length > 0;
     const keep = p.great ? p.fame >= 8 : isRuler ? p.fame >= 14 || (p.died >= cutoffOld && p.fame >= 9) : p.fame >= 12;
     if (!keep) { delete st.people[id]; continue; }

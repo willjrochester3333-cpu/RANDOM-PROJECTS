@@ -1,6 +1,8 @@
 // Precomputed, render-only data derived from the static world geometry.
 import { BIOMES, BIOME } from '../../world/biomes.js';
 import { clamp, mixRgb } from '../../core/util.js';
+import { RNG } from '../../core/rng.js';
+import { makeLanguage, makeWord } from '../../lang/language.js';
 
 export function prepareRenderData(world) {
   const { mesh, terrain, hydro, biome } = world;
@@ -41,6 +43,16 @@ export function prepareRenderData(world) {
     r2[i] = sr / w; g2[i] = sg / w; b2[i] = sb / w;
   }
   for (let i = 0; i < n; i++) if (L[i] > 0) { cr[i] = r2[i]; cg[i] = g2[i]; cb[i] = b2[i]; }
+  // water points take the colour of the neighbouring land, so shores don't blend towards black
+  for (let i = 0; i < n; i++) {
+    if (L[i] > 0) continue;
+    let sr = 0, sg = 0, sb = 0, w = 0;
+    for (let k = nStart[i]; k < nStart[i + 1]; k++) {
+      const j = nbrs[k];
+      if (L[j] > 0) { sr += cr[j]; sg += cg[j]; sb += cb[j]; w++; }
+    }
+    if (w) { cr[i] = sr / w * 0.9; cg[i] = sg / w * 0.9; cb[i] = sb / w * 0.9; shade[i] = 0.92; }
+  }
 
   // hillshade from neighbour gradient (light from north-west)
   const lx = -0.6, ly = -0.6, lz = 0.53;
@@ -86,7 +98,51 @@ export function prepareRenderData(world) {
   // ---- river polylines ---------------------------------------------------
   const rivers = buildRivers(world);
 
-  return { L, cr, cg, cb, shade, lake, polys, rivers };
+  // ---- atlas glyphs: mountains and forests --------------------------------
+  const mountains = [], forests = [];
+  for (let i = 0; i < n; i++) {
+    const b = biome[i];
+    const h = ((i * 2654435761) >>> 0) / 4294967296;
+    if (b === BIOME.mountain || b === BIOME.alpine) mountains.push({ x: px[i] + (h - 0.5) * 3, y: py[i], s: 0.75 + elev[i] * 0.6, snow: b === BIOME.alpine, h });
+    else if ((b === BIOME.forest || b === BIOME.taiga || b === BIOME.jungle || b === BIOME.wetforest || b === BIOME.dryforest) && h < 0.6) forests.push({ x: px[i] + (h - 0.3) * 6, y: py[i] + (h - 0.3) * 4, conifer: b === BIOME.taiga, h });
+  }
+  mountains.sort((a, b) => a.y - b.y);
+  forests.sort((a, b) => a.y - b.y);
+
+  return { L, cr, cg, cb, shade, lake, polys, rivers, mountains, forests, seas: nameSeas(world) };
+}
+
+/** Find the great bodies of water and give them names (deterministic from the seed). */
+function nameSeas(world) {
+  const { mesh, terrain } = world;
+  const { n, px, py, nStart, nbrs } = mesh;
+  const elev = terrain.elev;
+  const dist = new Float32Array(n).fill(-1);
+  const q = [];
+  for (let i = 0; i < n; i++) if (elev[i] > 0) { dist[i] = 0; q.push(i); }
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h];
+    for (let k = nStart[c]; k < nStart[c + 1]; k++) { const j = nbrs[k]; if (dist[j] < 0) { dist[j] = dist[c] + 1; q.push(j); } }
+  }
+  const rng = new RNG('seas:' + world.seed);
+  const lang = makeLanguage(rng);
+  const seeds = [];
+  const cand = [];
+  // prefer open water that is surrounded by land on several sides (seas between continents) over the empty rim
+  for (let i = 0; i < n; i++) if (elev[i] <= 0 && dist[i] >= 3 && px[i] > 170 && px[i] < world.W - 170 && py[i] > 110 && py[i] < world.H - 110) cand.push(i);
+  const centre = (i) => 1 - Math.hypot((px[i] - world.W / 2) / world.W, (py[i] - world.H / 2) / world.H);
+  cand.sort((a, b) => dist[b] * centre(b) - dist[a] * centre(a));
+  for (const c of cand) {
+    if (seeds.length >= 5) break;
+    if (seeds.every((s) => Math.hypot(px[s] - px[c], py[s] - py[c]) > 480)) seeds.push(c);
+  }
+  return seeds.map((c, k) => {
+    const d = dist[c];
+    const word = makeWord(lang, rng, 2, 3);
+    const kind = d >= 9 ? 'ocean' : d >= 5 ? 'sea' : 'gulf';
+    const forms = kind === 'ocean' ? [`The ${word} Ocean`, `The Great ${word} Ocean`] : kind === 'sea' ? [`The ${word} Sea`, `The Sea of ${word}`] : [`Gulf of ${word}`, `Bay of ${word}`];
+    return { x: px[c], y: py[c], name: rng.pick(forms), size: kind === 'ocean' ? 22 : kind === 'sea' ? 16 : 12, kind };
+  });
 }
 
 function buildRivers(world) {

@@ -585,6 +585,15 @@ export function formNewStates(sim) {
   }
 }
 
+/** A fitting form of government for a newly founded state of a given size in a given era. */
+export function govForNewState(sim, size, era, rebel = false) {
+  const rng = sim.rng;
+  if (era >= 6) return rng.pick(rebel ? ['republic', 'democracy', 'democracy', 'socialist', 'junta'] : ['republic', 'democracy']);
+  if (era >= 5) return rng.chance(0.5) ? 'republic' : size >= 4 ? 'kingdom' : 'republic';
+  if (era >= 2) return size >= 4 ? 'kingdom' : rng.chance(0.25) ? 'republic' : 'kingdom';
+  return size >= 4 ? 'kingdom' : 'chiefdom';
+}
+
 /** Techs a new state inherits from its surroundings (knowledge diffuses). */
 export function baseTechsFor(sim, provId) {
   const st = sim.state;
@@ -699,7 +708,7 @@ export function collapseNation(sim, nation) {
     const cul = st.provinces[capital].culture;
     const succ = createNation(sim, {
       capital, provs: g, culture: cul, religion: st.provinces[capital].religion,
-      gov: g.length >= 6 ? 'kingdom' : 'chiefdom', techs: nation.techs, parent: nation.id,
+      gov: govForNewState(sim, g.length, nation.era), techs: nation.techs, parent: nation.id,
     });
     inheritTechs(sim, succ, nation, 0.9);
     created.push(succ);

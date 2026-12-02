@@ -3,7 +3,7 @@ import { newId, L, logEvent, TICKS_PER_YEAR, yearOf } from './core.js';
 import { BIOMES } from '../world/biomes.js';
 import { GOVS } from './data.js';
 import { createPerson, killPerson, addDeed, traitMult, hasTrait, crown, newRulerFromNobility, createDynasty } from './people.js';
-import { setOwner, createNation, killNation, nationPop, neighborNations, adminCapacity } from './nations.js';
+import { setOwner, createNation, killNation, nationPop, neighborNations, adminCapacity, govForNewState } from './nations.js';
 import { inheritTechs } from './tech.js';
 import { warName, battleName, treatyName } from './naming.js';
 import { clamp, listJoin, fmtInt } from '../core/util.js';
@@ -838,7 +838,7 @@ export function startRevolt(sim, nation, provIds, type) {
   const pr = st.provinces[capital];
   const rebels = createNation(sim, {
     capital, provs: provIds, culture: pr.culture, religion: pr.religion,
-    gov: provIds.length >= 4 ? 'kingdom' : 'chiefdom', techs: nation.techs, parent: nation.id,
+    gov: govForNewState(sim, provIds.length, nation.era, true), techs: nation.techs, parent: nation.id,
   });
   inheritTechs(sim, rebels, nation, 0.95);
   rebels.army = provIds.reduce((s, p) => s + st.provinces[p].pop, 0) * 0.03;

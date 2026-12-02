@@ -84,6 +84,9 @@ export function rasterizeTerrain(world, rd, x0, y0, x1, y1, outW, outH, makeImag
           if (dCoast < 1.6) {
             const k = Math.max(0, Math.min(1, 1.6 - dCoast)) * 0.85;
             r += (COAST_LINE[0] - r) * k; g += (COAST_LINE[1] - g) * k; bl += (COAST_LINE[2] - bl) * k;
+          } else if (dCoast < 5) {
+            const k = (1 - (dCoast - 1.6) / 3.4) * 0.12;
+            r *= 1 - k; g *= 1 - k; bl *= 1 - k;
           }
         } else {
           const lk = w0 * lake[a] + w1 * lake[b] + w2 * lake[c];

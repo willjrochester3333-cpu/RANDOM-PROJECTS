@@ -214,8 +214,17 @@ export function yearlyCrisis(sim) {
   const alive = sim.aliveNations().map((id) => st.nations[id]);
   const hit = (n, s, u) => { n.stability = clamp(n.stability - s, 0, 100); for (const p of n.provs) st.provinces[p].unrest = clamp(st.provinces[p].unrest + u, 0, 100); };
   if (kind === 'depression') {
+    if (st.flags.lastDepression && st.tick - st.flags.lastDepression < 150 * TICKS_PER_YEAR) { st.flags.crisisUntil = 0; return; }
+    st.flags.lastDepression = st.tick;
+    st.flags.depressions = (st.flags.depressions || 0) + 1;
     for (const n of alive) { hit(n, rng.range(12, 28), rng.range(5, 15)); n.treasury *= 0.6; }
-    logEvent(sim, 'world', 5, `The great markets crashed: a world depression began. Factories fell silent, savings vanished and angry crowds filled the squares of every capital.`, {});
+    const lead = rng.pick(alive.filter((n) => n.provs.length >= 8)) || alive[0];
+    const texts = [
+      `The great markets crashed: a world depression began. Factories fell silent, savings vanished and angry crowds filled the squares of every capital.`,
+      `A banking panic that started in ${L.n(lead)} spread around the world: trade collapsed, and millions lost their work and their homes.`,
+      `The ${st.flags.depressions === 1 ? 'first' : 'latest'} great depression struck: prices tumbled, farms were abandoned and strongmen promised easy answers to desperate people.`,
+    ];
+    logEvent(sim, 'world', 5, rng.pick(texts), { nations: lead ? [lead.id] : [] });
   } else if (kind === 'energy') {
     st.flags.energyDone = st.tick;
     for (const n of alive) hit(n, n.mods && n.mods.unlocks.green ? 4 : rng.range(10, 22), rng.range(3, 10));
@@ -228,7 +237,10 @@ export function yearlyCrisis(sim) {
       if ((wp.coastal && wp.avgElev < 0.06) || wp.avgTemp > 24) { const k = pr.pop * rng.range(0.03, 0.08); pr.pop -= k; moved += k; pr.unrest = clamp(pr.unrest + 15, 0, 100); }
     }
     for (const n of alive) hit(n, rng.range(6, 14), 4);
-    logEvent(sim, 'world', 5, `Rising seas and scorching summers drove ${fmtPop(moved)} climate refugees from the coasts and the tropics; borders strained under the flood of the displaced.`, {});
+    logEvent(sim, 'world', 5, rng.pick([
+      `Rising seas and scorching summers drove ${fmtPop(moved)} climate refugees from the coasts and the tropics; borders strained under the flood of the displaced.`,
+      `The heat became unbearable in the lowlands and the tropics: ${fmtPop(moved)} people abandoned their homes, and drowned harbour towns were left to the sea.`,
+    ]), {});
   } else if (kind === 'pandemic') {
     const origin = rng.weighted(st.provinces, (p) => p.pop * (p.urb + 0.05));
     if (origin && sim.spawnDisease) {
