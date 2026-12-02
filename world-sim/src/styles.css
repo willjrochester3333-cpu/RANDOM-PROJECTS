@@ -331,3 +331,8 @@ button { font: inherit; color: inherit; }
 .tree li::before { content: ''; position: absolute; left: 0; top: 12px; width: 8px; border-top: 1px solid var(--rule); }
 .tree li.ruler > .lk { font-weight: 600; }
 .tree .crown { color: var(--gold); }
+
+.lives .life { font-family: "EB Garamond", Georgia, serif; font-size: 15.5px; line-height: 1.45; margin: 4px 0 10px; padding-left: 10px; border-left: 3px solid var(--rule); }
+.help-list { margin: 4px 0; padding-left: 18px; font-size: 13px; }
+.help-list li { margin: 4px 0; }
+.away.help { background: linear-gradient(135deg, color-mix(in srgb, var(--accent-2) 14%, var(--surface)), var(--surface)); border-color: color-mix(in srgb, var(--accent-2) 45%, var(--rule)); }

@@ -31,6 +31,7 @@ export class MapView {
     this.showLabels = true;
     this.showRoutes = true;
     this.showArmies = true;
+    this.showSeasons = true;
     this.fx = []; // transient markers {x,y,kind,t0,dur}
     this._buildStatic();
     this._buildBase();
@@ -176,10 +177,37 @@ export class MapView {
       cc[k] = provColor[q]; cc[k + 1] = provColor[q + 1]; cc[k + 2] = provColor[q + 2]; cc[k + 3] = provColor[q + 3];
       if (stripe) { cs[k] = stripe[q]; cs[k + 1] = stripe[q + 1]; cs[k + 2] = stripe[q + 2]; cs[k + 3] = stripe[q + 3]; } else cs[k + 3] = 0;
     }
+    if (this.showSeasons && !this.history) this._applySnow(cc);
     paintInto(this.base.raster, cc, cs, this.base.overlayImg, 1);
     this.base.overlay.getContext('2d').putImageData(this.base.overlayImg, 0, 0);
     if (this.detail) this._paintDetailOverlay();
     this.overlayDirty = false;
+  }
+
+  /** winter snow cover, month by month (northern and southern hemispheres have opposite seasons) */
+  _applySnow(cc) {
+    const sim = this.app.sim;
+    const month = sim.state.tick % 12;
+    const { temp, lat } = this.world.climate;
+    const n = this.world.mesh.n;
+    const isLand = this.world.isLand;
+    const anomaly = sim.state.climate.anomaly * 1.5;
+    const c = Math.cos((2 * Math.PI * month) / 12);
+    for (let i = 0; i < n; i++) {
+      if (!isLand[i]) continue;
+      const a = Math.abs(lat[i]);
+      const amp = 2 + a * 0.33;
+      const t = temp[i] + anomaly - (lat[i] >= 0 ? amp * c : -amp * c);
+      if (t >= -1) continue;
+      const s = Math.min(0.82, (-1 - t) / 7);
+      const k = i * 4;
+      const pa = cc[k + 3] / 255;
+      const base = pa > 0 ? [cc[k], cc[k + 1], cc[k + 2]] : [246, 249, 252];
+      cc[k] = base[0] + (246 - base[0]) * s;
+      cc[k + 1] = base[1] + (249 - base[1]) * s;
+      cc[k + 2] = base[2] + (252 - base[2]) * s;
+      cc[k + 3] = Math.max(cc[k + 3], s * 215);
+    }
   }
 
   _paintDetailOverlay() {
@@ -318,12 +346,12 @@ export class MapView {
       const s = this.worldToScreen(d.x0, d.y0);
       const e = this.worldToScreen(d.x1, d.y1);
       ctx.drawImage(d.canvas, s.x * dpr, s.y * dpr, (e.x - s.x) * dpr, (e.y - s.y) * dpr);
-      if (this.mode !== 'terrain') ctx.drawImage(d.overlay, s.x * dpr, s.y * dpr, (e.x - s.x) * dpr, (e.y - s.y) * dpr);
+      if (this.mode !== 'terrain' || this.showSeasons) ctx.drawImage(d.overlay, s.x * dpr, s.y * dpr, (e.x - s.x) * dpr, (e.y - s.y) * dpr);
     } else {
       const s = this.worldToScreen(0, 0);
       const e = this.worldToScreen(this.world.W, this.world.H);
       ctx.drawImage(this.base.canvas, s.x * dpr, s.y * dpr, (e.x - s.x) * dpr, (e.y - s.y) * dpr);
-      if (this.mode !== 'terrain') ctx.drawImage(this.base.overlay, s.x * dpr, s.y * dpr, (e.x - s.x) * dpr, (e.y - s.y) * dpr);
+      if (this.mode !== 'terrain' || this.showSeasons) ctx.drawImage(this.base.overlay, s.x * dpr, s.y * dpr, (e.x - s.x) * dpr, (e.y - s.y) * dpr);
     }
     // world transform for vectors
     const ox = (this.cssW / 2 - this.cam.x * z) * dpr, oy = (this.cssH / 2 - this.cam.y * z) * dpr;

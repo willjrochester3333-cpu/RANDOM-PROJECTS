@@ -13,6 +13,7 @@ import { power } from '../sim/war.js';
 import { RNG } from '../core/rng.js';
 import { personName, placeName } from '../lang/language.js';
 import { dynastyTreeHTML } from './narrative.js';
+import { ordinaryLives } from './lives.js';
 
 export const CATS = {
   war: { name: 'War', icon: '⚔' },
@@ -71,6 +72,15 @@ export function worldPanel(app) {
   let html = '';
   if (app.awaySummary) html += app.awaySummary;
   html += `<div class="stats">${stat('People', fmtPop(pop))}${stat('Nations', alive.length)}${stat('Wars', wars.length, wars.length ? 'hot' : '')}${stat('Plagues', dis.length, dis.length ? 'sick' : '')}</div>`;
+  const follow = (app.meta.follow || []).map((id) => st.nations[id]).filter(Boolean);
+  if (follow.length) {
+    html += `<h3>Realms you follow</h3><ul class="list">${follow.map((n) => {
+      if (!n.alive) return `<li>${nationLink(st, n.id)} <span class="muted">fell in Year ${yearOf(n.fell)}</span></li>`;
+      const r = st.people[n.ruler];
+      const atWar = n.wars.some((w) => st.wars[w] && st.wars[w].active);
+      return `<li>${nationLink(st, n.id)} <span class="muted">${fmtPop(n.pop)} · ${n.provs.length} prov.${r ? ` · ${esc(personTitleName(r))}` : ''}${atWar ? ' · <span class="hot">at war</span>' : ''}</span></li>`;
+    }).join('')}</ul>`;
+  }
   html += `<h3>Great powers</h3><ol class="list">${top.map((n) => `<li>${nationLink(st, n.id)} <span class="muted">${fmtPop(n.pop)} · ${n.provs.length} prov. · ${ERAS[n.era].short}</span></li>`).join('')}</ol>`;
   if (wars.length) {
     html += `<h3>Wars raging</h3><ul class="list">${wars.slice(0, 10).map((w) => `<li>${link('w', w.id, w.name)} <span class="muted">since ${yr(w.start)} · score ${w.score > 0 ? '+' : ''}${Math.round(w.score)}</span></li>`).join('')}</ul>`;
@@ -165,6 +175,8 @@ function provinceView(app, pr) {
     const d = st.diseases[did];
     if (d && d.I && d.I[pr.id] > 0.0005) html += row('Disease', `${link('d', d.id, d.name)} — ${fmtPct(d.I[pr.id], 1)} sick`);
   }
+  const lives = ordinaryLives(sim, app.world, pr.id, 2);
+  if (lives) html += `<h3>Ordinary lives</h3><div class="lives">${lives}</div>`;
   const evs = st.events.filter((e) => e.loc === pr.id).slice(-15).reverse();
   if (evs.length) html += `<h3>History of ${esc(pr.name)}</h3><ul class="chron">${evs.map((e) => eventHTML(st, e)).join('')}</ul>`;
   if (app.powersEnabled) html += `<div class="ins-actions"><button class="btn small" data-power-target="${pr.id}">✦ Use a divine power here</button></div>`;
@@ -216,7 +228,8 @@ function nationView(app, n) {
   }
   const hist = n.hist.map((id) => st.events.find((e) => e.id === id)).filter(Boolean).slice(-25).reverse();
   if (hist.length) html += `<h3>Chronicle of ${esc(n.name)}</h3><ul class="chron">${hist.map((e) => eventHTML(st, e)).join('')}</ul>`;
-  html += `<div class="ins-actions"><button class="btn small" data-chron-nation="${n.id}">📜 Full chronicle of this realm</button>${n.alive ? `<button class="btn small" data-mapmode="diplomacy">⚭ Relations on the map</button>` : ''}${n.alive && app.powersEnabled ? `<button class="btn small" data-power-nation="${n.id}">✦ Divine powers</button>` : ''}</div>`;
+  const followed = (app.meta.follow || []).includes(n.id);
+  html += `<div class="ins-actions">${n.alive ? `<button class="btn small ${followed ? 'primary' : ''}" data-follow="${n.id}">${followed ? '★ Following' : '☆ Follow this realm'}</button>` : ''}<button class="btn small" data-chron-nation="${n.id}">📜 Full chronicle of this realm</button>${n.alive ? `<button class="btn small" data-mapmode="diplomacy">⚭ Relations on the map</button>` : ''}${n.alive && app.powersEnabled ? `<button class="btn small" data-power-nation="${n.id}">✦ Divine powers</button>` : ''}</div>`;
   return html;
 }
 

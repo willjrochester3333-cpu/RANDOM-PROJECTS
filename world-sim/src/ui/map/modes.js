@@ -42,7 +42,7 @@ export function provinceColors(mode, sim, world, history, selNation) {
   let stripe = null;
   const set = (p, c, a) => { const k = p * 4; out[k] = c[0]; out[k + 1] = c[1]; out[k + 2] = c[2]; out[k + 3] = a; };
   const W = world.provinces;
-  if (mode === 'terrain') return { provColor: out, stripe };
+  if (mode === 'terrain') return { provColor: out, stripe }; // transparent (seasonal snow may still be painted)
   for (let p = 0; p < P; p++) {
     const pr = st.provinces[p];
     const owner = history ? history.owner[p] : pr.owner;

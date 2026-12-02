@@ -18,11 +18,19 @@ import { POWERS, applyPower } from '../sim/powers.js';
 import { worldHistoryHTML } from './narrative.js';
 
 const PREFS_KEY = 'lw:prefs';
+const HELP_HTML = `<ul class="help-list">
+  <li><b>Time:</b> one real day is ten years. The world keeps living while this page is closed; when you come back it races through the missed years as a time-lapse and tells you what happened.</li>
+  <li><b>The map:</b> drag to move, scroll or pinch to zoom. The buttons on the left switch between nations, terrain, peoples, faiths, population, technology, plague, unrest, trade and diplomacy.</li>
+  <li><b>Click anything</b> — a province, a nation, a name in the chronicle — to inspect it: rulers and their families, wars and battles, plagues, faiths, ordinary people's lives.</li>
+  <li><b>Chronicle</b> is the full record of events; <b>History</b> tells the story of each age; the slider at the bottom shows the map as it was in any past year.</li>
+  <li><b>Powers</b> let you meddle — plagues, disasters, prophets, wars — if you choose to.</li>
+</ul>`;
 const AUTOSAVE_MS = 45000;
 
 function loadPrefs() {
-  try { return Object.assign({ theme: 'system', labels: true, routes: true, armies: true, toasts: true, toastImp: 4, powers: true, mode: 'political' }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); }
-  catch (e) { return { theme: 'system', labels: true, routes: true, armies: true, toasts: true, toastImp: 4, powers: true, mode: 'political' }; }
+  const def = { theme: 'system', labels: true, routes: true, armies: true, seasons: true, toasts: true, toastImp: 4, powers: true, mode: 'political', helpSeen: false };
+  try { return Object.assign(def, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); }
+  catch (e) { return def; }
 }
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
@@ -269,6 +277,7 @@ export class App {
     this.map.showLabels = this.prefs.labels;
     this.map.showRoutes = this.prefs.routes;
     this.map.showArmies = this.prefs.armies;
+    this.map.showSeasons = this.prefs.seasons;
     this.map.setMode(this.prefs.mode || 'political');
     this.updateModeButtons();
     sim.onEvent = (ev) => this.onSimEvent(ev);
@@ -502,7 +511,8 @@ export class App {
       if (ev.imp >= (c.skip ? 5 : 4)) c.feed.push(ev);
       return;
     }
-    if (this.prefs.toasts && ev.imp >= this.prefs.toastImp) this.toastQueue.push(ev);
+    const followed = this.meta && this.meta.follow && this.meta.follow.length && ev.n.some((id) => this.meta.follow.includes(id));
+    if (this.prefs.toasts && (ev.imp >= this.prefs.toastImp || (followed && ev.imp >= 2))) this.toastQueue.push(ev);
     if (ev.loc >= 0 && ev.imp >= 3 && this.map) this.map.ping(ev.loc, ev.cat === 'war' ? '255,80,60' : ev.cat === 'plague' ? '150,230,60' : '255,230,120');
   }
 
@@ -659,7 +669,7 @@ export class App {
     const scroll = body.scrollTop;
     let html = '';
     switch (this.tab) {
-      case 'world': html = worldPanel(this); break;
+      case 'world': html = (this.prefs.helpSeen ? '' : `<div class="away help"><button class="close" data-close-help aria-label="Dismiss">✕</button><h3>How this world works</h3>${HELP_HTML}</div>`) + worldPanel(this); break;
       case 'chronicle': html = this.chronicleHTML(); break;
       case 'nations': html = nationsPanel(this, this.nationSort, this.nationDead); break;
       case 'inspect': {
@@ -769,6 +779,8 @@ export class App {
       <label class="chk"><input type="checkbox" data-pref="labels" ${p.labels ? 'checked' : ''}> Nation names</label>
       <label class="chk"><input type="checkbox" data-pref="routes" ${p.routes ? 'checked' : ''}> Trade routes</label>
       <label class="chk"><input type="checkbox" data-pref="armies" ${p.armies ? 'checked' : ''}> Armies on the march</label>
+      <label class="chk"><input type="checkbox" data-pref="seasons" ${p.seasons ? 'checked' : ''}> Seasons (winter snow)</label>
+      <div style="margin:6px 0"><button class="btn small" data-act="image">🖼 Save the map as a picture</button></div>
       <h3>Notifications</h3>
       <label class="chk"><input type="checkbox" data-pref="toasts" ${p.toasts ? 'checked' : ''}> Pop up news as it happens</label>
       <div class="field"><label for="set-toastimp">Which news</label><select id="set-toastimp"><option value="3" ${p.toastImp === 3 ? 'selected' : ''}>Notable and major</option><option value="4" ${p.toastImp === 4 ? 'selected' : ''}>Major only</option><option value="5" ${p.toastImp === 5 ? 'selected' : ''}>Only world-shaking</option></select></div>
@@ -779,6 +791,7 @@ export class App {
       <h3>Saves</h3>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="save">Save now</button><button class="btn small" data-act="export">Export a backup</button><button class="btn small" data-act="worlds">All worlds / new world</button><button class="btn small danger" data-act="delete">Delete this world</button></div>
       <p class="muted" style="font-size:12px">Worlds are stored in this browser. The map is rebuilt from the seed; only history is saved.</p>
+      <h3>How this world works</h3>${HELP_HTML}
       <h3>Keys</h3><p class="muted" style="font-size:12.5px">1–9, 0: map modes · + / −: zoom · Esc: cancel / back to the present · drag to pan, scroll to zoom, double-click to zoom in.</p>`;
   }
 
@@ -803,6 +816,17 @@ export class App {
     }
     if (t.closest('[data-more]')) { this.chron.limit += 200; $('#chron-list').innerHTML = chroniclePanel(this, this.chron); return; }
     if (t.closest('[data-chron-clear]')) { this.chron.nation = null; this.refreshPanel(true); return; }
+    const fl = t.closest('[data-follow]');
+    if (fl) {
+      const id = +fl.dataset.follow;
+      const f = new Set(this.meta.follow || []);
+      if (f.has(id)) f.delete(id); else f.add(id);
+      this.meta.follow = [...f];
+      saveMeta(this.meta);
+      this.refreshPanel(true);
+      return;
+    }
+    if (t.closest('[data-close-help]')) { this.prefs.helpSeen = true; this.savePrefs(); this.refreshPanel(true); return; }
     const fc = t.closest('[data-chron-nation]');
     if (fc) { this.chron.nation = +fc.dataset.chronNation; this.chron.minImp = 1; this.chron.limit = 300; this.setTab('chronicle'); return; }
     const mm = t.closest('[data-mapmode]');
@@ -828,6 +852,7 @@ export class App {
       const a = act.dataset.act;
       if (a === 'save') { this.save().then(() => this.toast({ cat: 'world', text: 'Saved.', loc: -1, t: 0 }, true)); }
       if (a === 'export') this.exportSave();
+      if (a === 'image') this.saveMapImage();
       if (a === 'worlds') this.showStart();
       if (a === 'delete') {
         if (!act.dataset.armed) { act.dataset.armed = '1'; act.textContent = 'Click again to delete forever'; setTimeout(() => { if (act.isConnected) { delete act.dataset.armed; act.textContent = 'Delete this world'; } }, 5000); return; }
@@ -852,7 +877,7 @@ export class App {
     if (t.dataset.pref) {
       this.prefs[t.dataset.pref] = t.checked;
       this.savePrefs();
-      if (this.map) { this.map.showLabels = this.prefs.labels; this.map.showRoutes = this.prefs.routes; this.map.showArmies = this.prefs.armies; this.map.dirty = true; }
+      if (this.map) { this.map.showLabels = this.prefs.labels; this.map.showRoutes = this.prefs.routes; this.map.showArmies = this.prefs.armies; this.map.showSeasons = this.prefs.seasons; this.map.invalidate('overlay'); }
       return;
     }
     if (t.id === 'set-rate') {
@@ -882,6 +907,22 @@ export class App {
     this.power = null;
     $('#power-banner').hidden = true;
     if (this.tab === 'powers') this.refreshPanel(true);
+  }
+
+  async saveMapImage() {
+    if (!this.map) return;
+    this.map.draw(performance.now());
+    const blob = await new Promise((r) => this.map.canvas.toBlob(r, 'image/png'));
+    if (!blob) return;
+    const safe = this.meta.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+    const filename = `${safe}-year-${yearOf(this.sim.state.tick)}-map.png`;
+    let dl = null;
+    try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
+    if (dl) {
+      try { await dl.save({ filename, data: blob }); } catch (e) { this.toast({ cat: 'world', text: 'The picture was not saved.', loc: -1, t: 0 }, true); }
+      return;
+    }
+    downloadBlob(blob, filename);
   }
 
   async exportSave() {
