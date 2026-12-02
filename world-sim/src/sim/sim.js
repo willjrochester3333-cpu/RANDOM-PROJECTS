@@ -38,6 +38,7 @@ export function migrateState(state) {
     if (n.nameHistory == null) n.nameHistory = [];
     if (n.hist == null) n.hist = [];
     if (n.govSince == null) n.govSince = n.founded;
+    if (Array.isArray(n.allies)) n.allies = [...new Set(n.allies)].filter((a) => state.nations[a] && state.nations[a].alive);
   }
   return state;
 }

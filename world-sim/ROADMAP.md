@@ -6,12 +6,12 @@ Branch: `claude/lucid-albattani-3k06nv`. Commit + push often.
 User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + optional god powers · realistic history (no magic).
 
 ## Core requirements
-- [ ] Fictional procedurally generated world shown on a zoomable map
-- [ ] People/civilizations start in an Iron Age-like era
-- [ ] Challenges: plagues, wars (+ famine, disasters, rebellions, invasions...)
-- [ ] Time-based: 1 real day = 10 in-world years (configurable)
-- [ ] World keeps aging while offline: on boot it fast-forwards (catch-up)
-- [ ] Optional god powers
+- [x] Fictional procedurally generated world shown on a zoomable map
+- [x] People/civilizations start in an Iron Age-like era
+- [x] Challenges: plagues, wars (+ famine, disasters, rebellions, invasions...)
+- [x] Time-based: 1 real day = 10 in-world years (configurable)
+- [x] World keeps aging while offline: on boot it fast-forwards (catch-up)
+- [x] Optional god powers
 
 ## Architecture
 - Vanilla JS ES modules in `src/`, bundled by esbuild into one self-contained `dist/living-world.html`
@@ -38,4 +38,8 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 19:50 balancing via tools/headless.mjs (pop growth, plague rates, tech pacing: Industrial ~Y1900, Space ~Y2400)
 - 20:00 browser app: map renderer, panels, clock (1 day = 10 years), catch-up time-lapse, IndexedDB saves
 - 20:02 first commit + push; 20:10 published hosted version https://claude.ai/artifact/RSxexhwarhi2DJzUcHHBya
+- 20:10-20:25 late history (great wars, nukes, space age, crises, hordes, regime fatigue), History book,
+  family trees, tests (determinism + exact save/load continuation), long runs (6000 yrs, <10 MB),
+  stress test (12 worlds, no crashes), map polish (seas, glyphs, wonders, disasters), seasons,
+  ordinary lives, follow realms, cloud sync (db capability, chunked gzip), README + screenshots
 - NOTE: world-gen output must stay stable (saves regenerate the map from the seed) -> gate changes on genVersion

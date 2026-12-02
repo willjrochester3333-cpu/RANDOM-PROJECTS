@@ -16,6 +16,7 @@ import { cityPop } from '../sim/demography.js';
 import { ownersAt, keyframeAt } from '../sim/history.js';
 import { POWERS, applyPower } from '../sim/powers.js';
 import { worldHistoryHTML } from './narrative.js';
+import { cloudContext, cloudList, cloudSave, cloudLoad, cloudDelete } from '../persist/cloud.js';
 
 const PREFS_KEY = 'lw:prefs';
 const HELP_HTML = `<ul class="help-list">
@@ -78,6 +79,14 @@ export class App {
     this.showOverlay(`<h1>Living World</h1><p class="lede">Opening the chronicle…</p><div class="spinner"></div>`);
     let worlds = [];
     try { worlds = await listWorlds(); } catch (e) { console.warn(e); }
+    // inside claude.ai: bring down newer copies of worlds from the cloud
+    try {
+      if (window.claude && window.claude.use) {
+        this.showOverlay(`<h1>Living World</h1><p class="lede">Checking your saved worlds…</p><div class="spinner"></div>`);
+        const synced = await this.cloudPull(worlds);
+        if (synced) worlds = await listWorlds();
+      }
+    } catch (e) { console.warn('cloud sync failed', e); }
     if (worlds.length) {
       try { await this.openWorld(worlds[0].id); return; } catch (e) { console.error(e); this.bootError = e.message; }
     }
@@ -186,6 +195,7 @@ export class App {
       if (d) {
         if (!d.dataset.armed) { d.dataset.armed = '1'; d.textContent = 'Really delete?'; setTimeout(() => { if (d.isConnected) { delete d.dataset.armed; d.textContent = '✕'; } }, 4000); return; }
         await deleteWorld(d.dataset.del);
+        cloudDelete(d.dataset.del);
         if (this.meta && this.meta.id === d.dataset.del) { this.detach(); }
         this.showStart();
         return;
@@ -334,6 +344,7 @@ export class App {
       el.id = 'catchup';
       el.className = 'catchup';
       $('#map-wrap').appendChild(el);
+      $('#map-wrap').classList.add('catching');
       el.addEventListener('click', (e) => { if (e.target.id === 'cu-skip') { c.skip = true; e.target.disabled = true; e.target.textContent = 'Racing through time…'; } });
     }
     const st = this.sim.state;
@@ -364,6 +375,7 @@ export class App {
     this.catchup = null;
     const el = $('#catchup');
     if (el) el.remove();
+    $('#map-wrap').classList.remove('catching');
     if (!c) return;
     const st = this.sim.state;
     const years = Math.round((st.tick - c.from) / 12);
@@ -380,7 +392,7 @@ export class App {
       this.setTab('world');
     }
     this.map.invalidate('all');
-    this.save();
+    this.save().then(() => this.cloudPush(true));
   }
 
   // ------------------------------------------------------------------ main loop
@@ -486,6 +498,38 @@ export class App {
     }
   }
 
+  /** download cloud worlds that are newer than (or missing from) this browser */
+  async cloudPull(localWorlds) {
+    const list = await cloudList();
+    if (!list) { this.cloudStatus = 'off'; return false; }
+    this.cloudStatus = 'on';
+    let changed = false;
+    for (const cw of list) {
+      const local = localWorlds.find((w) => w.id === cw.id);
+      if (local && (local.lastTick || 0) >= cw.tick) continue;
+      const res = await cloudLoad(cw.id);
+      if (!res) continue;
+      if (local) res.meta.lastOpened = Math.max(local.lastOpened || 0, res.meta.lastOpened || 0);
+      await saveWorld(res.meta, res.state);
+      changed = true;
+    }
+    return changed;
+  }
+
+  async cloudPush(force = false) {
+    if (!this.sim || !this.meta || this.cloudBusy || this.catchup) return;
+    if (!force && Date.now() - (this.lastCloud || 0) < 10 * 60 * 1000) return;
+    const ctx = await cloudContext();
+    if (!ctx) { this.cloudStatus = 'off'; return; }
+    this.cloudBusy = true;
+    this.lastCloud = Date.now();
+    const res = await cloudSave(this.meta, this.sim.state);
+    this.cloudBusy = false;
+    this.cloudStatus = res === 'ok' ? 'on' : res === 'unavailable' ? 'off' : 'error';
+    this.cloudMsg = res === 'ok' ? `Synced at ${new Date().toLocaleTimeString()}` : res;
+    if (this.tab === 'settings') this.refreshPanel(true);
+  }
+
   async save() {
     if (!this.sim || !this.meta || this.catchup) return;
     this.lastSave = performance.now();
@@ -496,6 +540,7 @@ export class App {
     m.lastSeenTick = this.sim.state.tick;
     if (m.mode === 'sandbox') anchor(m.clock, Date.now(), this.sim.state.tick);
     try { await saveWorld(m, this.sim.state); } catch (e) { console.warn('save failed', e); }
+    this.cloudPush(false);
   }
 
   // ------------------------------------------------------------------ events & toasts
@@ -788,6 +833,9 @@ export class App {
       <div class="field"><label for="set-theme">Theme</label><select id="set-theme"><option value="system" ${p.theme === 'system' ? 'selected' : ''}>Follow system</option><option value="light" ${p.theme === 'light' ? 'selected' : ''}>Parchment (light)</option><option value="dark" ${p.theme === 'dark' ? 'selected' : ''}>Night (dark)</option></select></div>
       <h3>Divine powers</h3>
       <label class="chk"><input type="checkbox" data-pref="powers" ${p.powers ? 'checked' : ''}> Allow me to intervene</label>
+      <h3>Cloud sync</h3>
+      <p class="muted" style="font-size:12.5px">${this.cloudStatus === 'on' ? `On — this world is also saved to your Claude account, so it follows you to other devices. ${esc(this.cloudMsg || '')}` : this.cloudStatus === 'error' ? `Problem: ${esc(this.cloudMsg || 'could not sync')}` : 'Off — available when this page is opened inside claude.ai.'}</p>
+      ${this.cloudStatus && this.cloudStatus !== 'off' ? '<button class="btn small" data-act="sync">Sync now</button>' : ''}
       <h3>Saves</h3>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="save">Save now</button><button class="btn small" data-act="export">Export a backup</button><button class="btn small" data-act="worlds">All worlds / new world</button><button class="btn small danger" data-act="delete">Delete this world</button></div>
       <p class="muted" style="font-size:12px">Worlds are stored in this browser. The map is rebuilt from the seed; only history is saved.</p>
@@ -853,11 +901,13 @@ export class App {
       if (a === 'save') { this.save().then(() => this.toast({ cat: 'world', text: 'Saved.', loc: -1, t: 0 }, true)); }
       if (a === 'export') this.exportSave();
       if (a === 'image') this.saveMapImage();
+      if (a === 'sync') { this.cloudMsg = 'Syncing…'; this.refreshPanel(true); this.save().then(() => this.cloudPush(true)); }
       if (a === 'worlds') this.showStart();
       if (a === 'delete') {
         if (!act.dataset.armed) { act.dataset.armed = '1'; act.textContent = 'Click again to delete forever'; setTimeout(() => { if (act.isConnected) { delete act.dataset.armed; act.textContent = 'Delete this world'; } }, 5000); return; }
         const id = this.meta.id;
         this.detach();
+        cloudDelete(id);
         deleteWorld(id).then(() => this.showStart());
       }
     }

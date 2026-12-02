@@ -336,3 +336,11 @@ button { font: inherit; color: inherit; }
 .help-list { margin: 4px 0; padding-left: 18px; font-size: 13px; }
 .help-list li { margin: 4px 0; }
 .away.help { background: linear-gradient(135deg, color-mix(in srgb, var(--accent-2) 14%, var(--surface)), var(--surface)); border-color: color-mix(in srgb, var(--accent-2) 45%, var(--rule)); }
+
+/* catch-up time-lapse card */
+.catchup { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 7; width: min(580px, calc(100% - 24px)); background: color-mix(in srgb, var(--surface) 95%, transparent); color: var(--ink); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 14px 8px; }
+.cu-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.catchup .catch-year { font-size: 28px; margin-top: 4px; }
+.catchup .progress { margin: 6px 0; }
+.catchup .catch-feed { max-height: 30vh; }
+.catching .toasts { display: none; }

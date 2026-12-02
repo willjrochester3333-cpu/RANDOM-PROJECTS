@@ -32,7 +32,8 @@ async function build() {
   // claude.ai artifact variant: content only, the host adds the document skeleton
   const head = html.slice(html.indexOf('<head>') + 6, html.indexOf('</head>')).replace(/<meta charset="utf-8">\s*/, '').replace(/<meta name="viewport"[^>]*>\s*/, '');
   const body = html.slice(html.indexOf('<body>') + 6, html.lastIndexOf('</body>'));
-  fs.writeFileSync(path.join(outDir, 'artifact.html'), head.trim() + '\n' + body.trim() + '\n');
+  const thumb = '<link rel="artifact-thumbnail" href="thumb.jpg">\n';
+  fs.writeFileSync(path.join(outDir, 'artifact.html'), head.trim().replace('</title>', '</title>\n' + thumb.trim()) + '\n' + body.trim() + '\n');
   console.log(`built ${path.relative(root, out)} (${(html.length / 1024).toFixed(0)} KB) in ${Date.now() - t0}ms`);
 }
 

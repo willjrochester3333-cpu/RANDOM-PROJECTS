@@ -591,6 +591,7 @@ export function endWar(sim, war, outcome) {
       if (loser.overlord >= 0) { const ol = st.nations[loser.overlord]; if (ol) ol.vassals = ol.vassals.filter((x) => x !== loser.id); }
       loser.overlord = winner.id;
       if (!winner.vassals.includes(loser.id)) winner.vassals.push(loser.id);
+      for (const aid of loser.allies) { const al = st.nations[aid]; if (al) al.allies = al.allies.filter((x) => x !== loser.id); }
       loser.allies = [];
       terms.push(`${L.n(loser)} became a vassal of ${L.n(winner)}`);
       budget *= 0.4;
@@ -742,7 +743,8 @@ export function yearlyDiplomacy(sim, nation) {
         if (op > bs) { bs = op; best = c; }
       }
       if (best) {
-        nation.allies.push(best.id); best.allies.push(nation.id);
+        if (!nation.allies.includes(best.id)) nation.allies.push(best.id);
+        if (!best.allies.includes(nation.id)) best.allies.push(nation.id);
         bumpOpinion(nation, best, 20); bumpOpinion(best, nation, 20);
         if (nation.provs.length + best.provs.length >= 12) logEvent(sim, 'politics', 2, `${L.n(nation)} and ${L.n(best)} formed a defensive alliance.`, { nations: [nation.id, best.id], loc: nation.capital });
       }

@@ -1,15 +1,113 @@
 # Living World
 
-A simulation of a fictional world whose peoples live, trade, pray, invent, fight and die — shown on a
-procedurally generated map. History starts in the **Iron Age**. **One real day = ten years** of history,
-and the world **keeps aging while you are away**: when you open it again, it fast-forwards through
-everything you missed (as a time-lapse on the map) and tells you what happened.
+A simulation of a fictional world whose peoples live, farm, trade, pray, invent, fight and die,
+shown on a procedurally generated map. History begins in the **Iron Age** and can run all the way
+to the **Space Age**.
+
+**One real day is ten years of history**, and the world **keeps aging while you are away**. When you
+open it again, it races through everything you missed as a time-lapse on the map and tells you
+what happened: the wars, plagues, revolutions, new faiths, inventions and fallen empires.
+
+![A living world in the Age of Faith](docs/thumb.jpg)
 
 ## How to run it
 
-**Just open `dist/living-world.html` in a web browser** (double-click it). Nothing to install.
-Your world is saved in that browser automatically.
+**Open `dist/living-world.html` in a web browser** (just double-click it). Nothing to install, no
+internet needed (fonts fall back gracefully offline). Your world is saved in that browser
+automatically and keeps aging even while the page is closed.
 
-(Developers: `npm install`, then `npm run build` rebuilds `dist/living-world.html` from `src/`.)
+There is also a hosted copy on claude.ai (private to its owner) that can sync the same world to
+your Claude account, so it follows you between devices.
 
-*More documentation is being written — see ROADMAP.md for progress.*
+## Time
+
+| | |
+|---|---|
+| **Living world** (default) | Tied to the real clock: **1 day = 10 years**, so a month passes every 12 real minutes and a year every 2.4 hours. Close the page and come back later: the missed years are simulated and summarised ("While you were away…"). The speed can be changed in Settings (1, 10 or 50 years a day, or 10 or 100 years an hour); changes only affect the future. |
+| **Sandbox world** | Only runs while open, at the speed you pick: paused, a month a second, a year a second, ten years a second, or as fast as possible. |
+
+The calendar has twelve months of thirty days (Deepwinter, Thawmonth, Seedtime, Rainmonth,
+Bloomtide, Highsun, Goldmonth, Harvest, Reaping, Leaffall, Frostmonth, Longnight). Snow spreads
+and retreats with the seasons.
+
+![The time-lapse of missed history](docs/catchup.jpg)
+
+## What is simulated
+
+- **The world**: tectonic plates raise mountain ranges and volcanoes; winds carry rain from the
+  oceans and leave rain shadows and deserts; rivers and lakes form; 18 biomes; provinces with
+  resources (iron, horses, spices, silk, coal, oil, uranium…).
+- **Peoples**: cultures with their own procedurally generated languages (every name you see comes
+  from one), which drift apart into new peoples over the centuries; assimilation of conquered lands.
+- **Population**: grows towards what the land can feed, which rises with farming technology
+  (about 45 million people in the Iron Age to billions in the modern era); cities grow with trade.
+- **States**: tribes become chiefdoms, kingdoms and empires; city-states, republics, merchant
+  republics, theocracies and steppe hordes; later constitutional monarchies, democracies,
+  dictatorships and socialist states through revolutions. Realms expand, overreach, rebel,
+  fragment and collapse.
+- **Rulers and dynasties**: kings and queens with traits (brave, cruel, wise, pious…), skills,
+  marriages, children, heirs and succession laws; regencies, succession crises and wars, murders,
+  epithets like "the Conqueror" or "the Unready"; elected consuls and presidents; family trees.
+- **War**: armies led by named generals march, besiege and fight named battles (terrain, forts,
+  technology and morale matter); war score, peace treaties, annexation, vassals, alliances,
+  rivalries, holy wars, colonial wars, wars of independence, steppe invasions, world wars, and
+  (much later) nuclear weapons and deterrence.
+- **Plagues**: an epidemic model (susceptible → infected → recovered) per province; diseases
+  spread along borders, trade routes and with armies; quarantines; medicine reduces the toll;
+  rare great pandemics.
+- **Disasters and climate**: earthquakes and tsunamis, volcanic eruptions (big ones cause volcanic
+  winters), floods, droughts and famines, storms, locusts, great fires, meteor strikes; slow
+  climate swings; industrial warming in the modern age; global crises.
+- **Faith**: folk religions at the start; prophets found new faiths with their own teachings;
+  conversion spreads along borders and trade; schisms and reformations; secularism later.
+- **Knowledge**: 85 technologies across 11 eras, from Iron Working to Interstellar Arks. Ideas
+  spread between neighbours and trade partners; named inventors; space-age milestones.
+- **Culture and trade**: trade routes between great cities, golden ages, great works and wonders
+  (which can be destroyed), philosophers, artists, explorers.
+- **Ordinary lives**: each province shows short sketches of everyday people shaped by the era,
+  the land, their faith and what is happening around them.
+
+## Using it
+
+- **Map**: drag to move, scroll or pinch to zoom, double-click to zoom in. The buttons on the left
+  switch map modes: nations, terrain, peoples, faiths, population, development, technology,
+  plague, unrest, trade and diplomacy (keys 1–9, 0).
+- **Click anything** (a province, a nation, or any underlined name) to inspect it.
+- **Chronicle**: the full record of events, searchable and filterable by kind and importance.
+- **History**: a written history of every age, charts, and records (the deadliest war, the
+  greatest realm, the longest reign…).
+- **Time slider** (bottom): see the map as it was in any past year, or press ▶ to replay history.
+- **Follow** a realm to get news about it as it happens.
+- **Powers** (optional): send plagues, earthquakes, droughts or a meteor; raise a prophet; stir a
+  rebellion; bless or curse a nation; send a genius; start or stop wars; change the climate.
+  Every intervention is written into the chronicle. They can be switched off in Settings.
+- **Settings**: speed of time, map options, notifications, theme, export a backup / import a save,
+  save the map as a picture.
+
+![The chronicle](docs/chronicle.jpg)
+![A province and the lives of its people](docs/province.jpg)
+![The history of the ages](docs/history.jpg)
+
+## For developers
+
+```
+npm install        # esbuild + delaunator
+npm run build      # bundles src/ into dist/living-world.html (and dist/artifact.html)
+npm run dev        # rebuild on every change
+npm test           # determinism, exact save/load continuation, invariants
+npm run sim -- <seed> <years>   # run a world headless and print its history
+node tools/stress.mjs 8 2500    # many worlds, long runs, crash check
+node tools/browser-test.mjs     # headless-browser smoke test with screenshots
+```
+
+- `src/world/` generates the map (mesh, plates, climate, rivers, biomes, provinces).
+- `src/sim/` is the simulation (one step = one month): `sim.js` runs the tick; `nations.js`,
+  `people.js`, `war.js`, `disease.js`, `disasters.js`, `society.js` (faith, culture, great people),
+  `tech.js`, `trade.js`, `demography.js`, `modern.js` (late history), `powers.js`.
+- `src/ui/` is the browser app (`app.js` controller, `map/` renderer, panels, charts).
+- `src/persist/` saves to IndexedDB, and to the claude.ai database when hosted there.
+- The simulation is deterministic: the same seed gives the same world, and a reloaded save continues
+  exactly as if it had never stopped. Saves store only history; the map is rebuilt from the seed,
+  so **changes to world generation must be gated on `genVersion`** or old worlds would change shape.
+
+Uses [delaunator](https://github.com/mapbox/delaunator) (ISC licence) for triangulation.
