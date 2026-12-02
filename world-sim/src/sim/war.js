@@ -114,7 +114,8 @@ export function declareWar(sim, attacker, defender, cb, goal) {
     `${W} broke out when ${A} invaded ${D}, ${cbText}.`,
   ]);
   if (joined.length) text += ` ${listJoin(joined.map((j) => L.nt(j)))} ${joined.length === 1 ? 'was' : 'were'} drawn into the fighting.`;
-  logEvent(sim, 'war', big ? 4 : 3, text, { nations: [...war.att, ...war.def], loc: goal >= 0 ? goal : defender.capital, k: 'war_start' });
+  const small = attacker.provs.length + defender.provs.length <= 5 && war.att.length + war.def.length <= 2;
+  logEvent(sim, 'war', big ? 4 : small ? 2 : 3, text, { nations: [...war.att, ...war.def], loc: goal >= 0 ? goal : defender.capital, k: 'war_start' });
   if (sim.maybeGreatWar) sim.maybeGreatWar(war);
   return war;
 }
@@ -343,10 +344,10 @@ function armyMonth(sim, army, war, nat) {
           pr.dev = Math.max(0.5, pr.dev * 0.85);
           nat.treasury += pr.pop / 2e5;
           if (isCap || pr.pop > 3e5) {
-            logEvent(sim, 'war', isCap ? 3 : 2, `${L.nt(nat)} sacked ${L.v(pr)}${isCap ? `, capital of ${L.nt(defNat)}` : ''}, during ${L.w(war)}.`, { nations: [nat.id, pr.owner], loc: pr.id });
+            logEvent(sim, 'war', isCap && defNat.provs.length >= 6 ? 3 : 2, `${L.nt(nat)} sacked ${L.v(pr)}${isCap ? `, capital of ${L.nt(defNat)}` : ''}, during ${L.w(war)}.`, { nations: [nat.id, pr.owner], loc: pr.id });
           }
         } else if (isCap) {
-          logEvent(sim, 'war', 3, `${L.nt(nat)} captured ${L.v(pr)}, the capital of ${L.nt(defNat)}.`, { nations: [nat.id, pr.owner], loc: pr.id });
+          logEvent(sim, 'war', defNat.provs.length >= 6 ? 3 : 2, `${L.nt(nat)} captured ${L.v(pr)}, the capital of ${L.nt(defNat)}.`, { nations: [nat.id, pr.owner], loc: pr.id });
         }
         const gen = st.people[army.general];
         if (gen && isCap) { addDeed(sim, gen, `Captured ${L.v(pr)}.`); gen.fame += 3; }
@@ -708,7 +709,8 @@ export function endWar(sim, war, outcome) {
       `The ${arms(winner.era)} fell silent: ${L.nt(loser)} sued for peace, ending ${Wr} after ${span} (${fmtInt(dead)} dead). By the ${war.treaty}, ${war.terms}.`,
     ]);
   }
-  logEvent(sim, 'war', big ? 4 : 3, endText, { nations: [...war.att, ...war.def], loc, k: 'war_end' });
+  const minor = !big && dead < sim.bigBattle * 2 && war.att.length + war.def.length <= 2 && transfers.length <= 1;
+  logEvent(sim, 'war', big ? 4 : minor ? 2 : 3, endText, { nations: [...war.att, ...war.def], loc, k: 'war_end' });
 }
 
 function occupierOf(st, p, fallback) {
@@ -855,7 +857,7 @@ function maybeDeclareWar(sim, nation, nbrs) {
     if (o.religion !== nation.religion && relA && relA.type !== 'folk' && zeal > 1.2 && sim.worldEra <= 5 && rng.chance(0.5)) { cb = 'holy'; desire *= 1.4; }
     if (nation.gov === 'horde') cb = 'horde';
     // colonial wars against far less advanced peoples across the sea
-    if (cb === 'conquest' && nation.era >= 4 && o.era <= nation.era - 2 && !nbrs.has(o.id)) { cb = 'colonial'; desire *= 1.5; }
+    if (cb === 'conquest' && nation.era >= 4 && o.era <= nation.era - 2 && !nbrs.has(o.id) && sim.continentOf && sim.continentOf[o.capital] !== sim.continentOf[nation.capital]) { cb = 'colonial'; desire *= 1.5; }
     const score = desire * Math.min(3, Math.max(0.15, ratio - 0.9)) * (1 + gScore / 20);
     if (score > bestScore) { bestScore = score; best = o; bestCb = cb; bestGoal = goal; }
   }

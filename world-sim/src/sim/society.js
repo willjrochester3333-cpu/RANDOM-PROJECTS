@@ -66,7 +66,8 @@ export function yearlyReligion(sim) {
       pr.convTo = -1;
       const rel = st.religions[best];
       if (owner && owner.capital === pr.id && rel) {
-        logEvent(sim, 'religion', 2, `${L.v(pr)}, capital of ${L.nt(owner)}, turned from ${L.r(old)} to ${L.r(rel)}.`, { nations: [owner.id], loc: pr.id });
+        const capRef = owner.name.includes(pr.name) ? `${L.v(pr)}, the capital,` : `${L.v(pr)}, capital of ${L.nt(owner)},`;
+        logEvent(sim, 'religion', 2, `${capRef} turned from ${L.r(old)} to ${L.r(rel)}.`, { nations: [owner.id], loc: pr.id });
       }
     }
   }

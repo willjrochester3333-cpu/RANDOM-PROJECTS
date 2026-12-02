@@ -433,7 +433,7 @@ function evolveGovernment(sim, nation) {
     rename(sim, nation, 'kingdom', `Shrunken and humbled, {OLD} was reduced to the {NEW}.`, 3);
   } else if (gov === 'citystate' && n >= 4 && rng.chance(0.2)) {
     rename(sim, nation, nation.era >= 1 ? 'republic' : 'kingdom', `{OLD} grew into the {NEW}.`, 3);
-  } else if (gov === 'horde' && n >= 3 && nation.era >= 1 && rng.chance(0.03)) {
+  } else if (gov === 'horde' && ((n >= 3 && nation.era >= 1 && rng.chance(0.03)) || ((st.tick - (nation.govSince ?? nation.founded)) / TICKS_PER_YEAR > 150 && rng.chance(0.08)))) {
     rename(sim, nation, n >= 14 ? 'empire' : 'kingdom', `The khans of {OLD} settled down to rule as the {NEW}.`, 3);
   } else if ((gov === 'kingdom' || gov === 'chiefdom') && nation.era >= 1 && n <= 6 && nation.legitimacy < 45 && sim.worldEra >= 1 && rng.chance(0.012)) {
     rename(sim, nation, 'republic', `The nobles of {OLD} abolished the monarchy and founded the {NEW}.`, 3);

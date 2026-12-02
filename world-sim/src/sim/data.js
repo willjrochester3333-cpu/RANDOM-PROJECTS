@@ -173,11 +173,11 @@ export const TRAIT_KEYS = Object.keys(TRAITS);
 // beta: transmission per month, gamma: recovery rate per month, cfr: case fatality,
 // warm: prefers warm climates, wane: immunity loss per month
 export const DISEASE_KINDS = [
-  { kind: 'plague', names: ['Death', 'Plague', 'Pestilence', 'Mortality'], beta: [1.4, 2.1], gamma: [0.7, 0.9], cfr: [0.2, 0.5], wane: 0.004, warm: 0, weight: 1 },
-  { kind: 'pox', names: ['Pox', 'Spotted Plague', 'Blight'], beta: [1.7, 2.4], gamma: [0.8, 1.0], cfr: [0.12, 0.3], wane: 0.001, warm: 0, weight: 1.2 },
-  { kind: 'fever', names: ['Fever', 'Ague', 'Burning Sickness'], beta: [1.2, 1.8], gamma: [0.6, 0.9], cfr: [0.06, 0.2], wane: 0.01, warm: 1, weight: 1.3 },
-  { kind: 'flux', names: ['Flux', 'Cholera', 'Wasting'], beta: [1.3, 1.9], gamma: [0.8, 1.0], cfr: [0.08, 0.25], wane: 0.02, warm: 0.5, weight: 1.1 },
-  { kind: 'cough', names: ['Cough', 'Influenza', 'Grippe', 'Sweating Sickness'], beta: [2.2, 3.0], gamma: [0.9, 1.0], cfr: [0.02, 0.1], wane: 0.03, warm: 0, weight: 1.4 },
+  { kind: 'plague', names: ['Death', 'Plague', 'Pestilence', 'Mortality'], beta: [1.15, 1.6], gamma: [0.7, 0.9], cfr: [0.15, 0.38], wane: 0.004, warm: 0, weight: 0.8 },
+  { kind: 'pox', names: ['Pox', 'Spotted Plague', 'Blight'], beta: [1.2, 1.7], gamma: [0.8, 1.0], cfr: [0.07, 0.18], wane: 0.001, warm: 0, weight: 1.1 },
+  { kind: 'fever', names: ['Fever', 'Ague', 'Burning Sickness'], beta: [1.0, 1.4], gamma: [0.6, 0.9], cfr: [0.03, 0.1], wane: 0.006, warm: 1, weight: 1.3 },
+  { kind: 'flux', names: ['Flux', 'Cholera', 'Wasting'], beta: [1.05, 1.45], gamma: [0.8, 1.0], cfr: [0.04, 0.12], wane: 0.01, warm: 0.5, weight: 1.1 },
+  { kind: 'cough', names: ['Cough', 'Influenza', 'Grippe', 'Sweating Sickness'], beta: [1.5, 2.1], gamma: [0.9, 1.0], cfr: [0.01, 0.05], wane: 0.012, warm: 0, weight: 1.5 },
 ];
 export const DISEASE_ADJ = ['Black', 'Grey', 'Red', 'Pale', 'Yellow', 'White', 'Weeping', 'Bloody', 'Great', 'Burning', 'Silent', 'Crimson', 'Ashen', 'Blue', 'Purple', 'Shivering', 'Sweating', 'Creeping', 'Laughing', 'Withering'];
 

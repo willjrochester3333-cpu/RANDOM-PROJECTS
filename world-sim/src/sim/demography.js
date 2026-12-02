@@ -106,7 +106,7 @@ export function yearlyDemography(sim) {
     for (const [nid, list] of byNation) {
       if (list.length < 2 && list[0].pop < 4e5) continue;
       const nat = st.nations[nid];
-      const where = list.length === 1 ? L.v(list[0]) : `${list.length} provinces`;
+      const where = list.length === 1 ? `the lands around ${L.v(list[0])}` : `${list.length} provinces`;
       const imp = list.length >= 6 ? 4 : 3;
       if (nat) {
         nat.stability = clamp(nat.stability - 3 * Math.min(4, list.length), 0, 100);

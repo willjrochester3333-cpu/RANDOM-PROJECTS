@@ -11,10 +11,10 @@ export function spawnDisease(sim, origin, opts = {}) {
   const wp = sim.world.provinces[origin];
   let kind = opts.kind ? DISEASE_KINDS.find((k) => k.kind === opts.kind) : null;
   if (!kind) kind = rng.weighted(DISEASE_KINDS, (k) => k.weight * (k.warm ? clamp((wp.avgTemp - 8) / 12, 0.1, 2) : 1));
-  const severe = opts.severity ?? (rng.chance(0.05) ? 2 : rng.chance(0.3) ? 1 : 0);
-  const sevMul = [0.5, 1, 1.4][severe];
+  const severe = opts.severity ?? (rng.chance(0.04) ? 2 : rng.chance(0.28) ? 1 : 0);
+  const sevMul = [0.45, 0.9, 1.35][severe];
   const cfr = clamp(rng.range(kind.cfr[0], kind.cfr[1]) * sevMul, 0.005, 0.75);
-  const beta = rng.range(kind.beta[0], kind.beta[1]) * (severe === 2 ? 1.1 : 1);
+  const beta = rng.range(kind.beta[0], kind.beta[1]) * (severe === 2 ? 1.2 : severe === 0 ? 0.9 : 1);
   const P = st.provinces.length;
   const useOrigin = rng.chance(0.3);
   const noun = rng.pick(kind.names);
@@ -77,7 +77,7 @@ export function monthlyDisease(sim) {
     const I = d.I, R = d.R;
     let total = 0;
     const ageYears = (st.tick - d.start) / TICKS_PER_YEAR;
-    const fade = ageYears > 8 ? Math.pow(0.93, ageYears - 8) : 1;
+    const fade = ageYears > 4 ? Math.pow(0.9, ageYears - 4) : 1;
     for (let p = 0; p < P; p++) {
       const pr = st.provinces[p];
       if (pr.pop < 1) { newI[p] = 0; continue; }
@@ -89,9 +89,9 @@ export function monthlyDisease(sim) {
       const warmF = d.warm ? clamp((wp.avgTemp - 4) / 16, 0.1, 1.5) * d.warm + (1 - d.warm) : 1;
       let ext = 0;
       for (const nb of wp.nbrs) ext += I[nb];
-      ext *= 0.1;
+      ext *= 0.055;
       const tl = sim.tradeLinks[p];
-      if (tl) for (const q of tl) ext += I[q] * 0.25;
+      if (tl) for (const q of tl) ext += I[q] * 0.16;
       const quarantine = owner && owner.quarantine ? 0.45 : 1;
       const force = d.beta * sanit * warmF * fade * (I[p] * dens + ext * quarantine);
       const S = Math.max(0, 1 - I[p] - R[p]);
@@ -135,7 +135,7 @@ export function monthlyDisease(sim) {
         if (r && I[n.capital] > 0.01 && rng.chance(I[n.capital] * d.cfr * 3)) killPerson(sim, r, 'plague');
       }
     }
-    if (total < 30 || ageYears > 30) endDisease(sim, d);
+    if (total < 30 || ageYears > 20) endDisease(sim, d);
   }
   // quarantine flags expire
   if (st.tick % 12 === 0) for (const id of sim.aliveNations()) { const n = st.nations[id]; if (n.quarantine && n.quarantine < st.tick) n.quarantine = 0; }
@@ -152,7 +152,8 @@ function endDisease(sim, d) {
   let imp = d.deaths > 1e5 ? 3 : 2;
   if (share > 0.03) imp = 4;
   if (share > 0.1) imp = 5;
-  if (share > 0.08 && !/Great/.test(d.name)) { d.oldName = d.name; d.name = `The Great Mortality (${d.name.replace(/^The /, '')})`; }
+  // the single worst pandemic in memory earns a new name
+  if (share > 0.12 && !st.flags.greatMortality) { st.flags.greatMortality = d.id; d.oldName = d.name; d.name = 'The Great Mortality'; }
   if (d.deaths > 2000 || d.provsHit > 3) {
     logEvent(sim, 'plague', imp, `${L.d(d)} finally burned out after ${years} year${years === 1 ? '' : 's'}, having killed ${fmtPop(d.deaths)} people${share > 0.01 ? ` (${fmtPct(share, 1)} of the world)` : ''} across ${d.provsHit === 1 ? 'a single province' : `${d.provsHit} provinces`}.`, { nations: d.nationsHit.slice(0, 8), loc: d.origin });
   }
