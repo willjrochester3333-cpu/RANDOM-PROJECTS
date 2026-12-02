@@ -46,6 +46,9 @@ const dt = performance.now() - t0;
 console.log(`\n${years} years in ${Math.round(dt)}ms = ${(dt / (years * 12)).toFixed(3)} ms/tick`);
 const sizeJSON = JSON.stringify(st).length;
 console.log(`state JSON size ${(sizeJSON / 1e6).toFixed(2)} MB`);
+const parts = Object.keys(st).map((k) => [k, JSON.stringify(st[k]).length]).sort((a, b) => b[1] - a[1]).slice(0, 6);
+console.log('largest parts: ' + parts.map(([k, v]) => `${k} ${(v / 1e6).toFixed(2)}MB`).join(', '));
+console.log(`people records ${Object.keys(st.people).length}, wars ${Object.keys(st.wars).length}, nations ${Object.keys(st.nations).length}, events ${st.events.length}`);
 console.log(`\n--- chronicle (imp>=${minImp}, last ${showEvents}) ---`);
 for (const ev of evLog.slice(-showEvents)) console.log(`Y${yearOf(ev.t)} [${ev.cat}/${ev.imp}] ${stripMarkup(ev.text)}`);
 // sanity checks

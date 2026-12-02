@@ -428,8 +428,18 @@ export function prunePeople(sim) {
     const keep = p.great ? p.fame >= 8 : isRuler ? p.fame >= 14 || (p.died >= cutoffOld && p.fame >= 9) : p.fame >= 12;
     if (!keep) { delete st.people[id]; continue; }
     // compact what we keep
-    if (p.deeds.length > 8) p.deeds = p.deeds.slice(-8);
+    if (p.deeds.length > 6) p.deeds = p.deeds.slice(-6);
     p.children = p.children.filter((c) => st.people[c]);
+  }
+  // hard cap: history remembers only so many of the dead
+  const MAX_DEAD = 3000;
+  const dead = [];
+  for (const id in st.people) { const p = st.people[id]; if (p.died != null && p.died < cutoff) dead.push(p); }
+  if (dead.length > MAX_DEAD) {
+    // forget the least famous first; older people need more fame to be remembered
+    const score = (p) => p.fame + (p.great ? 8 : 0) - (st.tick - p.died) / (12 * 400);
+    dead.sort((a, b) => score(a) - score(b));
+    for (let i = 0; i < dead.length - MAX_DEAD; i++) delete st.people[dead[i].id];
   }
 }
 

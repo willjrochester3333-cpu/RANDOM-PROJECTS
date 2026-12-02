@@ -250,7 +250,7 @@ export function yearlyCulture(sim) {
     const counts = new Map();
     for (const pr of st.provinces) if (pr.pop > 1000) counts.set(pr.culture, (counts.get(pr.culture) || 0) + 1);
     const cands = [...counts.entries()].filter(([c, k]) => k >= 12).map(([c]) => st.cultures[c]).filter((c) => c && st.tick - c.born > 300 * TICKS_PER_YEAR);
-    if (cands.length && rng.chance(0.25)) splitCulture(sim, rng.pick(cands));
+    if (cands.length && rng.chance(sim.worldEra >= 7 ? 0.06 : 0.25)) splitCulture(sim, rng.pick(cands));
   }
 }
 

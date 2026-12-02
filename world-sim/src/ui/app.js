@@ -15,6 +15,7 @@ import { fmtPop, fmtInt, fmtPct, clamp, plural } from '../core/util.js';
 import { cityPop } from '../sim/demography.js';
 import { ownersAt, keyframeAt } from '../sim/history.js';
 import { POWERS, applyPower } from '../sim/powers.js';
+import { worldHistoryHTML } from './narrative.js';
 
 const PREFS_KEY = 'lw:prefs';
 const AUTOSAVE_MS = 45000;
@@ -701,7 +702,8 @@ export class App {
     const longest = Object.values(st.people).filter((p) => p.reignStart != null && p.reignEnd != null).sort((a, b) => (b.reignEnd - b.reignStart) - (a.reignEnd - a.reignStart))[0];
     const top = (this.sim.aliveNations().map((id) => st.nations[id]).sort((a, b) => b.pop - a.pop).slice(0, 5));
     const colors = ['#c0392b', '#2e86c1', '#28b463', '#d68910', '#8e44ad'];
-    let html = `<h3>World population</h3><canvas class="chart" id="ch-pop"></canvas>`;
+    let html = `<h2>The Ages of ${esc(st.worldName || this.meta.name)}</h2><p class="muted">A history of the world, written from its chronicle.</p>${worldHistoryHTML(this)}`;
+    html += `<h3>World population</h3><canvas class="chart" id="ch-pop"></canvas>`;
     html += `<h3>Number of nations</h3><canvas class="chart" id="ch-nat"></canvas>`;
     html += `<h3>Today's great powers through time</h3><canvas class="chart tall" id="ch-top"></canvas><div class="chart-legend">${top.map((n, i) => `<span><span class="sw" style="background:${colors[i]}"></span>${esc(n.name)}</span>`).join('')}</div>`;
     html += `<h3>Climate</h3><canvas class="chart" id="ch-clim"></canvas>`;
@@ -801,6 +803,8 @@ export class App {
     }
     if (t.closest('[data-more]')) { this.chron.limit += 200; $('#chron-list').innerHTML = chroniclePanel(this, this.chron); return; }
     if (t.closest('[data-chron-clear]')) { this.chron.nation = null; this.refreshPanel(true); return; }
+    const fc = t.closest('[data-chron-nation]');
+    if (fc) { this.chron.nation = +fc.dataset.chronNation; this.chron.minImp = 1; this.chron.limit = 300; this.setTab('chronicle'); return; }
     const mm = t.closest('[data-mapmode]');
     if (mm) { this.setMode(mm.dataset.mapmode); return; }
     const pw = t.closest('[data-power]');

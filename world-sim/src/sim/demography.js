@@ -109,8 +109,10 @@ export function yearlyDemography(sim) {
       const where = list.length === 1 ? L.v(list[0]) : `${list.length} provinces`;
       const imp = list.length >= 6 ? 4 : 3;
       if (nat) {
-        logEvent(sim, 'disaster', imp, `Famine struck ${L.n(nat)}: crops failed across ${where} and the hungry died in their thousands.`, { nations: [nid], loc: list[0].id });
         nat.stability = clamp(nat.stability - 3 * Math.min(4, list.length), 0, 100);
+        if (nat.lastFamine != null && st.tick - nat.lastFamine < 15 * 12) continue; // one report per long famine
+        nat.lastFamine = st.tick;
+        logEvent(sim, 'disaster', imp, `Famine struck ${L.n(nat)}: crops failed across ${where} and the hungry died in their thousands.`, { nations: [nid], loc: list[0].id });
       } else if (list.length >= 3) {
         logEvent(sim, 'disaster', 2, `Famine ravaged the tribal lands around ${L.v(list[0])}.`, { loc: list[0].id });
       }

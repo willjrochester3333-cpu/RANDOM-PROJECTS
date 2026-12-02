@@ -32,6 +32,7 @@ export function yearlyHistory(sim) {
     st.history.deltas.push({ y, ch });
     sim.ownerChanges.clear();
   }
+  st.pendingOwnerChanges = {};
   if (y % KEYFRAME_YEARS === 0) takeKeyframe(sim);
   // stats
   let pop = 0, cities = 0;

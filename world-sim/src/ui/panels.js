@@ -12,6 +12,7 @@ import { TENET_TEXT } from '../sim/society.js';
 import { power } from '../sim/war.js';
 import { RNG } from '../core/rng.js';
 import { personName, placeName } from '../lang/language.js';
+import { dynastyTreeHTML } from './narrative.js';
 
 export const CATS = {
   war: { name: 'War', icon: '⚔' },
@@ -215,7 +216,7 @@ function nationView(app, n) {
   }
   const hist = n.hist.map((id) => st.events.find((e) => e.id === id)).filter(Boolean).slice(-25).reverse();
   if (hist.length) html += `<h3>Chronicle of ${esc(n.name)}</h3><ul class="chron">${hist.map((e) => eventHTML(st, e)).join('')}</ul>`;
-  if (n.alive) html += `<div class="ins-actions"><button class="btn small" data-mapmode="diplomacy">⚭ Show relations on map</button>${app.powersEnabled ? `<button class="btn small" data-power-nation="${n.id}">✦ Divine powers</button>` : ''}</div>`;
+  html += `<div class="ins-actions"><button class="btn small" data-chron-nation="${n.id}">📜 Full chronicle of this realm</button>${n.alive ? `<button class="btn small" data-mapmode="diplomacy">⚭ Relations on the map</button>` : ''}${n.alive && app.powersEnabled ? `<button class="btn small" data-power-nation="${n.id}">✦ Divine powers</button>` : ''}</div>`;
   return html;
 }
 
@@ -252,7 +253,7 @@ function warView(app, w) {
   if (!w) return lost();
   const st = app.sim.state;
   const years = Math.max(0, Math.round(((w.end ?? st.tick) - w.start) / TICKS_PER_YEAR));
-  const cbText = { conquest: 'War of conquest', holy: 'Holy war', reconquest: 'War of reconquest', horde: 'Nomad invasion', independence: 'War of independence', revolt: 'Rebellion', civil: 'Civil war', succession: 'War of succession', vengeance: 'War of vengeance' }[w.cb] || 'War';
+  const cbText = { colonial: 'Colonial war', conquest: 'War of conquest', holy: 'Holy war', reconquest: 'War of reconquest', horde: 'Nomad invasion', independence: 'War of independence', revolt: 'Rebellion', civil: 'Civil war', succession: 'War of succession', vengeance: 'War of vengeance' }[w.cb] || 'War';
   let html = `<div class="ins-head"><div class="ins-kicker">${cbText} · ${w.active ? 'ongoing' : 'ended'}</div><h2>${esc(w.name)}</h2>
     <div class="ins-sub">Year ${yearOf(w.start)}${w.end ? ` – ${yearOf(w.end)}` : ' – today'} (${years} year${years === 1 ? '' : 's'})${w.oldName ? ` · first called ${esc(w.oldName)}` : ''}</div></div>`;
   const side = (ids, lead) => ids.map((id) => `<div>${nationLink(st, id)}${id === lead ? ' <span class="muted">(leader)</span>' : ''}</div>`).join('');
@@ -351,6 +352,7 @@ function dynastyView(app, d) {
   if (d.nations.length) html += row('Ruled', d.nations.map((n) => nationLink(st, n)).join(', '));
   html += row('Rulers', String(d.rulers.length));
   if (rulers.length) html += `<h3>Rulers of the house</h3><ol class="list">${rulers.map((p) => `<li>${personLink(st, p.id, true)} <span class="muted">${p.titles.length ? yspan(p.titles[0].from, p.titles[p.titles.length - 1].to) : ''}</span></li>`).join('')}</ol>`;
+  html += `<h3>Family tree</h3>${dynastyTreeHTML(app, d)}`;
   return html;
 }
 

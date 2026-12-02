@@ -112,6 +112,7 @@ export function createNation(sim, o) {
     nameHistory: [],
     mods: null,
     colonies: 0,
+    govSince: st.tick,
   };
   nation.name = o.name || nationName(sim, nation.gov, root, cul.lang, adj);
   st.nations[nation.id] = nation;
@@ -330,6 +331,9 @@ export function yearlyNation(sim, nation) {
   target += nation.legitimacy * 0.1 - 6;
   if (nation.golden > st.tick) target += 15;
   if (nation.mods && nation.mods.stab) target += nation.mods.stab;
+  // regime fatigue: old regimes slowly lose their mandate (reset by revolutions and reforms)
+  const regimeYears = (st.tick - (nation.govSince ?? nation.founded)) / TICKS_PER_YEAR;
+  target -= Math.min(22, Math.max(0, regimeYears - 150) / 40);
   nation.stability = clamp(nation.stability + (target - nation.stability) * 0.2 + rng.gauss(0, 2), 0, 100);
   nation.legitimacy = clamp(nation.legitimacy + 1.5, 0, 100);
   nation.warExh = Math.max(0, nation.warExh * (nation.wars.length ? 0.97 : 0.8) - (nation.wars.length ? 0 : 2));
@@ -389,6 +393,7 @@ function rename(sim, nation, newGov, reasonText, imp = 3) {
   const st = sim.state;
   const old = nation.name;
   nation.gov = newGov;
+  nation.govSince = st.tick;
   const cul = st.cultures[nation.culture];
   nation.name = nationName(sim, newGov, nation.root, cul.lang, nation.adj);
   ensureUniqueName(sim, nation);
@@ -617,14 +622,15 @@ export function checkRebellions(sim, nation) {
     }
   }
   // collapse of a huge, unstable realm
-  if (nation.provs.length >= 12 && nation.stability < 18 && nation.overext > 0.3 && rng.chance(0.06 + nation.overext * 0.05)) {
+  const regimeYears = (st.tick - (nation.govSince ?? nation.founded)) / TICKS_PER_YEAR;
+  if (nation.provs.length >= 12 && nation.stability < 18 && (nation.overext > 0.3 || (regimeYears > 400 && nation.provs.length >= 25)) && rng.chance(0.06 + nation.overext * 0.05)) {
     collapseNation(sim, nation);
     return;
   }
   for (const id of nation.provs.slice()) {
     const pr = st.provinces[id];
     if (pr.unrest < 58 || id === nation.capital || pr.occ >= 0) continue;
-    if (!rng.chance((pr.unrest - 58) / 340)) continue;
+    if (!rng.chance((pr.unrest - 62) / 420)) continue;
     // gather neighbouring restless provinces of the same culture
     const group = [id];
     for (const nb of sim.world.provinces[id].nbrs) {

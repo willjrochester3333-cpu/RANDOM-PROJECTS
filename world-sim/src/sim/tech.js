@@ -130,6 +130,7 @@ export function learnTech(sim, nation, i, opts = {}) {
       ? `${L.pn(who)} of ${L.n(nation)} pioneered ${L.t(i, t.name)} — the first in the world. ${t.desc}`
       : `${L.n(nation)} became the first nation to master ${L.t(i, t.name)}. ${t.desc}`;
     logEvent(sim, 'science', imp, text, { nations: [nation.id], loc: nation.capital });
+    if (sim.techMilestone) sim.techMilestone(nation, t.key);
   }
   if (nation.era > oldEra && nation.era > sim.worldEra) {
     // the world enters a new era

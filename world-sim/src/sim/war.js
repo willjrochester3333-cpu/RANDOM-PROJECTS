@@ -103,12 +103,13 @@ export function declareWar(sim, attacker, defender, cb, goal) {
     revolt: 'in open revolt',
     civil: 'to claim the throne',
     succession: 'over the disputed succession',
-    colonial: 'over the colonies',
+    colonial: goal >= 0 ? `to carve out a colony at ${L.v(st.provinces[goal])}` : 'to win an overseas empire',
   }[cb] || 'for reasons of state';
   const big = nationPop(sim, attacker) + nationPop(sim, defender) > sim.bigWarPop || war.att.length + war.def.length >= 5;
   let text = `${L.w(war)}: ${L.n(attacker)}${ruler ? ` under ${L.p(ruler)}` : ''} went to war against ${L.n(defender)}, ${cbText}.`;
   if (joined.length) text += ` ${listJoin(joined.map((j) => L.n(j)))} joined the fighting.`;
   logEvent(sim, 'war', big ? 4 : 3, text, { nations: [...war.att, ...war.def], loc: goal >= 0 ? goal : defender.capital });
+  if (sim.maybeGreatWar) sim.maybeGreatWar(war);
   return war;
 }
 
@@ -640,6 +641,7 @@ export function endWar(sim, war, outcome) {
   for (const id of [...war.att, ...war.def]) {
     const n = st.nations[id];
     if (!n) continue;
+    n.lastWar = st.tick;
     n.wars = n.wars.filter((w) => w !== war.id);
     for (const p of n.provs) {
       const pr = st.provinces[p];
@@ -731,7 +733,7 @@ export function yearlyDiplomacy(sim, nation) {
     if (threat > 1.3) {
       let best = null, bs = 20;
       const pool = new Set();
-      for (const oid of nbrs) { const on = sim.nbrCache.get(oid); if (on) for (const x of on) pool.add(x); pool.add(oid); }
+      for (const oid of nbrs) { const on = sim.nbrCache.get(oid) || neighborNations(sim, st.nations[oid]); for (const x of on) pool.add(x); pool.add(oid); }
       for (const cid of pool) {
         if (cid === nation.id || nation.allies.includes(cid)) continue;
         const c = st.nations[cid];
@@ -771,12 +773,12 @@ function maybeDeclareWar(sim, nation, nbrs) {
   const rng = sim.rng;
   if (nation.wars.length || nation.warExh > 35 || nation.stability < 22) return;
   const yearsSince = (st.tick - nation.lastWar) / TICKS_PER_YEAR;
-  if (yearsSince < 4) return;
+  if (yearsSince < 8) return;
   const ruler = st.people[nation.ruler];
   const g = GOVS[nation.gov] || GOVS.kingdom;
   const cul = st.cultures[nation.culture];
   let aggr = traitMult(ruler, 'aggr') * g.aggr * (cul && cul.martial ? 1.25 : 1);
-  if (sim.worldEra >= 9) aggr *= 0.5; // a more interconnected world fights less
+  if (sim.worldEra >= 9) aggr *= 0.7; // a more interconnected world fights a little less
   const myPow = power(sim, nation) + nation.allies.reduce((s, a) => s + 0.4 * power(sim, st.nations[a]), 0);
   // candidate targets: land neighbours + reachable overseas nations
   const cands = new Set(nbrs);
@@ -796,9 +798,11 @@ function maybeDeclareWar(sim, nation, nbrs) {
     if (!o || !o.alive || nation.truce[oid] || nation.allies.includes(oid) || o.overlord === nation.id || nation.vassals.includes(oid)) continue;
     const theirPow = power(sim, o) + o.allies.reduce((s, a) => s + 0.6 * power(sim, st.nations[a]), 0) + o.vassals.reduce((s, a) => s + 0.8 * power(sim, st.nations[a]), 0);
     const ratio = myPow / Math.max(1, theirPow);
-    if (ratio < 1.15) continue;
-    let desire = 1;
     const op = nation.rel[oid] || 0;
+    if (ratio < 1.15 && !(op < -80 && ratio > 0.85)) continue; // hated rivals fight even as equals
+    let desire = 1;
+    // nuclear deterrence
+    if (nation.mods && nation.mods.unlocks.nukes && o.mods && o.mods.unlocks.nukes) desire *= 0.25;
     desire *= op < -50 ? 1.8 : op < 0 ? 1.3 : op > 50 ? 0.3 : 0.8;
     let cb = 'conquest', goal = -1, gScore = 0;
     // claims: provinces of our culture or formerly ours
@@ -815,11 +819,13 @@ function maybeDeclareWar(sim, nation, nbrs) {
     const relA = st.religions[nation.religion], relB = st.religions[o.religion];
     if (o.religion !== nation.religion && relA && relA.type !== 'folk' && zeal > 1.2 && sim.worldEra <= 5 && rng.chance(0.5)) { cb = 'holy'; desire *= 1.4; }
     if (nation.gov === 'horde') cb = 'horde';
-    const score = desire * Math.min(3, ratio - 0.9) * (1 + gScore / 20);
+    // colonial wars against far less advanced peoples across the sea
+    if (cb === 'conquest' && nation.era >= 4 && o.era <= nation.era - 2 && !nbrs.has(o.id)) { cb = 'colonial'; desire *= 1.5; }
+    const score = desire * Math.min(3, Math.max(0.15, ratio - 0.9)) * (1 + gScore / 20);
     if (score > bestScore) { bestScore = score; best = o; bestCb = cb; bestGoal = goal; }
   }
   if (!best) return;
-  const p = 0.02 * aggr * Math.min(2.5, bestScore) * (nation.gov === 'horde' ? 2.5 : 1);
+  const p = 0.009 * aggr * Math.min(2.5, bestScore) * (nation.gov === 'horde' ? 2.5 : 1);
   if (rng.chance(p)) declareWar(sim, nation, best, bestCb, bestGoal);
 }
 
@@ -870,7 +876,7 @@ export function startSuccessionWar(sim, nation) {
   inheritTechs(sim, reb, nation, 1);
   reb.army = nation.army * 0.45;
   nation.army *= 0.6;
-  logEvent(sim, 'war', 4, `The succession of ${L.n(nation)} was disputed: ${L.p(pretender)} of ${L.y(dyn)} claimed the throne and seized ${take.length} provinces.`, { nations: [nation.id, reb.id], loc: capital });
+  logEvent(sim, 'war', 4, `The succession of ${L.n(nation)} was disputed: ${L.p(pretender)} of ${L.y(dyn)} claimed the throne and seized ${take.length === 1 ? L.v(st.provinces[take[0]]) : `${take.length} provinces`}.`, { nations: [nation.id, reb.id], loc: capital });
   declareWar(sim, reb, nation, 'succession', nation.capital);
 }
 

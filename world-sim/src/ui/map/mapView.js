@@ -107,10 +107,21 @@ export class MapView {
   }
 
   fitWorld() {
-    this.cam.zoom = Math.min(this.cssW / this.world.W, this.cssH / this.world.H) * 0.98;
-    this.cam.x = this.world.W / 2;
+    const fit = Math.min(this.cssW / this.world.W, this.cssH / this.world.H) * 0.98;
+    // portrait screens (phones): zoom in so the land fills the height, centred on the land
+    const portrait = this.cssH > this.cssW * 1.1;
+    this.cam.zoom = portrait ? Math.min(this.cssH / this.world.H * 0.85, fit * 2.2) : fit;
+    const c = this.landCentre || (this.landCentre = this._landCentre());
+    this.cam.x = portrait ? c.x : this.world.W / 2;
     this.cam.y = this.world.H / 2;
     this.dirty = true;
+  }
+
+  _landCentre() {
+    const { px, py, n } = this.world.mesh;
+    let sx = 0, sy = 0, k = 0;
+    for (let i = 0; i < n; i++) if (this.world.isLand[i]) { sx += px[i]; sy += py[i]; k++; }
+    return k ? { x: sx / k, y: sy / k } : { x: this.world.W / 2, y: this.world.H / 2 };
   }
 
   centerOn(x, y, zoom) {

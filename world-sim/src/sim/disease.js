@@ -149,7 +149,7 @@ function endDisease(sim, d) {
   if (share > 0.1) imp = 5;
   if (share > 0.08 && !/Great/.test(d.name)) { d.oldName = d.name; d.name = `The Great Mortality (${d.name.replace(/^The /, '')})`; }
   if (d.deaths > 2000 || d.provsHit > 3) {
-    logEvent(sim, 'plague', imp, `${L.d(d)} finally burned out after ${years} year${years === 1 ? '' : 's'}, having killed ${fmtPop(d.deaths)} people${share > 0.01 ? ` (${fmtPct(share, 1)} of the world)` : ''} across ${d.provsHit} provinces.`, { nations: d.nationsHit.slice(0, 8), loc: d.origin });
+    logEvent(sim, 'plague', imp, `${L.d(d)} finally burned out after ${years} year${years === 1 ? '' : 's'}, having killed ${fmtPop(d.deaths)} people${share > 0.01 ? ` (${fmtPct(share, 1)} of the world)` : ''} across ${d.provsHit === 1 ? 'a single province' : `${d.provsHit} provinces`}.`, { nations: d.nationsHit.slice(0, 8), loc: d.origin });
   }
   // free the big arrays; keep a compact footprint
   d.footprint = d.hit.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);

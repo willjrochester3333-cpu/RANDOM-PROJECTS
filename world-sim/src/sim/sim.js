@@ -10,11 +10,12 @@ import { createNation, yearlyNation, expandNation, formNewStates, checkRebellion
 import { yearlyPeople, prunePeople, createPerson, ageOf, yearlyOrphans } from './people.js';
 import { yearlyResearch, recomputeMods } from './tech.js';
 import { monthlyWars, yearlyDiplomacy, startRevolt, startSuccessionWar, removeArmy } from './war.js';
-import { monthlyDisease, armyDisease } from './disease.js';
+import { monthlyDisease, armyDisease, spawnDisease } from './disease.js';
 import { monthlyDisasters, yearlyClimate } from './disasters.js';
 import { yearlyReligion, yearlyCulture, maybeFoundReligion, maybeSchism, yearlyGreatPeople } from './society.js';
 import { updateTrade, tradePartners } from './trade.js';
 import { initHistory, takeKeyframe, yearlyHistory } from './history.js';
+import { yearlySteppe, yearlySpace, techMilestone, maybeGreatWar, monthlyNuclear, yearlyCrisis } from './modern.js';
 import { BIOME } from '../world/biomes.js';
 
 export const SAVE_VERSION = 1;
@@ -36,6 +37,7 @@ export function migrateState(state) {
     if (n.colonies == null) n.colonies = 0;
     if (n.nameHistory == null) n.nameHistory = [];
     if (n.hist == null) n.hist = [];
+    if (n.govSince == null) n.govSince = n.founded;
   }
   return state;
 }
@@ -65,14 +67,15 @@ export class Simulation {
     this.aliveDirty = true;
     this._alive = [];
     this.onEvent = null;
-    this.worldPop = 0;
     this.deaths = { plague: 0, famine: 0, disaster: 0, war: 0 };
     this.nbrCache = new Map();
-    this.worldUrban = 0.05;
     this.startRevolt = (n, provs, type) => startRevolt(this, n, provs, type);
     this.startSuccessionWar = (n) => startSuccessionWar(this, n);
     this.removeArmy = (id) => removeArmy(this, id);
     this.armyDisease = (a) => armyDisease(this, a);
+    this.techMilestone = (n, k) => techMilestone(this, n, k);
+    this.maybeGreatWar = (w) => maybeGreatWar(this, w);
+    this.spawnDisease = (p, o) => spawnDisease(this, p, o);
     this.tribalAgri = 0.92;
     const W = world.provinces;
     this.tectonicProvs = W.filter((p) => p.tectonic > 0.15 && !p.wasteland).map((p) => p.id);
@@ -83,6 +86,10 @@ export class Simulation {
   }
 
   get worldEra() { return this.state.worldEra || 0; }
+  get worldPop() { return this.state.worldPop || 0; }
+  set worldPop(v) { this.state.worldPop = v; }
+  get worldUrban() { return this.state.worldUrban ?? 0.05; }
+  set worldUrban(v) { this.state.worldUrban = v; }
   set worldEra(v) { this.state.worldEra = v; }
   get bigBattle() { return [6000, 12000, 15000, 20000, 30000, 50000, 120000, 250000, 300000, 300000, 300000][this.worldEra] || 300000; }
   get bigWarPop() { return Math.max(2e6, this.worldPop * 0.12); }
@@ -95,9 +102,15 @@ export class Simulation {
     for (const id in st.wars) if (st.wars[id].active) this.activeWars.add(+id);
     this.activeDiseases.clear();
     for (const id in st.diseases) if (st.diseases[id].active) this.activeDiseases.add(+id);
-    // province lists from owners
-    for (const id in st.nations) st.nations[id].provs = [];
-    for (const pr of st.provinces) if (pr.owner >= 0 && st.nations[pr.owner]) st.nations[pr.owner].provs.push(pr.id);
+    // province lists from owners (keep the saved order when it is consistent, for determinism)
+    const owned = new Map();
+    for (const pr of st.provinces) if (pr.owner >= 0) { if (!owned.has(pr.owner)) owned.set(pr.owner, []); owned.get(pr.owner).push(pr.id); }
+    for (const id in st.nations) {
+      const n = st.nations[id];
+      const want = owned.get(+id) || [];
+      const ok = Array.isArray(n.provs) && n.provs.length === want.length && n.provs.every((p) => st.provinces[p] && st.provinces[p].owner === +id);
+      if (!ok) n.provs = want;
+    }
     for (const id in st.nations) {
       const n = st.nations[id];
       if (n.alive) recomputeMods(this, n);
@@ -108,10 +121,13 @@ export class Simulation {
       (this.tradeLinks[r.a] = this.tradeLinks[r.a] || []).push(r.b);
       (this.tradeLinks[r.b] = this.tradeLinks[r.b] || []).push(r.a);
     }
-    let pop = 0, urb = 0;
-    for (const p of st.provinces) { pop += p.pop; urb += p.pop * p.urb; }
-    this.worldPop = pop;
-    this.worldUrban = pop ? urb / pop : 0.05;
+    if (st.worldPop == null) {
+      let pop = 0, urb = 0;
+      for (const p of st.provinces) { pop += p.pop; urb += p.pop * p.urb; }
+      st.worldPop = pop;
+      st.worldUrban = pop ? urb / pop : 0.05;
+    }
+    this.ownerChanges = new Map(Object.entries(st.pendingOwnerChanges || {}).map(([k, v]) => [+k, v]));
     this.aliveDirty = true;
   }
 
@@ -144,29 +160,54 @@ export class Simulation {
   compactHistory() {
     const st = this.state;
     const old = st.tick - 150 * TICKS_PER_YEAR;
+    const ancient = st.tick - 300 * TICKS_PER_YEAR;
     for (const id in st.nations) {
       const n = st.nations[id];
-      if (n.alive || n.fell == null || n.fell > old || n.compact) continue;
+      if (n.alive || n.fell == null || n.fell > old) continue;
+      // tiny, short-lived realms are forgotten entirely after three centuries
+      if (n.fell < ancient && n.peakProvs <= 3 && n.fell - n.founded < 80 * TICKS_PER_YEAR) { delete st.nations[id]; this.aliveDirty = true; continue; }
+      if (n.compact) continue;
       n.compact = true;
-      n.rel = {}; n.truce = {}; n.allies = []; n.vassals = [];
-      n.hist = n.hist.slice(-40);
-      n.techs = n.techs.map(() => 0); // era is kept
+      n.rel = {}; n.truce = {}; n.allies = []; n.vassals = []; n.wars = [];
+      n.hist = n.hist.slice(-25);
+      n.techs = []; // its era is kept
       n.regnalNames = {};
-      n.nameHistory = n.nameHistory.slice(-5);
+      n.nameHistory = n.nameHistory.slice(-4);
+      delete n.mods;
     }
     const oldWar = st.tick - 300 * TICKS_PER_YEAR;
+    const ended = [];
     for (const id in st.wars) {
       const w = st.wars[id];
       if (w.active || w.end == null || w.end > oldWar) continue;
       const dead = w.attLoss + w.defLoss;
-      if (dead < this.bigBattle * 2 && w.att.length + w.def.length <= 2) { delete st.wars[id]; continue; }
-      if (w.battles.length > 3) w.battles = w.battles.slice(0, 3);
+      if (!w.great && dead < this.bigBattle * 4 && w.att.length + w.def.length <= 3) { delete st.wars[id]; continue; }
+      if (w.battles.length > 2) w.battles = w.battles.slice(0, 2);
+      ended.push(w);
     }
+    if (ended.length > 1200) {
+      ended.sort((a, b) => (a.great ? 1e12 : 0) + a.attLoss + a.defLoss - ((b.great ? 1e12 : 0) + b.attLoss + b.defLoss));
+      for (let i = 0; i < ended.length - 1200; i++) delete st.wars[ended[i].id];
+    }
+    for (const id in st.diseases) {
+      const d = st.diseases[id];
+      if (d.active || d.end == null || d.end > oldWar) continue;
+      if (d.deaths < 50000 && !d.divine) { delete st.diseases[id]; continue; }
+      if (d.footprint && d.footprint.length > 40) d.footprint = d.footprint.slice(0, 40);
+      if (d.nationsHit.length > 12) d.nationsHit = d.nationsHit.slice(0, 12);
+    }
+    // thin old yearly statistics to one row per 5 years
+    const stats = st.history.stats;
+    const cut = yearOf(st.tick) - 500;
+    if (stats.length > 1200) st.history.stats = stats.filter((r) => r.y >= cut || r.y % 5 === 0);
   }
 
   hasTech(n, key) { return !!n.techs[TECH_INDEX[key]]; }
   hasUnlock(n, flag) { return !!(n.mods && n.mods.unlocks[flag]); }
-  recordOwnerChange(p, o) { this.ownerChanges.set(p, o); }
+  recordOwnerChange(p, o) {
+    this.ownerChanges.set(p, o);
+    (this.state.pendingOwnerChanges = this.state.pendingOwnerChanges || {})[p] = o;
+  }
 
   volcanoName(provId) {
     const st = this.state;
@@ -189,6 +230,7 @@ export class Simulation {
     monthlyDisease(this);
     monthlyWars(this);
     monthlyDisasters(this);
+    if (this.worldEra >= 8) monthlyNuclear(this);
     processPendingDeaths(this);
     const alive = this.aliveNations().slice();
     for (const id of alive) {
@@ -216,6 +258,9 @@ export class Simulation {
       maybeFoundReligion(this);
       maybeSchism(this);
       formNewStates(this);
+      yearlySteppe(this);
+      yearlySpace(this);
+      yearlyCrisis(this);
       if (y % 5 === 0) updateTrade(this);
       processPendingDeaths(this);
       yearlyHistory(this);
