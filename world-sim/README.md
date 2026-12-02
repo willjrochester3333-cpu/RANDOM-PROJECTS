@@ -74,8 +74,9 @@ and retreats with the seasons.
   plague, unrest, trade and diplomacy (keys 1–9, 0).
 - **Click anything** (a province, a nation, or any underlined name) to inspect it.
 - **Chronicle**: the full record of events, searchable and filterable by kind and importance.
-- **History**: a written history of every age, charts, and records (the deadliest war, the
-  greatest realm, the longest reign…).
+- **History**: a written history of every age; the *streams of history* chart (every great power as a
+  stream that swells and fades through the centuries); charts; and records (the deadliest war,
+  the greatest realm, the longest reign…).
 - **Time slider** (bottom): see the map as it was in any past year, or press ▶ to replay history.
 - **Follow** a realm to get news about it as it happens.
 - **Powers** (optional): send plagues, earthquakes, droughts or a meteor; raise a prophet; stir a
@@ -87,6 +88,7 @@ and retreats with the seasons.
 ![The chronicle](docs/chronicle.jpg)
 ![A province and the lives of its people](docs/province.jpg)
 ![The history of the ages](docs/history.jpg)
+![The streams of history](docs/histomap.png)
 
 ## For developers
 

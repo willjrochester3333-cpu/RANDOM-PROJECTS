@@ -7,7 +7,8 @@ import { listWorlds, saveWorld, saveMeta, loadWorld, deleteWorld, exportBlob, im
 import { makeClock, monthsAt, setRate, anchor, currentRate, RATE_PRESETS, SANDBOX_SPEEDS, describeSpan, describeReal } from '../clock.js';
 import { $, $$, esc, markup, link, downloadBlob } from './dom.js';
 import { worldPanel, nationsPanel, inspector, chroniclePanel, eventHTML, CATS, nationLink } from './panels.js';
-import { lineChart, seriesFrom } from './charts.js';
+import { lineChart, seriesFrom, histomap } from './charts.js';
+import { shortNationName } from './map/mapView.js';
 import { flagSVG } from './flags.js';
 import { yearOf, TICKS_PER_YEAR, stripMarkup, L, logEvent } from '../sim/core.js';
 import { ERAS, MONTHS, DAYS_PER_MONTH } from '../sim/data.js';
@@ -144,6 +145,8 @@ export class App {
 
   // ------------------------------------------------------------------ overlay & start screen
   showOverlay(html) {
+    $('#overlay-card').style.width = '';
+    $('#overlay-card').onclick = null;
     $('#overlay-card').innerHTML = html;
     $('#overlay').hidden = false;
   }
@@ -758,7 +761,9 @@ export class App {
     const longest = Object.values(st.people).filter((p) => p.reignStart != null && p.reignEnd != null).sort((a, b) => (b.reignEnd - b.reignStart) - (a.reignEnd - a.reignStart))[0];
     const top = (this.sim.aliveNations().map((id) => st.nations[id]).sort((a, b) => b.pop - a.pop).slice(0, 5));
     const colors = ['#c0392b', '#2e86c1', '#28b463', '#d68910', '#8e44ad'];
-    let html = `<h2>The Ages of ${esc(st.worldName || this.meta.name)}</h2><p class="muted">A history of the world, written from its chronicle.</p>${worldHistoryHTML(this)}`;
+    let html = `<h2>The Ages of ${esc(st.worldName || this.meta.name)}</h2><p class="muted">A history of the world, written from its chronicle.</p>`;
+    html += `<h3>The streams of history</h3><p class="muted" style="font-size:12px;margin-top:-2px">Each stream is one of the great powers; its thickness is its share of their combined people. Click one to see it in that year.</p><canvas class="chart histomap" id="ch-histomap"></canvas><button class="btn small" data-enlarge-histomap>⤢ Enlarge</button>`;
+    html += worldHistoryHTML(this);
     html += `<h3>World population</h3><canvas class="chart" id="ch-pop"></canvas>`;
     html += `<h3>Number of nations</h3><canvas class="chart" id="ch-nat"></canvas>`;
     html += `<h3>Today's great powers through time</h3><canvas class="chart tall" id="ch-top"></canvas><div class="chart-legend">${top.map((n, i) => `<span><span class="sw" style="background:${colors[i]}"></span>${esc(n.name)}</span>`).join('')}</div>`;
@@ -779,6 +784,11 @@ export class App {
     const st = this.sim.state;
     const stats = st.history.stats;
     const eras = st.eraHistory.map((e) => ({ era: e.era, y: yearOf(e.tick) }));
+    const hm = $('#ch-histomap');
+    if (hm) {
+      const hit = histomap(hm, st, { shortName: shortNationName });
+      hm.onclick = (e) => { const r = hm.getBoundingClientRect(); const res = hit(e.clientX - r.left, e.clientY - r.top); if (res) { this.showHistory(res.year); this.navigate('n', res.id, { noCenter: true }); } };
+    }
     const c1 = $('#ch-pop');
     if (c1) lineChart(c1, [{ values: seriesFrom(stats, (s) => s.pop), color: '#9c3d1f', fill: 'rgba(156,61,31,0.12)' }], { eras, log: true });
     const c2 = $('#ch-nat');
@@ -892,6 +902,7 @@ export class App {
       this.refreshPanel(true);
       return;
     }
+    if (t.closest('[data-enlarge-histomap]')) { this.showHistomapOverlay(); return; }
     const pt = t.closest('[data-power-target]');
     if (pt) { this.setTab('powers'); return; }
     const pn = t.closest('[data-power-nation]');
@@ -958,6 +969,18 @@ export class App {
     this.power = null;
     $('#power-banner').hidden = true;
     if (this.tab === 'powers') this.refreshPanel(true);
+  }
+
+  showHistomapOverlay() {
+    const st = this.sim.state;
+    this.showOverlay(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 style="font-size:20px">The streams of history</h1><button class="btn small" data-close-overlay>Close</button></div>
+      <p class="muted" style="margin:0 0 8px">Every great power of ${esc(st.worldName || this.meta.name)} from Year 1 to today. Thickness is each realm's share of the great powers' combined population. Click a stream to see that realm and the map in that year.</p>
+      <canvas id="ch-histomap-big" style="width:100%;height:min(62vh,560px);display:block;border-radius:8px"></canvas>`);
+    $('#overlay-card').style.width = 'min(1400px, 100%)';
+    const c = $('#ch-histomap-big');
+    const hit = histomap(c, st, { shortName: shortNationName, big: true });
+    c.onclick = (e) => { const r = c.getBoundingClientRect(); const res = hit(e.clientX - r.left, e.clientY - r.top); if (res) { this.hideOverlay(); this.showHistory(res.year); this.navigate('n', res.id, { noCenter: true }); } };
+    $('#overlay-card').onclick = (e) => { if (e.target.closest('[data-close-overlay]')) { this.hideOverlay(); } };
   }
 
   async saveMapImage() {

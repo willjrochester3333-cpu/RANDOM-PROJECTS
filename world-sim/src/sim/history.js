@@ -38,7 +38,7 @@ export function yearlyHistory(sim) {
   let pop = 0, cities = 0;
   for (const p of st.provinces) { pop += p.pop; cities += p.pop * p.urb; }
   const alive = sim.aliveNations();
-  const top = alive.map((id) => st.nations[id]).sort((a, b) => b.pop - a.pop).slice(0, 8).map((n) => [n.id, Math.round(n.pop), n.provs.length]);
+  const top = alive.map((id) => st.nations[id]).sort((a, b) => b.pop - a.pop).slice(0, 12).map((n) => [n.id, Math.round(n.pop), n.provs.length]);
   let plagueDeaths = 0;
   for (const did of sim.activeDiseases) plagueDeaths += st.diseases[did].deaths;
   st.history.stats.push({
