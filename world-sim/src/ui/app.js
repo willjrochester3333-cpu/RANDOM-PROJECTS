@@ -1,6 +1,6 @@
 // The application controller.
 import { generateWorld, WORLD_SIZES } from '../world/generate.js';
-import { Simulation, createInitialState } from '../sim/sim.js';
+import { Simulation, createInitialState, worldFingerprint } from '../sim/sim.js';
 import { prepareRenderData } from './map/renderData.js';
 import { MapView, MAP_MODES } from './map/mapView.js';
 import { listWorlds, saveWorld, saveMeta, loadWorld, deleteWorld, exportBlob, importFile, storageKind } from '../persist/store.js';
@@ -11,7 +11,7 @@ import { lineChart, seriesFrom } from './charts.js';
 import { flagSVG } from './flags.js';
 import { yearOf, TICKS_PER_YEAR, stripMarkup, L, logEvent } from '../sim/core.js';
 import { ERAS, MONTHS, DAYS_PER_MONTH } from '../sim/data.js';
-import { fmtPop, fmtInt, fmtPct, clamp } from '../core/util.js';
+import { fmtPop, fmtInt, fmtPct, clamp, plural } from '../core/util.js';
 import { cityPop } from '../sim/demography.js';
 import { ownersAt, keyframeAt } from '../sim/history.js';
 import { POWERS, applyPower } from '../sim/powers.js';
@@ -56,8 +56,10 @@ export class App {
 
   applyTheme() {
     const t = this.prefs.theme;
-    if (t === 'system') document.documentElement.removeAttribute('data-theme');
-    else document.documentElement.setAttribute('data-theme', t);
+    const root = document.documentElement;
+    if (this.hostTheme === undefined) this.hostTheme = root.getAttribute('data-theme');
+    if (t === 'system') { if (this.hostTheme) root.setAttribute('data-theme', this.hostTheme); else root.removeAttribute('data-theme'); }
+    else root.setAttribute('data-theme', t);
   }
 
   // ------------------------------------------------------------------ boot
@@ -68,7 +70,7 @@ export class App {
     let worlds = [];
     try { worlds = await listWorlds(); } catch (e) { console.warn(e); }
     if (worlds.length) {
-      try { await this.openWorld(worlds[0].id); return; } catch (e) { console.error(e); }
+      try { await this.openWorld(worlds[0].id); return; } catch (e) { console.error(e); this.bootError = e.message; }
     }
     this.showStart();
   }
@@ -161,15 +163,19 @@ export class App {
           <label class="btn" style="display:inline-flex;align-items:center;gap:6px">Import save<input type="file" id="nw-import" accept=".gz,.json,.lwsave" hidden></label>
           ${this.sim ? '<button class="btn" id="nw-cancel">Back to my world</button>' : ''}
         </div>
+        <p id="nw-msg" class="hot" role="status">${this.bootError ? esc(this.bootError) : ''}</p>
         <p class="muted" style="font-size:12px;margin-top:10px">Saved in this browser (${storageKind()}). Use Settings → Export to keep a backup or move a world to another device.</p>
       </div>`);
     const card = $('#overlay-card');
     card.onclick = async (e) => {
       const o = e.target.closest('[data-open]');
-      if (o) { await this.openWorld(o.dataset.open); return; }
+      if (o) {
+        try { await this.openWorld(o.dataset.open); } catch (err) { console.error(err); this.bootError = err.message; this.showStart(); }
+        return;
+      }
       const d = e.target.closest('[data-del]');
       if (d) {
-        if (!confirm('Delete this world forever? Its whole history will be lost.')) return;
+        if (!d.dataset.armed) { d.dataset.armed = '1'; d.textContent = 'Really delete?'; setTimeout(() => { if (d.isConnected) { delete d.dataset.armed; d.textContent = '✕'; } }, 4000); return; }
         await deleteWorld(d.dataset.del);
         if (this.meta && this.meta.id === d.dataset.del) { this.detach(); }
         this.showStart();
@@ -194,7 +200,7 @@ export class App {
         meta.lastOpened = Date.now();
         await saveWorld(meta, obj.state);
         await this.openWorld(meta.id);
-      } catch (err) { alert('Could not import: ' + err.message); }
+      } catch (err) { const m = $('#nw-msg'); if (m) m.textContent = 'Could not import: ' + err.message; }
     };
   }
 
@@ -202,8 +208,9 @@ export class App {
     this.showOverlay(`<h1>Creating a world</h1><p class="lede">Raising mountains, carving rivers, scattering peoples across the land…</p><div class="spinner"></div>`);
     await nextFrame();
     const seed = o.seed || Math.random().toString(36).slice(2, 10);
-    const gen = { size: o.size || 'medium', landFraction: o.landFraction || 0.4 };
+    const gen = { size: o.size || 'medium', landFraction: o.landFraction || 0.4, genVersion: 1 };
     const world = generateWorld(seed, gen);
+    gen.fingerprint = worldFingerprint(world);
     const sim = createInitialState(world, { worldName: o.name || undefined });
     const now = Date.now();
     const meta = {
@@ -234,6 +241,10 @@ export class App {
     if (!res) throw new Error('World not found');
     const { meta, state } = res;
     const world = generateWorld(meta.seed, meta.gen);
+    if (meta.gen.fingerprint && meta.gen.fingerprint !== worldFingerprint(world)) {
+      throw new Error('This world was saved by a version of Living World that drew a different map, so it cannot be opened safely here.');
+    }
+    if (world.provinces.length !== state.provinces.length) throw new Error('This save does not match its map.');
     const sim = new Simulation(world, state);
     this.attach(world, sim, meta);
     this.hideOverlay();
@@ -353,8 +364,8 @@ export class App {
       const awayTxt = this.meta.mode === 'living' && c.away > 60000 ? `You were away for ${describeReal(c.away)}: ` : '';
       this.awaySummary = `<div class="away"><button class="close" data-close-away aria-label="Dismiss">✕</button><h3>While you were away</h3>
         <p>${awayTxt}<b>${fmtInt(years)} years</b> passed, from Year ${fmtInt(yearOf(c.from))} to Year ${fmtInt(yearOf(st.tick))}.
-        Population ${pop >= c.fromPop ? 'grew' : 'fell'} from ${fmtPop(c.fromPop)} to ${fmtPop(pop)}. ${c.founded} new realms arose and ${c.fell} fell.
-        ${counts.war ? `${counts.warStart || 0} wars began.` : ''} ${counts.plagueStart ? `${counts.plagueStart} epidemics broke out.` : ''}</p>
+        Population ${pop >= c.fromPop ? 'grew' : 'fell'} from ${fmtPop(c.fromPop)} to ${fmtPop(pop)}. ${plural(c.founded, 'new realm')} arose and ${c.fell} fell.
+        ${counts.warStart ? `${plural(counts.warStart, 'war')} began.` : ''} ${counts.plagueStart ? `${plural(counts.plagueStart, 'epidemic')} broke out.` : ''}</p>
         ${big.length ? `<ul class="chron">${big.map((e) => eventHTML(st, e)).join('')}</ul>` : ''}</div>`;
       this.setTab('world');
     }
@@ -815,11 +826,10 @@ export class App {
       if (a === 'export') this.exportSave();
       if (a === 'worlds') this.showStart();
       if (a === 'delete') {
-        if (confirm('Delete this world forever? Its whole history will be lost.')) {
-          const id = this.meta.id;
-          this.detach();
-          deleteWorld(id).then(() => this.showStart());
-        }
+        if (!act.dataset.armed) { act.dataset.armed = '1'; act.textContent = 'Click again to delete forever'; setTimeout(() => { if (act.isConnected) { delete act.dataset.armed; act.textContent = 'Delete this world'; } }, 5000); return; }
+        const id = this.meta.id;
+        this.detach();
+        deleteWorld(id).then(() => this.showStart());
       }
     }
   }
@@ -874,7 +884,16 @@ export class App {
     await this.save();
     const { blob, ext } = await exportBlob(this.meta, this.sim.state);
     const safe = this.meta.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
-    downloadBlob(blob, `${safe}-year-${yearOf(this.sim.state.tick)}.${ext}`);
+    const filename = `${safe}-year-${yearOf(this.sim.state.tick)}.${ext}`;
+    // inside claude.ai the page must ask the host to save files
+    let dl = null;
+    try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
+    if (dl) {
+      try { await dl.save({ filename, data: blob }); this.toast({ cat: 'world', text: 'Backup saved.', loc: -1, t: 0 }, true); }
+      catch (e) { this.toast({ cat: 'world', text: 'The backup was not saved.', loc: -1, t: 0 }, true); }
+      return;
+    }
+    downloadBlob(blob, filename);
   }
 
   // ------------------------------------------------------------------ history (time machine)

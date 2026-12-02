@@ -79,12 +79,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 button { font: inherit; color: inherit; }
-#app { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; height: 100dvh; }
+#app { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
 
 /* ---------- top bar ---------- */
 #topbar {
   display: flex; align-items: center; gap: 14px;
-  padding: 6px 12px; background: var(--top); color: var(--top-ink);
+  padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px)); background: var(--top); color: var(--top-ink);
   border-bottom: 1px solid rgba(0, 0, 0, 0.3); min-height: 54px;
 }
 .icon-btn {
@@ -264,7 +264,7 @@ button { font: inherit; color: inherit; }
 .field .hint { font-size: 11.5px; color: var(--ink-3); }
 
 /* ---------- timeline ---------- */
-.timeline { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: var(--surface-2); border-top: 1px solid var(--rule); }
+.timeline { display: flex; align-items: center; gap: 10px; padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: var(--surface-2); border-top: 1px solid var(--rule); }
 .timeline .icon-btn { border-color: var(--rule); background: var(--surface); color: var(--ink); width: 32px; height: 30px; }
 #tl-slider { flex: 1; accent-color: var(--accent); min-width: 60px; }
 .tl-label { font-family: "EB Garamond", Georgia, serif; font-weight: 600; min-width: 92px; text-align: right; }

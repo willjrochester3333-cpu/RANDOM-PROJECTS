@@ -31,4 +31,11 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 5. Polish: performance, mobile, README, screenshots
 
 ## Progress log
-- 19:05 started
+- 19:05 started; asked questions (browser app, 4 PM UK deadline, watch + powers, realistic)
+- 19:20 world generation: Voronoi mesh, tectonic plates, climate/winds/rain, rivers/lakes, biomes, provinces
+- 19:35 simulation core: nations, people/dynasties, tech tree (85 techs, 11 eras), wars/armies/battles,
+  plagues (SIR), disasters, religion, culture, trade, history snapshots
+- 19:50 balancing via tools/headless.mjs (pop growth, plague rates, tech pacing: Industrial ~Y1900, Space ~Y2400)
+- 20:00 browser app: map renderer, panels, clock (1 day = 10 years), catch-up time-lapse, IndexedDB saves
+- 20:02 first commit + push; 20:10 published hosted version https://claude.ai/artifact/RSxexhwarhi2DJzUcHHBya
+- NOTE: world-gen output must stay stable (saves regenerate the map from the seed) -> gate changes on genVersion

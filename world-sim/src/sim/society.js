@@ -123,7 +123,8 @@ export function maybeFoundReligion(sim, forcedProv = -1, divine = false) {
   });
   const nm = organizedReligionName(rng, cul.lang, type, prophet.name);
   const tenets = [];
-  while (tenets.length < 2) { const t = rng.pick(TENETS); if (!tenets.includes(t)) tenets.push(t); }
+  const clash = (a, b) => (a === 'pacifist' && (b === 'militant' || b === 'apocalyptic')) || (b === 'pacifist' && (a === 'militant' || a === 'apocalyptic')) || (a === 'ascetic' && b === 'mercantile') || (a === 'mercantile' && b === 'ascetic');
+  while (tenets.length < 2) { const t = rng.pick(TENETS); if (!tenets.includes(t) && !tenets.some((x) => clash(x, t))) tenets.push(t); }
   const old = st.religions[pr.religion];
   const rel = {
     id: newId(st, 'religion'),
@@ -199,7 +200,12 @@ export function maybeSchism(sim) {
     extinct: null,
     culture: n.culture,
   };
-  if (rng.chance(0.6)) branch.tenets[rng.int(0, branch.tenets.length - 1)] = rng.pick(TENETS.filter((t) => !branch.tenets.includes(t)));
+  if (rng.chance(0.6)) {
+    const k = rng.int(0, branch.tenets.length - 1);
+    const other = branch.tenets[1 - k];
+    const opts = TENETS.filter((t) => !branch.tenets.includes(t) && !(other === 'pacifist' && (t === 'militant' || t === 'apocalyptic')) && !(t === 'pacifist' && (other === 'militant' || other === 'apocalyptic')));
+    if (opts.length) branch.tenets[k] = rng.pick(opts);
+  }
   st.religions[branch.id] = branch;
   reformer.religion = branch.id;
   let converted = 0;

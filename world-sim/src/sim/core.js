@@ -62,6 +62,7 @@ export function rulerTitle(nation, person) {
  */
 export function logEvent(sim, cat, imp, text, opts = {}) {
   const st = sim.state;
+  if (text && /^[a-z]/.test(text)) text = text[0].toUpperCase() + text.slice(1);
   const ev = {
     id: newId(st, 'event'),
     t: st.tick,

@@ -20,6 +20,10 @@ export const DEFAULT_GEN_PARAMS = {
   H: 1000,
 };
 
+// IMPORTANT: saved worlds are rebuilt from (seed, params). Any change to the generator that alters
+// its output must be gated on params.genVersion so existing worlds still regenerate identically.
+export const GEN_VERSION = 1;
+
 export function generateWorld(seed, params = {}) {
   const p = { ...DEFAULT_GEN_PARAMS, ...params };
   const sz = WORLD_SIZES[p.size] || WORLD_SIZES.medium;

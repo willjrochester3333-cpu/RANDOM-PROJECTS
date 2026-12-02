@@ -19,10 +19,38 @@ import { BIOME } from '../world/biomes.js';
 
 export const SAVE_VERSION = 1;
 
+/** Bring saves from older versions up to date (fill in fields added later). */
+export function migrateState(state) {
+  state.version = state.version || 1;
+  state.flags = state.flags || {};
+  state.interventions = state.interventions || [];
+  state.warCounts = state.warCounts || {};
+  state.eraHistory = state.eraHistory || [{ era: 0, tick: 0 }];
+  for (const pr of state.provinces) {
+    if (pr.blight == null) pr.blight = 0;
+    if (pr.wonders == null) pr.wonders = [];
+    if (pr.prevOwner == null) pr.prevOwner = -1;
+  }
+  for (const id in state.nations) {
+    const n = state.nations[id];
+    if (n.colonies == null) n.colonies = 0;
+    if (n.nameHistory == null) n.nameHistory = [];
+    if (n.hist == null) n.hist = [];
+  }
+  return state;
+}
+
+/** A short fingerprint of the generated geometry, to detect a map that no longer matches a save. */
+export function worldFingerprint(world) {
+  let h = 2166136261;
+  for (const p of world.provinces) { h ^= p.cells.length + p.seat * 7; h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36) + ':' + world.provinces.length;
+}
+
 export class Simulation {
   constructor(world, state) {
     this.world = world;
-    this.state = state;
+    this.state = migrateState(state);
     this.rng = new RNG(state.rng);
     this.living = new Set();
     this.activeWars = new Set();
