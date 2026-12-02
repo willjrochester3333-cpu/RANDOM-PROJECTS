@@ -610,6 +610,7 @@ export class App {
     if (ramps[mode]) html += `<div class="lg-ramp" style="background:${ramps[mode][0]}"></div><div class="lg-row"><span>${ramps[mode][1]}</span><span>${ramps[mode][2]}</span></div>`;
     else if (mode === 'era') html += ERAS.slice(0, Math.max(2, (this.sim ? this.sim.worldEra : 0) + 1)).map((e) => `<div><span class="sw" style="background:${e.color}"></span>${e.name}</div>`).join('');
     else if (mode === 'diplomacy') html += `<div><span class="sw" style="background:#f0c83c"></span>selected</div><div><span class="sw" style="background:#28a046"></span>ally</div><div><span class="sw" style="background:#c81e1e"></span>at war</div><div><span class="sw" style="background:#e68c32"></span>truce</div><div class="muted">click a nation first</div>`;
+    else if (mode === 'known') html += `<div><span class="sw" style="background:#d6c4a0"></span>unknown lands (terra incognita)</div><div class="muted">${this.map && this.map.selectedNation() ? `as known to ${esc(this.map.selectedNation().name)}` : 'click a nation first'}</div>`;
     else if (mode === 'political') html += `<div class="muted">Uncoloured land: tribes with no state. Stripes: occupied in war.</div>`;
     else if (mode === 'terrain') html += `<div class="muted">Mountains, forests, deserts and rivers.</div>`;
     else html += `<div class="muted">${esc(m ? m.hint : '')}</div>`;
@@ -682,7 +683,7 @@ export class App {
     else if (kind === 'w') { const w = st.wars[id]; if (w) focus = w.goal >= 0 ? w.goal : (st.nations[w.defLeader] ? st.nations[w.defLeader].capital : -1); }
     else if (kind === 'd') { const d = st.diseases[id]; if (d) focus = d.origin; }
     else if (kind === 'p') { const p = st.people[id]; if (p && p.birthplace >= 0) focus = p.birthplace; }
-    if (this.map.mode === 'diplomacy' || kind === 'v' || kind === 'n') this.map.invalidate('overlay');
+    if (this.map.mode === 'diplomacy' || this.map.mode === 'known' || kind === 'v' || kind === 'n') { this.map.invalidate('overlay'); this.renderLegend(); }
     this.map.dirty = true;
     if (focus >= 0 && !opts.noCenter) {
       const wp = W[focus];

@@ -225,6 +225,12 @@ export function succeed(sim, nation, opts = {}) {
     how = gov.succ; // elective, coup, party
   }
   if (how === 'crisis') {
+    // a kinsman of the same house reigning elsewhere may inherit: the crowns are joined
+    const kin = old && old.dynasty ? sim.aliveNations().map((id) => st.nations[id]).find((o) => o.id !== nation.id && o.dynasty === old.dynasty && o.overlord < 0 && o.provs.length > 0 && !o.wars.some((w) => st.wars[w] && st.wars[w].active && (st.wars[w].att.includes(nation.id) || st.wars[w].def.includes(nation.id)))) : null;
+    if (kin && kin.provs.length >= nation.provs.length * 0.8 && nation.overlord < 0 && !nation.vassals.length && rng.chance(0.6)) {
+      personalUnion(sim, nation, kin, old);
+      return;
+    }
     const dyn = old ? st.dynasties[old.dynasty] : null;
     if (dyn && !dynastyHasLiving(sim, dyn)) {
       dyn.extinct = st.tick;
@@ -365,7 +371,9 @@ export function yearlyPeople(sim, nation) {
         const mAge = ageOf(sim, mother);
         if (mAge >= 16 && mAge <= 44 && rng.chance(0.28)) {
           const father = p.gender === 'm' ? p : sp;
-          const dynId = (p.role === 'ruler' || p.dynasty === nation.dynasty) ? p.dynasty : father.dynasty;
+          // a reigning queen's children may belong to their foreign father's house, linking two dynasties' realms
+          const foreignFather = p.gender === 'f' && father.dynasty && father.dynasty !== p.dynasty;
+          const dynId = foreignFather && rng.chance(0.5) ? father.dynasty : (p.role === 'ruler' || p.dynasty === nation.dynasty) ? p.dynasty : father.dynasty;
           const child = createPerson(sim, {
             nation: nation.id, culture: nation.culture, religion: nation.religion,
             dynasty: dynId, father: father.id, mother: mother.id, role: 'child', birthplace: nation.capital,
@@ -475,4 +483,23 @@ export function yearlyOrphans(sim) {
     const age = ageOf(sim, p);
     if (rng.chance(mortality(sim, p, age, sim.worldEra))) killPerson(sim, p, age > 60 ? 'old_age' : 'illness', { silent: true, noSuccession: true });
   }
+}
+
+/** The junior realm passes to a kinsman ruling elsewhere and becomes bound to his realm. */
+function personalUnion(sim, junior, senior, oldRuler) {
+  const st = sim.state;
+  const king = st.people[senior.ruler];
+  for (const aid of junior.allies) { const al = st.nations[aid]; if (al) al.allies = al.allies.filter((x) => x !== junior.id); }
+  junior.allies = [];
+  junior.overlord = senior.id;
+  if (!senior.vassals.includes(junior.id)) senior.vassals.push(junior.id);
+  junior.rel[senior.id] = 60; senior.rel[junior.id] = 60;
+  const viceroy = newRulerFromNobility(sim, junior, false);
+  crown(sim, junior, viceroy, 'union');
+  viceroy.title = 'Viceroy';
+  viceroy.titles[viceroy.titles.length - 1].t = `Viceroy of ${junior.name} for ${senior.name}`;
+  if (king) { addDeed(sim, king, `Inherited the crown of ${L.nt(junior)}.`); king.fame += 6; }
+  logEvent(sim, 'politics', junior.provs.length + senior.provs.length >= 14 ? 4 : 3,
+    `With no heir of its own, ${L.nt(junior)} passed to ${L.p(king)} of ${L.nt(senior)}, ${king && king.gender === 'f' ? 'a kinswoman' : 'a kinsman'} of the late ${L.p(oldRuler)}: the two crowns were joined in a personal union.`,
+    { nations: [junior.id, senior.id], loc: junior.capital, k: 'union' });
 }

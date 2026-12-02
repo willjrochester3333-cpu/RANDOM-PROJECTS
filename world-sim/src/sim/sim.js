@@ -16,6 +16,7 @@ import { yearlyReligion, yearlyCulture, maybeFoundReligion, maybeSchism, yearlyG
 import { updateTrade, tradePartners } from './trade.js';
 import { initHistory, takeKeyframe, yearlyHistory } from './history.js';
 import { yearlySteppe, yearlySpace, techMilestone, maybeGreatWar, monthlyNuclear, yearlyCrisis } from './modern.js';
+import { computeContinents, yearlyFirstContact, yearlyMigrations } from './peoples.js';
 import { BIOME } from '../world/biomes.js';
 
 export const SAVE_VERSION = 1;
@@ -83,6 +84,7 @@ export class Simulation {
     this.volcanoProvs = W.filter((p) => p.volcano >= 0).map((p) => p.id);
     this.riverProvs = W.filter((p) => p.river >= 2).map((p) => p.id);
     this.stormProvs = W.filter((p) => p.coastal && Math.abs(p.lat) > 8 && Math.abs(p.lat) < 32).map((p) => p.id);
+    computeContinents(this);
     this.rebuildCaches();
   }
 
@@ -262,6 +264,8 @@ export class Simulation {
       yearlySteppe(this);
       yearlySpace(this);
       yearlyCrisis(this);
+      yearlyFirstContact(this);
+      yearlyMigrations(this);
       if (y % 5 === 0) updateTrade(this);
       processPendingDeaths(this);
       yearlyHistory(this);

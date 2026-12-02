@@ -1,6 +1,7 @@
 // Map modes: how provinces are coloured.
 import { ERAS } from '../../sim/data.js';
 import { clamp } from '../../core/util.js';
+import { knownProvinces } from '../../sim/peoples.js';
 
 export const MAP_MODES = [
   { key: 'political', name: 'Nations', icon: '⚑', hint: 'Who rules where' },
@@ -14,6 +15,7 @@ export const MAP_MODES = [
   { key: 'unrest', name: 'Unrest', icon: '✊', hint: 'Restless provinces' },
   { key: 'trade', name: 'Trade', icon: '⇄', hint: 'Trade routes and wealth' },
   { key: 'diplomacy', name: 'Diplomacy', icon: '⚭', hint: 'Relations of the selected nation' },
+  { key: 'known', name: 'Known world', icon: '⌖', hint: 'What the selected nation knows of the world' },
 ];
 
 // perceptual-ish ramps
@@ -43,6 +45,17 @@ export function provinceColors(mode, sim, world, history, selNation) {
   const set = (p, c, a) => { const k = p * 4; out[k] = c[0]; out[k + 1] = c[1]; out[k + 2] = c[2]; out[k + 3] = a; };
   const W = world.provinces;
   if (mode === 'terrain') return { provColor: out, stripe }; // transparent (seasonal snow may still be painted)
+  if (mode === 'known') {
+    const known = knownProvinces(sim, selNation);
+    for (let p = 0; p < P; p++) {
+      const owner = history ? history.owner[p] : st.provinces[p].owner;
+      if (!selNation) set(p, [0, 0, 0], 0);
+      else if (owner === selNation.id) set(p, selNation.color, 150);
+      else if (known[p]) set(p, [0, 0, 0], 0);
+      else set(p, [214, 196, 160], 235);
+    }
+    return { provColor: out, stripe };
+  }
   for (let p = 0; p < P; p++) {
     const pr = st.provinces[p];
     const owner = history ? history.owner[p] : pr.owner;
