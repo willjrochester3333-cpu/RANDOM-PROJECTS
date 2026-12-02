@@ -7,6 +7,7 @@ import { declareWar, endWar, atWarWith, power } from './war.js';
 import { makeWord } from '../lang/language.js';
 import { clamp, fmtPop, ordinalWord } from '../core/util.js';
 import { BIOME } from '../world/biomes.js';
+import { hasRes } from './resources.js';
 
 // ---------------------------------------------------------------------------------------
 /** A great khan unites the riders of the steppe (early eras only). */
@@ -144,7 +145,7 @@ export function monthlyNuclear(sim) {
     if (!war || !war.active) continue;
     const A = st.nations[war.attLeader], D = st.nations[war.defLeader];
     if (!A || !D) continue;
-    const aNuke = A.mods && A.mods.unlocks.nukes, dNuke = D.mods && D.mods.unlocks.nukes;
+    const aNuke = A.mods && A.mods.unlocks.nukes && hasRes(A, 'uranium'), dNuke = D.mods && D.mods.unlocks.nukes && hasRes(D, 'uranium');
     if (!aNuke && !dNuke) continue;
     // the desperate side
     let user = null, victim = null;

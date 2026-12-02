@@ -6,6 +6,7 @@ import { nationName, adjective, landName, placeName } from './naming.js';
 import { createPerson, createDynasty, crown, killPerson, traitSum, traitMult, hasTrait, addDeed, newRulerFromNobility } from './people.js';
 import { clamp, hsl2rgb } from '../core/util.js';
 import { recomputeMods, inheritTechs } from './tech.js';
+import { updateResources } from './resources.js';
 
 // ---------------------------------------------------------------------------------------
 // muted, atlas-like colours that sit well on top of the terrain
@@ -287,6 +288,7 @@ export function yearlyNation(sim, nation) {
   if (!nation.alive) return;
   const ruler = st.people[nation.ruler];
   nation.pop = nationPop(sim, nation);
+  updateResources(sim, nation);
   if (nation.pop > nation.peakPop) nation.peakPop = nation.pop;
   const cap = adminCapacity(sim, nation);
   const n = nation.provs.length;

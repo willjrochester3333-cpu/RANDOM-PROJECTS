@@ -354,3 +354,5 @@ button { font: inherit; color: inherit; }
 .tl-track #tl-slider { width: 100%; }
 .tl-eras { position: absolute; left: 8px; right: 8px; top: 0; bottom: 0; pointer-events: none; }
 .tl-era { position: absolute; top: 2px; width: 3px; height: 6px; border-radius: 1px; transform: translateX(-1px); }
+
+.res.lack { opacity: 0.6; text-decoration: line-through; }

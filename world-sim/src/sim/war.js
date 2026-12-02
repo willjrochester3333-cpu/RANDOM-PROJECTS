@@ -5,6 +5,7 @@ import { GOVS } from './data.js';
 import { createPerson, killPerson, addDeed, traitMult, hasTrait, crown, newRulerFromNobility, createDynasty } from './people.js';
 import { setOwner, createNation, killNation, nationPop, neighborNations, adminCapacity, govForNewState } from './nations.js';
 import { inheritTechs } from './tech.js';
+import { resMil, missingStrategic } from './resources.js';
 import { warName, battleName, treatyName } from './naming.js';
 import { clamp, listJoin, fmtInt, ordinalWord } from '../core/util.js';
 
@@ -12,7 +13,7 @@ import { clamp, listJoin, fmtInt, ordinalWord } from '../core/util.js';
 export function power(sim, nation) {
   if (!nation || !nation.alive) return 0;
   const g = GOVS[nation.gov] || GOVS.kingdom;
-  let q = nation.mods ? nation.mods.mil : 1;
+  let q = (nation.mods ? nation.mods.mil : 1) * resMil(nation);
   if (nation.gov === 'horde' && nation.era <= 3) q *= 1.35;
   const ruler = sim.state.people[nation.ruler];
   if (ruler) q *= 0.9 + ruler.mil * 0.02;
@@ -104,6 +105,7 @@ export function declareWar(sim, attacker, defender, cb, goal) {
     civil: 'to claim the throne',
     succession: 'over the disputed succession',
     colonial: goal >= 0 ? `to carve out a colony at ${L.v(st.provinces[goal])}` : 'to win an overseas empire',
+    resources: goal >= 0 ? `to seize the ${resWord(sim, attacker, goal)} of ${L.v(st.provinces[goal])}` : 'for the riches of the earth',
   }[cb] || 'for reasons of state';
   const big = nationPop(sim, attacker) + nationPop(sim, defender) > sim.bigWarPop || war.att.length + war.def.length >= 5;
   const A = L.nt(attacker), D = L.nt(defender), W = L.w(war);
@@ -230,7 +232,7 @@ function armyStrength(sim, army, war, provId, defending) {
   const st = sim.state;
   const nat = st.nations[army.nation];
   const gen = st.people[army.general];
-  let q = nat && nat.mods ? nat.mods.mil : 1;
+  let q = (nat && nat.mods ? nat.mods.mil : 1) * resMil(nat);
   if (nat && nat.gov === 'horde' && nat.era <= 3) q *= 1.35;
   const gm = gen ? 0.75 + gen.mil * 0.05 + (hasTrait(gen, 'strategist') ? 0.15 : 0) : 0.8;
   let s = army.soldiers * q * (0.35 + 0.65 * army.morale) * gm;
@@ -830,6 +832,7 @@ function maybeDeclareWar(sim, nation, nbrs) {
     }
   }
   let best = null, bestScore = 0, bestCb = 'conquest', bestGoal = -1;
+  const missing = missingStrategic(nation);
   for (const oid of cands) {
     const o = st.nations[oid];
     if (!o || !o.alive || nation.truce[oid] || nation.allies.includes(oid) || o.overlord === nation.id || nation.vassals.includes(oid)) continue;
@@ -841,17 +844,20 @@ function maybeDeclareWar(sim, nation, nbrs) {
     // nuclear deterrence
     if (nation.mods && nation.mods.unlocks.nukes && o.mods && o.mods.unlocks.nukes) desire *= 0.25;
     desire *= op < -50 ? 1.8 : op < 0 ? 1.3 : op > 50 ? 0.3 : 0.8;
-    let cb = 'conquest', goal = -1, gScore = 0;
+    let cb = 'conquest', goal = -1, gScore = 0, resGoal = -1;
     // claims: provinces of our culture or formerly ours
     for (const p of o.provs) {
       const pr = st.provinces[p];
       const adjacent = sim.world.provinces[p].nbrs.some((nb) => st.provinces[nb].owner === nation.id);
       let s = (adjacent ? 2 : 0.3) * Math.sqrt(pr.pop / 1e4 + 1);
       if (pr.culture === nation.culture) s *= 2.2;
+      // provinces holding a resource this age demands and we lack
+      if (missing.length && missing.some((r) => sim.world.provinces[p].resources.includes(r.key))) { s *= 2; resGoal = resGoal < 0 ? p : resGoal; }
       if (pr.prevOwner === nation.id) s *= 2.5;
       if (s > gScore) { gScore = s; goal = p; }
     }
     if (goal >= 0 && (st.provinces[goal].culture === nation.culture || st.provinces[goal].prevOwner === nation.id)) { cb = 'reconquest'; desire *= 1.5; }
+    else if (resGoal >= 0 && nation.era >= 5) { cb = 'resources'; goal = resGoal; desire *= 1.35; }
     const zeal = traitMult(ruler, 'zeal');
     const relA = st.religions[nation.religion], relB = st.religions[o.religion];
     if (o.religion !== nation.religion && relA && relA.type !== 'folk' && zeal > 1.2 && sim.worldEra <= 5 && rng.chance(0.5)) { cb = 'holy'; desire *= 1.4; }
@@ -922,3 +928,9 @@ export function startSuccessionWar(sim, nation) {
 }
 
 export { sidePower, sideOf };
+
+function resWord(sim, nation, prov) {
+  const res = sim.world.provinces[prov].resources;
+  for (const r of missingStrategic(nation)) if (res.includes(r.key)) return r.name;
+  return 'riches';
+}

@@ -69,6 +69,7 @@ export function warName(sim, war, att, def, goalProv, cb) {
   if (cb === 'horde') return `${aAdj} Invasion of ${def.name.replace(/^(Kingdom|Empire|Republic|Chiefdom|Tribes|City|Free City|Holy State|Theocracy) of /, '')}`;
   if (cb === 'succession') return `War of the ${dAdj} Succession`;
   if (cb === 'revolt') return `${aAdj} Revolt`;
+  if (cb === 'resources' && goalProv && rng.chance(0.6)) return `War for ${goalProv.name}`;
   // kindred realms of the same people
   if (aAdj === dAdj) return goalProv && rng.chance(0.6) ? `War of ${goalProv.name}` : `War of the ${aAdj} Crowns`;
   // count earlier wars between these two

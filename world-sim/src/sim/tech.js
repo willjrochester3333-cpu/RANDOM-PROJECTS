@@ -3,6 +3,7 @@ import { TECHS, TECH_INDEX, TECHS_BY_ERA, ERAS, GOVS } from './data.js';
 import { L, logEvent, TICKS_PER_YEAR } from './core.js';
 import { createPerson, addDeed, traitMult } from './people.js';
 import { clamp } from '../core/util.js';
+import { resResearch } from './resources.js';
 
 export function recomputeMods(sim, nation) {
   const m = { agri: 1, mil: 1, admin: 0, naval: 0, med: 1, sanit: 1, research: 1, trade: 1, urban: 0, speed: 0, fort: 0, siege: 1, stab: 0, unlocks: {} };
@@ -62,7 +63,7 @@ export function researchPoints(sim, nation) {
   }
   const g = GOVS[nation.gov] || GOVS.kingdom;
   const ruler = st.people[nation.ruler];
-  rp *= (nation.mods ? nation.mods.research : 1) * (g.research || 1);
+  rp *= (nation.mods ? nation.mods.research : 1) * (g.research || 1) * resResearch(nation);
   rp *= 0.45 + nation.stability / 100;
   if (nation.golden > st.tick) rp *= 1.35;
   if (ruler) rp *= 0.85 + ruler.lrn * 0.035;

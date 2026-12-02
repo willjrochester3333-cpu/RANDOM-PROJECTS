@@ -9,6 +9,7 @@ import { RESOURCES } from '../world/provinces.js';
 import { cityPop, settlementClass } from '../sim/demography.js';
 import { ageOf } from '../sim/people.js';
 import { TENET_TEXT } from '../sim/society.js';
+import { STRATEGIC } from '../sim/resources.js';
 import { power } from '../sim/war.js';
 import { RNG } from '../core/rng.js';
 import { personName, placeName } from '../lang/language.js';
@@ -202,6 +203,8 @@ function nationView(app, n) {
     html += row('People', cul ? `${swatch(cul.color)}${link('c', cul.id, cul.name)}` : '?');
     html += row('State faith', rel ? `${swatch(rel.color)}${link('r', rel.id, rel.name)}` : '?');
     html += row('Technology', `${ERAS[n.era].name} · ${n.techs.filter(Boolean).length}/${TECHS.length} known`);
+    const needs = STRATEGIC.filter((r) => n.era >= r.from && n.era <= r.to);
+    if (needs.length) html += row('Strategic', needs.map((r) => `<span class="res ${n.res && n.res.includes(r.key) ? '' : 'lack'}" title="${n.res && n.res.includes(r.key) ? 'has' : 'lacks'} ${esc(r.name)}">${RESOURCES[r.key].icon} ${esc(RESOURCES[r.key].name)} ${n.res && n.res.includes(r.key) ? '✓' : '✗'}</span>`).join(' '));
     html += row('Treasury', `${fmtInt(n.treasury)} talents <span class="muted">(+${n.income ? n.income.toFixed(0) : 0}/yr)</span>`);
     html += row('Military power', fmtPop(power(sim, n)));
     if (n.golden > st.tick) html += row('Golden age', `until Year ${yearOf(n.golden)}`);
@@ -266,7 +269,7 @@ function warView(app, w) {
   if (!w) return lost();
   const st = app.sim.state;
   const years = Math.max(0, Math.round(((w.end ?? st.tick) - w.start) / TICKS_PER_YEAR));
-  const cbText = { colonial: 'Colonial war', conquest: 'War of conquest', holy: 'Holy war', reconquest: 'War of reconquest', horde: 'Nomad invasion', independence: 'War of independence', revolt: 'Rebellion', civil: 'Civil war', succession: 'War of succession', vengeance: 'War of vengeance' }[w.cb] || 'War';
+  const cbText = { resources: 'War for resources', colonial: 'Colonial war', conquest: 'War of conquest', holy: 'Holy war', reconquest: 'War of reconquest', horde: 'Nomad invasion', independence: 'War of independence', revolt: 'Rebellion', civil: 'Civil war', succession: 'War of succession', vengeance: 'War of vengeance' }[w.cb] || 'War';
   let html = `<div class="ins-head"><div class="ins-kicker">${cbText} · ${w.active ? 'ongoing' : 'ended'}</div><h2>${esc(w.name)}</h2>
     <div class="ins-sub">Year ${yearOf(w.start)}${w.end ? ` – ${yearOf(w.end)}` : ' – today'} (${years} year${years === 1 ? '' : 's'})${w.oldName ? ` · first called ${esc(w.oldName)}` : ''}</div></div>`;
   const side = (ids, lead) => ids.map((id) => `<div>${nationLink(st, id)}${id === lead ? ' <span class="muted">(leader)</span>' : ''}</div>`).join('');
