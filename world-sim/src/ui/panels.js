@@ -1,0 +1,399 @@
+// Side panel content (HTML builders).
+import { esc, markup, link, swatch } from './dom.js';
+import { flagSVG } from './flags.js';
+import { fmtPop, fmtInt, fmtPct, clamp, roman, plural } from '../core/util.js';
+import { ERAS, TECHS, GOVS, TRAITS, MONTHS } from '../sim/data.js';
+import { yearOf, TICKS_PER_YEAR, fullName, personTitleName } from '../sim/core.js';
+import { BIOMES } from '../world/biomes.js';
+import { RESOURCES } from '../world/provinces.js';
+import { cityPop, settlementClass } from '../sim/demography.js';
+import { ageOf } from '../sim/people.js';
+import { TENET_TEXT } from '../sim/society.js';
+import { power } from '../sim/war.js';
+import { RNG } from '../core/rng.js';
+import { personName, placeName } from '../lang/language.js';
+
+export const CATS = {
+  war: { name: 'War', icon: '⚔' },
+  plague: { name: 'Plague', icon: '☣' },
+  politics: { name: 'Politics', icon: '♛' },
+  religion: { name: 'Religion', icon: '☀' },
+  science: { name: 'Science', icon: '⚗' },
+  disaster: { name: 'Disaster', icon: '☄' },
+  culture: { name: 'Culture', icon: '❦' },
+  people: { name: 'People', icon: '☺' },
+  trade: { name: 'Trade', icon: '⇄' },
+  world: { name: 'World', icon: '◎' },
+  divine: { name: 'Divine', icon: '✦' },
+};
+
+const yr = (t) => `Y${yearOf(t)}`;
+const yspan = (a, b) => (b == null ? `${yr(a)}–` : `${yr(a)}–${yearOf(b)}`);
+
+export function nationLink(st, id, withFlag = true) {
+  const n = st.nations[id];
+  if (!n) return '<span class="muted">a forgotten realm</span>';
+  return `${withFlag ? flagSVG(n.flag, 18, 12, 'flag mini') : ''}${link('n', n.id, n.name, n.alive ? '' : 'dead')}`;
+}
+export function personLink(st, id, withTitle = false) {
+  const p = st.people[id];
+  if (!p) return '<span class="muted">lost to history</span>';
+  return link('p', p.id, withTitle ? personTitleName(p) : fullName(p), p.died != null ? 'dead' : '');
+}
+const provLink = (st, id) => (st.provinces[id] ? link('v', id, st.provinces[id].name) : '?');
+
+function stat(label, value, cls = '') {
+  return `<div class="stat ${cls}"><div class="stat-v">${value}</div><div class="stat-l">${label}</div></div>`;
+}
+function row(label, value) {
+  return `<div class="kv"><span class="k">${label}</span><span class="v">${value}</span></div>`;
+}
+
+export function eventHTML(st, ev, opts = {}) {
+  const c = CATS[ev.cat] || CATS.world;
+  const loc = ev.loc >= 0 ? ` data-loc="${ev.loc}"` : '';
+  return `<li class="ev imp${ev.imp} cat-${ev.cat}"${loc}><span class="ev-ic" title="${c.name}">${c.icon}</span><div class="ev-body"><span class="ev-date">${opts.noYear ? '' : `Year ${yearOf(ev.t)}`}</span> ${markup(ev.text)}</div></li>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+export function worldPanel(app) {
+  const sim = app.sim, st = sim.state;
+  const alive = sim.aliveNations().map((id) => st.nations[id]);
+  const pop = st.provinces.reduce((s, p) => s + p.pop, 0);
+  const wars = [...sim.activeWars].map((id) => st.wars[id]).filter(Boolean);
+  const dis = [...sim.activeDiseases].map((id) => st.diseases[id]).filter(Boolean);
+  const top = alive.slice().sort((a, b) => b.pop - a.pop).slice(0, 8);
+  const religions = new Map();
+  for (const p of st.provinces) religions.set(p.religion, (religions.get(p.religion) || 0) + p.pop);
+  const topRel = [...religions.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const cities = st.provinces.filter((p) => p.pop > 0).sort((a, b) => cityPop(b) - cityPop(a)).slice(0, 5);
+  let html = '';
+  if (app.awaySummary) html += app.awaySummary;
+  html += `<div class="stats">${stat('People', fmtPop(pop))}${stat('Nations', alive.length)}${stat('Wars', wars.length, wars.length ? 'hot' : '')}${stat('Plagues', dis.length, dis.length ? 'sick' : '')}</div>`;
+  html += `<h3>Great powers</h3><ol class="list">${top.map((n) => `<li>${nationLink(st, n.id)} <span class="muted">${fmtPop(n.pop)} · ${n.provs.length} prov. · ${ERAS[n.era].short}</span></li>`).join('')}</ol>`;
+  if (wars.length) {
+    html += `<h3>Wars raging</h3><ul class="list">${wars.slice(0, 10).map((w) => `<li>${link('w', w.id, w.name)} <span class="muted">since ${yr(w.start)} · score ${w.score > 0 ? '+' : ''}${Math.round(w.score)}</span></li>`).join('')}</ul>`;
+  }
+  if (dis.length) {
+    html += `<h3>Epidemics</h3><ul class="list">${dis.map((d) => `<li>${link('d', d.id, d.name)} <span class="muted">${fmtPop(d.deaths)} dead · ${d.provsHit} provinces</span></li>`).join('')}</ul>`;
+  }
+  html += `<h3>Largest cities</h3><ol class="list">${cities.map((p) => `<li>${provLink(st, p.id)} <span class="muted">${fmtPop(cityPop(p))} · ${p.owner >= 0 ? esc(st.nations[p.owner].name) : 'tribal'}</span></li>`).join('')}</ol>`;
+  html += `<h3>Faiths</h3><ul class="list">${topRel.map(([rid, n]) => { const r = st.religions[rid]; return r ? `<li>${swatch(r.color)}${link('r', r.id, r.name)} <span class="muted">${fmtPct(n / pop)}</span></li>` : ''; }).join('')}</ul>`;
+  const c = st.climate;
+  const climText = c.anomaly < -0.4 ? 'A cold age grips the world.' : c.anomaly > 0.6 ? 'The world is unusually warm.' : 'The climate is mild.';
+  html += `<h3>Climate</h3><p class="muted">${climText} Temperature anomaly ${c.anomaly >= 0 ? '+' : ''}${c.anomaly.toFixed(2)}°.${c.volcanic > 0.1 ? ' Volcanic ash still dims the sun.' : ''}${c.warming > 0.3 ? ` Industrial warming: +${(c.warming * 0.35).toFixed(2)}°.` : ''}</p>`;
+  html += `<h3>Ages of the world</h3><ol class="eras">${st.eraHistory.map((e) => `<li><span class="era-dot" style="background:${ERAS[e.era].color}"></span>${ERAS[e.era].name} <span class="muted">from Year ${yearOf(e.tick)}${e.nation ? ` · led by ${nationLink(st, e.nation, false)}` : ''}</span></li>`).join('')}</ol>`;
+  const recent = st.events.filter((e) => e.imp >= 3).slice(-12).reverse();
+  html += `<h3>Latest notable events</h3><ul class="chron">${recent.map((e) => eventHTML(st, e)).join('')}</ul>`;
+  return html;
+}
+
+// ---------------------------------------------------------------------------------------------
+export function nationsPanel(app, sortKey = 'pop', showDead = false) {
+  const st = app.sim.state;
+  const list = Object.values(st.nations).filter((n) => (showDead ? !n.alive : n.alive));
+  const key = {
+    pop: (n) => -(n.alive ? n.pop : n.peakPop),
+    provs: (n) => -(n.alive ? n.provs.length : n.peakProvs),
+    name: (n) => n.name,
+    age: (n) => n.founded,
+    era: (n) => -n.era,
+  }[sortKey] || ((n) => -n.pop);
+  list.sort((a, b) => { const ka = key(a), kb = key(b); return ka < kb ? -1 : ka > kb ? 1 : 0; });
+  const rows = list.slice(0, 300).map((n) => {
+    const ruler = st.people[n.ruler];
+    return `<tr><td>${nationLink(st, n.id)}</td><td class="num">${n.alive ? n.provs.length : n.peakProvs}</td><td class="num">${fmtPop(n.alive ? n.pop : n.peakPop)}</td><td>${ERAS[n.era].short}</td><td class="muted">${n.alive ? (GOVS[n.gov] || {}).name || n.gov : `fell ${yr(n.fell)}`}</td></tr>`;
+  }).join('');
+  return `<div class="seg">
+      <button data-nsort="pop" class="${sortKey === 'pop' ? 'on' : ''}">Population</button>
+      <button data-nsort="provs" class="${sortKey === 'provs' ? 'on' : ''}">Size</button>
+      <button data-nsort="age" class="${sortKey === 'age' ? 'on' : ''}">Oldest</button>
+      <button data-nsort="era" class="${sortKey === 'era' ? 'on' : ''}">Tech</button>
+      <button data-nsort="name" class="${sortKey === 'name' ? 'on' : ''}">A–Z</button>
+    </div>
+    <label class="chk"><input type="checkbox" data-ndead ${showDead ? 'checked' : ''}> Show fallen realms (${Object.values(st.nations).filter((n) => !n.alive).length})</label>
+    <table class="tbl"><thead><tr><th>Realm</th><th class="num">Prov.</th><th class="num">${showDead ? 'Peak pop.' : 'People'}</th><th>Era</th><th>${showDead ? 'Fate' : 'Government'}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+export function inspector(app, kind, id) {
+  const st = app.sim.state;
+  switch (kind) {
+    case 'v': return provinceView(app, st.provinces[id]);
+    case 'n': return nationView(app, st.nations[id]);
+    case 'p': return personView(app, st.people[id]);
+    case 'w': return warView(app, st.wars[id]);
+    case 'd': return diseaseView(app, st.diseases[id]);
+    case 'r': return religionView(app, st.religions[id]);
+    case 'c': return cultureView(app, st.cultures[id]);
+    case 'y': return dynastyView(app, st.dynasties[id]);
+    case 't': return techView(app, +id);
+    default: return '<p class="muted">Nothing selected.</p>';
+  }
+}
+
+function provinceView(app, pr) {
+  if (!pr) return lost();
+  const sim = app.sim, st = sim.state;
+  const wp = app.world.provinces[pr.id];
+  const owner = pr.owner >= 0 ? st.nations[pr.owner] : null;
+  const cul = st.cultures[pr.culture], rel = st.religions[pr.religion];
+  const biomeCounts = Object.entries(wp.biomeCounts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([b, c]) => `${BIOMES[b].name} ${Math.round((c / wp.area) * 100)}%`);
+  let html = `<div class="ins-head"><div class="ins-kicker">${settlementClass(pr)}${owner && owner.capital === pr.id ? ' · capital' : ''}</div><h2>${esc(pr.name)}</h2>
+    <div class="ins-sub">${owner ? nationLink(st, owner.id) : '<span class="muted">Tribal lands (no state)</span>'}</div></div>`;
+  html += `<div class="stats">${stat('People', fmtPop(pr.pop))}${stat('City', fmtPop(cityPop(pr)))}${stat('Develop.', pr.dev.toFixed(1))}${stat('Unrest', Math.round(pr.unrest), pr.unrest > 55 ? 'hot' : '')}</div>`;
+  html += row('People', cul ? `${swatch(cul.color)}${link('c', cul.id, cul.name)}` : '?');
+  html += row('Faith', rel ? `${swatch(rel.color)}${link('r', rel.id, rel.name)}` : '?');
+  html += row('Land', esc(biomeCounts.join(', ')));
+  html += row('Climate', `${wp.avgTemp.toFixed(0)}°C average · latitude ${Math.abs(wp.lat).toFixed(0)}°${wp.lat >= 0 ? 'N' : 'S'}`);
+  if (wp.river) html += row('River', ['', 'stream', 'river', 'great river', 'mighty river'][Math.min(4, wp.river)]);
+  if (wp.coastal) html += row('Coast', 'yes — harbour and fisheries');
+  html += row('Resources', wp.resources.length ? wp.resources.map((r) => `<span class="res" title="${esc(RESOURCES[r].name)}">${RESOURCES[r].icon} ${esc(RESOURCES[r].name)}</span>`).join(' ') : '<span class="muted">none of note</span>');
+  html += row('Land can feed', fmtPop(pr.K));
+  if (pr.trade > 0.05) html += row('Trade', `${pr.trade.toFixed(1)} (on ${st.routes.filter((r) => r.a === pr.id || r.b === pr.id || r.path.includes(pr.id)).length} routes)`);
+  if (pr.occ >= 0) html += row('Occupied by', nationLink(st, pr.occ));
+  if (pr.famine > 0) html += row('Famine', '<span class="hot">people are starving</span>');
+  if (pr.drought > 0) html += row('Drought', `${Math.ceil(pr.drought / 12)} more year(s)`);
+  if (pr.devast > 0.05) html += row('War damage', fmtPct(pr.devast));
+  const holy = Object.values(st.religions).filter((r) => r.holy === pr.id);
+  if (holy.length) html += row('Holy site of', holy.map((r) => link('r', r.id, r.name)).join(', '));
+  if (pr.wonders && pr.wonders.length) html += row('Wonders', pr.wonders.map((w) => esc(st.wonders[w].name)).join(', '));
+  const ruinedWonders = Object.values(st.wonders).filter((w) => w.prov === pr.id && w.destroyed);
+  if (ruinedWonders.length) html += row('Ruins', ruinedWonders.map((w) => `<span class="muted">${esc(w.name)}</span>`).join(', '));
+  for (const did of sim.activeDiseases) {
+    const d = st.diseases[did];
+    if (d && d.I && d.I[pr.id] > 0.0005) html += row('Disease', `${link('d', d.id, d.name)} — ${fmtPct(d.I[pr.id], 1)} sick`);
+  }
+  const evs = st.events.filter((e) => e.loc === pr.id).slice(-15).reverse();
+  if (evs.length) html += `<h3>History of ${esc(pr.name)}</h3><ul class="chron">${evs.map((e) => eventHTML(st, e)).join('')}</ul>`;
+  if (app.powersEnabled) html += `<div class="ins-actions"><button class="btn small" data-power-target="${pr.id}">✦ Use a divine power here</button></div>`;
+  return html;
+}
+
+function nationView(app, n) {
+  if (!n) return lost();
+  const sim = app.sim, st = sim.state;
+  const ruler = st.people[n.ruler];
+  const heir = st.people[n.heir];
+  const cul = st.cultures[n.culture], rel = st.religions[n.religion];
+  const g = GOVS[n.gov] || {};
+  const age = Math.round(((n.alive ? st.tick : n.fell) - n.founded) / TICKS_PER_YEAR);
+  let html = `<div class="ins-head nation-head">${flagSVG(n.flag, 66, 44, 'flag big')}<div><div class="ins-kicker">${n.alive ? esc(g.name || n.gov) : 'Fallen realm'} · founded Year ${yearOf(n.founded)}</div><h2>${esc(n.name)}</h2>
+    <div class="ins-sub">${n.alive ? `${age} years old` : `Fell in Year ${yearOf(n.fell)} after ${age} years`}${n.parent && st.nations[n.parent] ? ` · split from ${nationLink(st, n.parent, false)}` : ''}</div></div></div>`;
+  if (n.alive) {
+    html += `<div class="stats">${stat('People', fmtPop(n.pop))}${stat('Provinces', n.provs.length)}${stat('Army', fmtPop(n.army + Object.values(st.armies).filter((a) => a.nation === n.id).reduce((s, a) => s + a.soldiers, 0)))}${stat('Stability', Math.round(n.stability), n.stability < 30 ? 'hot' : '')}</div>`;
+    html += row('Ruler', ruler ? `${personLink(st, ruler.id, true)} <span class="muted">age ${ageOf(sim, ruler)}, since Y${yearOf(n.rulerSince)}</span>` : '<span class="muted">interregnum</span>');
+    if (heir) html += row('Heir', `${personLink(st, heir.id)} <span class="muted">age ${ageOf(sim, heir)}</span>`);
+    if (n.dynasty && st.dynasties[n.dynasty]) html += row('Dynasty', link('y', n.dynasty, 'House ' + st.dynasties[n.dynasty].name));
+    html += row('Capital', provLink(st, n.capital));
+    html += row('People', cul ? `${swatch(cul.color)}${link('c', cul.id, cul.name)}` : '?');
+    html += row('State faith', rel ? `${swatch(rel.color)}${link('r', rel.id, rel.name)}` : '?');
+    html += row('Technology', `${ERAS[n.era].name} · ${n.techs.filter(Boolean).length}/${TECHS.length} known`);
+    html += row('Treasury', `${fmtInt(n.treasury)} talents <span class="muted">(+${n.income ? n.income.toFixed(0) : 0}/yr)</span>`);
+    html += row('Military power', fmtPop(power(sim, n)));
+    if (n.golden > st.tick) html += row('Golden age', `until Year ${yearOf(n.golden)}`);
+    if (n.overlord >= 0) html += row('Overlord', nationLink(st, n.overlord));
+    if (n.vassals.length) html += row('Vassals', n.vassals.map((v) => nationLink(st, v)).join(', '));
+    if (n.allies.length) html += row('Allies', n.allies.map((v) => nationLink(st, v)).join(', '));
+    const wars = n.wars.map((w) => st.wars[w]).filter((w) => w && w.active);
+    if (wars.length) html += row('At war', wars.map((w) => link('w', w.id, w.name)).join(', '));
+    const rivals = Object.entries(n.rel).filter(([k, v]) => v < -40 && st.nations[k] && st.nations[k].alive).sort((a, b) => a[1] - b[1]).slice(0, 4);
+    if (rivals.length) html += row('Hostile to', rivals.map(([k]) => nationLink(st, +k)).join(', '));
+  } else {
+    html += `<div class="stats">${stat('Peak provinces', n.peakProvs)}${stat('Peak people', fmtPop(n.peakPop))}${stat('Lasted', age + ' yrs')}</div>`;
+    html += row('Fate', esc({ conquest: 'Conquered', collapse: 'Collapsed', union: 'United with another realm', rebellion: 'Overthrown', extinct: 'Faded away' }[n.fellReason] || 'Fell'));
+    if (cul) html += row('People', `${swatch(cul.color)}${link('c', cul.id, cul.name)}`);
+  }
+  if (n.nameHistory && n.nameHistory.length) html += row('Formerly', n.nameHistory.slice(-4).map((x) => `${esc(x.name)} <span class="muted">(to Y${yearOf(x.until)})</span>`).join(', '));
+  // rulers
+  const rulers = Object.values(st.people).filter((p) => p.titles.some((t) => t.nation === n.id)).sort((a, b) => {
+    const ta = a.titles.find((t) => t.nation === n.id).from, tb = b.titles.find((t) => t.nation === n.id).from;
+    return tb - ta;
+  }).slice(0, 14);
+  if (rulers.length) {
+    html += `<h3>Rulers</h3><ol class="list rulers">${rulers.map((p) => { const t = p.titles.filter((x) => x.nation === n.id).pop(); return `<li>${personLink(st, p.id, true)} <span class="muted">${yspan(t.from, t.to)}</span></li>`; }).join('')}</ol>`;
+  }
+  const hist = n.hist.map((id) => st.events.find((e) => e.id === id)).filter(Boolean).slice(-25).reverse();
+  if (hist.length) html += `<h3>Chronicle of ${esc(n.name)}</h3><ul class="chron">${hist.map((e) => eventHTML(st, e)).join('')}</ul>`;
+  if (n.alive) html += `<div class="ins-actions"><button class="btn small" data-mapmode="diplomacy">⚭ Show relations on map</button>${app.powersEnabled ? `<button class="btn small" data-power-nation="${n.id}">✦ Divine powers</button>` : ''}</div>`;
+  return html;
+}
+
+function personView(app, p) {
+  if (!p) return lost();
+  const sim = app.sim, st = sim.state;
+  const alive = p.died == null;
+  const age = alive ? ageOf(sim, p) : Math.floor((p.died - p.born) / TICKS_PER_YEAR);
+  const role = p.great ? { prophet: 'Prophet', scholar: 'Scholar', inventor: 'Inventor', artist: 'Artist', architect: 'Architect', explorer: 'Explorer', philosopher: 'Philosopher', reformer: 'Reformer' }[p.great] || 'Great figure' : { ruler: 'Ruler', heir: 'Heir', consort: 'Consort', child: 'Royal child', general: 'General', veteran: 'General (retired)', noble: 'Noble', deposed: 'Deposed ruler', former: 'Former leader' }[p.role] || 'Notable';
+  const cause = { old_age: 'old age', illness: 'illness', plague: 'plague', battle: 'killed in battle', assassinated: 'assassinated', executed: 'executed', accident: 'an accident', childbirth: 'childbirth', disaster: 'a disaster', deposed: 'in exile' }[p.cause] || p.cause;
+  let html = `<div class="ins-head"><div class="ins-kicker">${role}${p.gender === 'f' ? ' · woman' : ' · man'}</div><h2>${esc(personTitleName(p))}</h2>
+    <div class="ins-sub">${alive ? `Age ${age}, born Year ${yearOf(p.born)}` : `Year ${yearOf(p.born)} – ${yearOf(p.died)} (aged ${age}), died of ${esc(cause)}`}</div></div>`;
+  if (p.nation >= 0 && st.nations[p.nation]) html += row('Realm', nationLink(st, p.nation));
+  if (p.birthplace >= 0) html += row('Born in', provLink(st, p.birthplace));
+  if (p.dynasty && st.dynasties[p.dynasty]) html += row('House', link('y', p.dynasty, st.dynasties[p.dynasty].name));
+  const cul = st.cultures[p.culture], rel = st.religions[p.religion];
+  if (cul) html += row('People', link('c', cul.id, cul.name));
+  if (rel) html += row('Faith', link('r', rel.id, rel.name));
+  html += row('Traits', p.traits.map((t) => `<span class="tag">${esc(TRAITS[t] ? TRAITS[t].name : t)}</span>`).join(' ') || '—');
+  html += row('Skills', `War ${p.mil} · Diplomacy ${p.dip} · Rule ${p.adm} · Learning ${p.lrn}`);
+  if (p.wins || p.losses) html += row('Battles', `${p.wins} won · ${p.losses} lost`);
+  if (p.titles.length) html += row('Titles', p.titles.map((t) => `${esc(t.t)} <span class="muted">(${yspan(t.from, t.to)})</span>`).join('<br>'));
+  const fam = [];
+  if (p.father) fam.push(`Father: ${personLink(st, p.father)}`);
+  if (p.mother) fam.push(`Mother: ${personLink(st, p.mother)}`);
+  if (p.spouse) fam.push(`Spouse: ${personLink(st, p.spouse)}`);
+  if (p.children.length) fam.push(`Children: ${p.children.map((c) => personLink(st, c)).join(', ')}`);
+  if (fam.length) html += `<h3>Family</h3><p>${fam.join('<br>')}</p>`;
+  if (p.deeds.length) html += `<h3>Deeds</h3><ul class="deeds">${p.deeds.map((d) => `<li>${markup(d)}</li>`).join('')}</ul>`;
+  return html;
+}
+
+function warView(app, w) {
+  if (!w) return lost();
+  const st = app.sim.state;
+  const years = Math.max(0, Math.round(((w.end ?? st.tick) - w.start) / TICKS_PER_YEAR));
+  const cbText = { conquest: 'War of conquest', holy: 'Holy war', reconquest: 'War of reconquest', horde: 'Nomad invasion', independence: 'War of independence', revolt: 'Rebellion', civil: 'Civil war', succession: 'War of succession', vengeance: 'War of vengeance' }[w.cb] || 'War';
+  let html = `<div class="ins-head"><div class="ins-kicker">${cbText} · ${w.active ? 'ongoing' : 'ended'}</div><h2>${esc(w.name)}</h2>
+    <div class="ins-sub">Year ${yearOf(w.start)}${w.end ? ` – ${yearOf(w.end)}` : ' – today'} (${years} year${years === 1 ? '' : 's'})${w.oldName ? ` · first called ${esc(w.oldName)}` : ''}</div></div>`;
+  const side = (ids, lead) => ids.map((id) => `<div>${nationLink(st, id)}${id === lead ? ' <span class="muted">(leader)</span>' : ''}</div>`).join('');
+  html += `<div class="sides"><div class="side"><h4>Attackers</h4>${side(w.att, w.attLeader)}<div class="muted">${fmtInt(w.attLoss)} dead</div></div><div class="vs">vs</div><div class="side"><h4>Defenders</h4>${side(w.def, w.defLeader)}<div class="muted">${fmtInt(w.defLoss)} dead</div></div></div>`;
+  if (w.active) {
+    const sc = clamp(w.score, -100, 100);
+    html += `<div class="score"><div class="score-bar"><span style="left:${50 + sc / 2}%"></span></div><div class="muted">War score ${sc > 0 ? '+' : ''}${Math.round(sc)} (${sc > 20 ? 'attackers winning' : sc < -20 ? 'defenders winning' : 'in the balance'})</div></div>`;
+    const armies = Object.values(st.armies).filter((a) => a.war === w.id);
+    if (armies.length) html += `<h3>Armies in the field</h3><ul class="list">${armies.map((a) => `<li>${nationLink(st, a.nation)} — ${fmtInt(a.soldiers)} soldiers under ${personLink(st, a.general)} at ${provLink(st, a.prov)}${a.state === 'retreat' ? ' <span class="muted">(retreating)</span>' : ''}</li>`).join('')}</ul>`;
+  } else {
+    const res = w.outcome === 'attacker' ? 'Victory for the attackers' : w.outcome === 'defender' ? 'Victory for the defenders' : 'Stalemate';
+    html += row('Outcome', `<b>${res}</b>`);
+    if (w.treaty) html += row('Peace', `${esc(w.treaty)}: ${markup(w.terms)}`);
+  }
+  if (w.goal >= 0) html += row('War goal', provLink(st, w.goal));
+  if (w.battles.length) {
+    html += `<h3>Battles</h3><ul class="list battles">${w.battles.slice().reverse().map((b) => `<li><b>${esc(b.name)}</b> <span class="muted">Y${yearOf(b.t)}</span><br>${b.wNat != null ? nationLink(st, b.wNat, false) : '?'} won${b.wGen ? ` under ${personLink(st, b.wGen)}` : ''}; ${fmtInt(b.attLoss + b.defLoss)} of ${fmtInt(b.attN + b.defN)} soldiers fell</li>`).join('')}</ul>`;
+  }
+  return html;
+}
+
+function diseaseView(app, d) {
+  if (!d) return lost();
+  const st = app.sim.state;
+  const years = Math.max(1, Math.round(((d.end ?? st.tick) - d.start) / TICKS_PER_YEAR));
+  let sick = 0;
+  if (d.I) for (let p = 0; p < d.I.length; p++) sick += d.I[p] * st.provinces[p].pop;
+  let html = `<div class="ins-head"><div class="ins-kicker">${['Outbreak', 'Epidemic', 'Pandemic'][d.severity]} · ${d.active ? 'spreading' : 'over'}${d.divine ? ' · divine wrath' : ''}</div><h2>${esc(d.name)}</h2>
+    <div class="ins-sub">First seen at ${provLink(st, d.origin)}, Year ${yearOf(d.start)}${d.end ? `; burned out Year ${yearOf(d.end)}` : ''} (${years} year${years === 1 ? '' : 's'})${d.oldName ? ` · first called ${esc(d.oldName)}` : ''}</div></div>`;
+  html += `<div class="stats">${stat('Dead', fmtPop(d.deaths), 'hot')}${stat('Sick now', fmtPop(sick))}${stat('Provinces', d.provsHit)}${stat('Fatality', fmtPct(d.cfr))}</div>`;
+  html += row('Type', esc({ plague: 'Plague (fleas and rats)', pox: 'Pox', fever: 'Fever (warm climates)', flux: 'Flux (foul water)', cough: 'Cough (airborne)' }[d.kind] || d.kind));
+  html += row('Contagiousness', d.beta > 2.2 ? 'extreme' : d.beta > 1.7 ? 'high' : 'moderate');
+  if (d.nationsHit.length) html += row('Realms struck', d.nationsHit.slice(0, 20).map((n) => nationLink(st, n)).join(', '));
+  html += `<div class="ins-actions"><button class="btn small" data-mapmode="plague">☣ Show on map</button></div>`;
+  return html;
+}
+
+function religionView(app, r) {
+  if (!r) return lost();
+  const st = app.sim.state;
+  let followers = 0, provs = 0, total = 0;
+  for (const p of st.provinces) { total += p.pop; if (p.religion === r.id) { followers += p.pop; provs++; } }
+  const nats = app.sim.aliveNations().map((id) => st.nations[id]).filter((n) => n.religion === r.id);
+  const typeName = { folk: 'Folk religion', polytheist: 'Polytheism', monotheist: 'Monotheism', dualist: 'Dualism', philosophy: 'Philosophy', mystic: 'Mysticism' }[r.type] || r.type;
+  let html = `<div class="ins-head"><div class="ins-kicker">${swatch(r.color)}${typeName}${r.alive ? '' : ' · extinct'}</div><h2>${esc(r.name)}</h2>
+    <div class="ins-sub">${r.founded ? `Founded Year ${yearOf(r.founded)}` : 'An ancient faith'}${r.founder ? ` by ${personLink(st, r.founder)}` : ''}</div></div>`;
+  html += `<div class="stats">${stat('Followers', fmtPop(followers))}${stat('Share', fmtPct(followers / Math.max(1, total)))}${stat('Provinces', provs)}${stat('States', nats.length)}</div>`;
+  if (r.deity) html += row('Worships', esc(r.type === 'philosophy' ? 'the Way' : r.deity));
+  html += row('Teachings', r.tenets.map((t) => esc(TENET_TEXT[t] || t)).join('; '));
+  html += row('Holy site', provLink(st, r.holy));
+  if (r.parent && st.religions[r.parent]) html += row('Branch of', link('r', r.parent, st.religions[r.parent].name));
+  const branches = Object.values(st.religions).filter((x) => x.parent === r.id);
+  if (branches.length) html += row('Branches', branches.map((b) => link('r', b.id, b.name)).join(', '));
+  if (nats.length) html += row('State faith of', nats.slice(0, 15).map((n) => nationLink(st, n.id)).join(', '));
+  html += `<div class="ins-actions"><button class="btn small" data-mapmode="religion">☀ Show faiths on map</button></div>`;
+  return html;
+}
+
+function cultureView(app, c) {
+  if (!c) return lost();
+  const st = app.sim.state;
+  let people = 0, provs = 0;
+  for (const p of st.provinces) if (p.culture === c.id) { people += p.pop; provs++; }
+  const nats = app.sim.aliveNations().map((id) => st.nations[id]).filter((n) => n.culture === c.id);
+  let html = `<div class="ins-head"><div class="ins-kicker">${swatch(c.color)}People${c.parent ? ' · descended from ' + esc(st.cultures[c.parent]?.name || '?') : ''}</div><h2>The ${esc(c.name)}</h2>
+    <div class="ins-sub">${c.born ? `Emerged as a distinct people in Year ${yearOf(c.born)}` : 'One of the first peoples of the world'}</div></div>`;
+  html += `<div class="stats">${stat('Population', fmtPop(people))}${stat('Provinces', provs)}${stat('States', nats.length)}</div>`;
+  const traits = [];
+  if (c.martial) traits.push('warlike');
+  if (c.seafaring) traits.push('seafaring');
+  html += row('Character', traits.length ? traits.join(', ') : 'settled farmers');
+  html += row('Inheritance', { agnatic: 'only sons inherit', cognatic: 'sons first, then daughters', absolute: 'eldest child inherits' }[c.succLaw] || '—');
+  html += row('Sample names', esc(sampleNames(c)));
+  if (c.parent && st.cultures[c.parent]) html += row('Parent people', link('c', c.parent, st.cultures[c.parent].name));
+  const kids = Object.values(st.cultures).filter((x) => x.parent === c.id);
+  if (kids.length) html += row('Daughter peoples', kids.map((k) => link('c', k.id, k.name)).join(', '));
+  if (nats.length) html += row('Their states', nats.map((n) => nationLink(st, n.id)).join(', '));
+  html += `<div class="ins-actions"><button class="btn small" data-mapmode="culture">☺ Show peoples on map</button></div>`;
+  return html;
+}
+
+function sampleNames(c) {
+  const rng = new RNG('names:' + c.id + ':' + c.name);
+  const m = [0, 1, 2].map(() => personName(c.lang, rng, 'm'));
+  const f = [0, 1].map(() => personName(c.lang, rng, 'f'));
+  const pl = [0, 1].map(() => placeName(c.lang, rng));
+  return `${m.join(', ')}, ${f.join(', ')} · places like ${pl.join(', ')}`;
+}
+
+function dynastyView(app, d) {
+  if (!d) return lost();
+  const st = app.sim.state;
+  const rulers = d.rulers.map((id) => st.people[id]).filter(Boolean);
+  let html = `<div class="ins-head"><div class="ins-kicker">Dynasty${d.extinct ? ` · extinct Year ${yearOf(d.extinct)}` : ''}</div><h2>House ${esc(d.name)}</h2>
+    <div class="ins-sub">Founded Year ${yearOf(d.founded)}${d.founder ? ` by ${personLink(st, d.founder)}` : ''}</div></div>`;
+  if (d.nations.length) html += row('Ruled', d.nations.map((n) => nationLink(st, n)).join(', '));
+  html += row('Rulers', String(d.rulers.length));
+  if (rulers.length) html += `<h3>Rulers of the house</h3><ol class="list">${rulers.map((p) => `<li>${personLink(st, p.id, true)} <span class="muted">${p.titles.length ? yspan(p.titles[0].from, p.titles[p.titles.length - 1].to) : ''}</span></li>`).join('')}</ol>`;
+  return html;
+}
+
+function techView(app, i) {
+  const t = TECHS[i];
+  if (!t) return lost();
+  const st = app.sim.state;
+  const first = st.firstTech[i];
+  const knowers = app.sim.aliveNations().map((id) => st.nations[id]).filter((n) => n.techs[i]);
+  let html = `<div class="ins-head"><div class="ins-kicker">Technology · ${ERAS[t.era].name}</div><h2>${esc(t.name)}</h2><div class="ins-sub">${esc(t.desc)}</div></div>`;
+  html += row('First mastered', first ? `${nationLink(st, first.nation)} in Year ${yearOf(first.tick)}` : '<span class="muted">not yet discovered</span>');
+  html += row('Requires', t.req.length ? t.req.map((k) => { const j = TECHS.findIndex((x) => x.key === k); return link('t', j, TECHS[j].name); }).join(', ') : 'nothing');
+  const leads = TECHS.map((x, j) => (x.req.includes(t.key) ? j : -1)).filter((j) => j >= 0);
+  if (leads.length) html += row('Leads to', leads.map((j) => link('t', j, TECHS[j].name)).join(', '));
+  html += row('Known by', `${knowers.length} of ${app.sim.aliveNations().length} nations`);
+  return html;
+}
+
+function lost() {
+  return '<p class="muted">This has been lost to history: the chronicles only remember so much.</p>';
+}
+
+// ---------------------------------------------------------------------------------------------
+export function chroniclePanel(app, f) {
+  const st = app.sim.state;
+  const q = (f.q || '').toLowerCase();
+  const out = [];
+  for (let i = st.events.length - 1; i >= 0 && out.length < f.limit; i--) {
+    const e = st.events[i];
+    if (e.imp < f.minImp) continue;
+    if (f.cats && !f.cats.has(e.cat)) continue;
+    if (f.nation != null && !e.n.includes(f.nation)) continue;
+    if (q && !e.text.toLowerCase().includes(q)) continue;
+    out.push(e);
+  }
+  let lastYear = null;
+  const items = out.map((e) => {
+    const y = yearOf(e.t);
+    let head = '';
+    if (y !== lastYear) { head = `<li class="yr">Year ${y}</li>`; lastYear = y; }
+    return head + eventHTML(st, e, { noYear: true });
+  }).join('');
+  return `<ul class="chron">${items || '<li class="muted">No events match.</li>'}</ul>${out.length >= f.limit ? '<button class="btn small more" data-more>Show older events</button>' : ''}`;
+}
+
+export function monthName(m) { return MONTHS[m]; }

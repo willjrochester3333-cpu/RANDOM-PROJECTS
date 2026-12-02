@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Living World</title>
+<meta name="description" content="A living fictional world: civilizations rise and fall from the Iron Age onward, facing plagues, wars and disasters. One real day is ten years, and the world keeps aging while you are away.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <button id="btn-worlds" class="icon-btn" title="Your worlds" aria-label="Your worlds">☰</button>
+    <div class="brand">
+      <div class="brand-title">Living World</div>
+      <div id="world-name" class="world-name">—</div>
+    </div>
+    <div class="clock" id="clock">
+      <div id="date" class="date">—</div>
+      <div class="clock-sub"><span id="era-badge" class="era-badge">—</span><span id="month-bar" class="month-bar" title="Progress to next month"><span></span></span></div>
+    </div>
+    <div id="speed" class="speed"></div>
+    <div class="top-right">
+      <div id="top-pop" class="top-pop"></div>
+    </div>
+  </header>
+  <main id="main">
+    <nav id="modes" class="modes" aria-label="Map modes"></nav>
+    <div id="map-wrap" class="map-wrap">
+      <canvas id="map" aria-label="World map"></canvas>
+      <div id="tooltip" class="tooltip" hidden></div>
+      <div class="zoom-ctrl">
+        <button data-zoom="in" title="Zoom in" aria-label="Zoom in">+</button>
+        <button data-zoom="out" title="Zoom out" aria-label="Zoom out">−</button>
+        <button data-zoom="fit" title="Whole world" aria-label="Whole world">⤢</button>
+      </div>
+      <div id="history-banner" class="history-banner" hidden></div>
+      <div id="power-banner" class="power-banner" hidden></div>
+      <div id="legend" class="legend"></div>
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+      <button id="btn-panel" class="panel-toggle" aria-label="Show panel">☷</button>
+    </div>
+    <aside id="panel" class="panel">
+      <div class="tabs" role="tablist">
+        <button data-tab="world" class="on">World</button>
+        <button data-tab="chronicle">Chronicle</button>
+        <button data-tab="nations">Nations</button>
+        <button data-tab="inspect">Inspect</button>
+        <button data-tab="stats">Stats</button>
+        <button data-tab="powers">Powers</button>
+        <button data-tab="settings" title="Settings" aria-label="Settings">⚙</button>
+      </div>
+      <div id="panel-body" class="panel-body"></div>
+    </aside>
+  </main>
+  <footer id="timeline" class="timeline">
+    <button id="tl-play" class="icon-btn" title="Replay history" aria-label="Replay history">▶</button>
+    <input type="range" id="tl-slider" min="1" max="1" value="1" aria-label="Year">
+    <span id="tl-label" class="tl-label">Year 1</span>
+    <button id="tl-live" class="live-btn on" title="Back to the present">● LIVE</button>
+  </footer>
+  <div id="overlay" class="overlay" hidden><div id="overlay-card" class="overlay-card"></div></div>
+</div>
+<script>/*__JS__*/</script>
+</body>
+</html>
