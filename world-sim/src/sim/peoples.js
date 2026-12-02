@@ -73,6 +73,11 @@ export function yearlyFirstContact(sim) {
           `A ship of ${L.nt(n)} landed at ${L.v(target)} on the far shore of ${B.name}. ${first ? 'The world was larger than anyone had dreamed: ' : ''}${A.name} and ${B.name} had found each other.`,
         ]);
         logEvent(sim, 'world', first ? 5 : 4, text, { nations: other ? [n.id, other.id] : [n.id], loc: sl.to, k: 'contact' });
+        // the newcomers' sicknesses meet people with no defence against them
+        if (sim.spawnDisease && sim.rng.chance(0.75)) {
+          const d = sim.spawnDisease(sl.to, { kind: sim.rng.pick(['pox', 'pox', 'plague', 'cough']), severity: 2, name: `The Strangers' ${sim.rng.pick(['Pox', 'Fever', 'Death'])}` });
+          if (d) { d.I[sl.to] = 0.01; d.beta *= 1.15; }
+        }
         return; // at most one contact a year
       }
     }

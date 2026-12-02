@@ -449,7 +449,12 @@ export class App {
         map.invalidate('overlay');
       }
     }
-    const animate = !this.catchup && !this.history && (Object.keys(sim.state.armies).length > 0 || (map.showRoutes && sim.state.routes.length > 0) || sim.activeDiseases.size > 0);
+    // only keep redrawing while something visibly moves (saves battery when the world is left open)
+    let moving = false;
+    if (!this.catchup && !this.history && map.showArmies) {
+      for (const id in sim.state.armies) { const a = sim.state.armies[id]; if (a.fromProv != null && a.fromProv !== a.prov && this.monthFraction(a.movedAt) < 1) { moving = true; break; } }
+    }
+    const animate = !this.catchup && !this.history && (moving || (map.mode === 'trade' && map.showRoutes && sim.state.routes.length > 0) || (map.mode === 'plague' && sim.activeDiseases.size > 0));
     map.frame(now, animate && (now - (this._lastAnim || 0) > 50) ? (this._lastAnim = now, true) : false);
   }
 
@@ -476,9 +481,20 @@ export class App {
       // timeline slider follows the present
       const sl = $('#tl-slider');
       const y = yearOf(st.tick);
-      if (+sl.max !== y) { sl.max = String(y); if (!this.history) sl.value = String(y); }
+      if (+sl.max !== y) { sl.max = String(y); if (!this.history) sl.value = String(y); this.renderEraTicks(); }
       if (!this.history) $('#tl-label').textContent = `Year ${fmtInt(y)}`;
     }
+  }
+
+  renderEraTicks() {
+    const el = $('#tl-eras');
+    if (!el || !this.sim) return;
+    const st = this.sim.state;
+    const maxY = Math.max(2, yearOf(st.tick));
+    el.innerHTML = st.eraHistory.filter((e) => e.tick > 0).map((e) => {
+      const y = yearOf(e.tick);
+      return `<span class="tl-era" style="left:${((y - 1) / (maxY - 1)) * 100}%;background:${ERAS[e.era].color}" title="${esc(ERAS[e.era].name)} from Year ${fmtInt(y)}"></span>`;
+    }).join('');
   }
 
   renderSpeed() {
@@ -848,7 +864,7 @@ export class App {
       <p class="muted" style="font-size:12.5px">${this.cloudStatus === 'on' ? `On — this world is also saved to your Claude account, so it follows you to other devices. ${esc(this.cloudMsg || '')}` : this.cloudStatus === 'error' ? `Problem: ${esc(this.cloudMsg || 'could not sync')}` : 'Off — available when this page is opened inside claude.ai.'}</p>
       ${this.cloudStatus && this.cloudStatus !== 'off' ? '<button class="btn small" data-act="sync">Sync now</button>' : ''}
       <h3>Saves</h3>
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="save">Save now</button><button class="btn small" data-act="export">Export a backup</button><button class="btn small" data-act="worlds">All worlds / new world</button><button class="btn small danger" data-act="delete">Delete this world</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="save">Save now</button><button class="btn small" data-act="export">Export a backup</button><button class="btn small" data-act="fork" title="Copy this world into a sandbox you can fast-forward without changing the real one">🔮 Peek into the future (sandbox copy)</button><button class="btn small" data-act="worlds">All worlds / new world</button><button class="btn small danger" data-act="delete">Delete this world</button></div>
       <p class="muted" style="font-size:12px">Worlds are stored in this browser. The map is rebuilt from the seed; only history is saved.</p>
       <h3>How this world works</h3>${HELP_HTML}
       <h3>Keys</h3><p class="muted" style="font-size:12.5px">1–9, 0: map modes · + / −: zoom · Esc: cancel / back to the present · drag to pan, scroll to zoom, double-click to zoom in.</p>`;
@@ -913,6 +929,7 @@ export class App {
       if (a === 'save') { this.save().then(() => this.toast({ cat: 'world', text: 'Saved.', loc: -1, t: 0 }, true)); }
       if (a === 'export') this.exportSave();
       if (a === 'image') this.saveMapImage();
+      if (a === 'fork') this.forkSandbox();
       if (a === 'sync') { this.cloudMsg = 'Syncing…'; this.refreshPanel(true); this.save().then(() => this.cloudPush(true)); }
       if (a === 'worlds') this.showStart();
       if (a === 'delete') {
@@ -981,6 +998,25 @@ export class App {
     const hit = histomap(c, st, { shortName: shortNationName, big: true });
     c.onclick = (e) => { const r = c.getBoundingClientRect(); const res = hit(e.clientX - r.left, e.clientY - r.top); if (res) { this.hideOverlay(); this.showHistory(res.year); this.navigate('n', res.id, { noCenter: true }); } };
     $('#overlay-card').onclick = (e) => { if (e.target.closest('[data-close-overlay]')) { this.hideOverlay(); } };
+  }
+
+  /** copy the current world into a separate sandbox world that can be fast-forwarded freely */
+  async forkSandbox() {
+    await this.save();
+    const now = Date.now();
+    const meta = JSON.parse(JSON.stringify(this.meta));
+    meta.id = 'w' + now.toString(36) + Math.random().toString(36).slice(2, 6);
+    meta.name = `${this.meta.name} (what if…)`;
+    meta.mode = 'sandbox';
+    meta.sandboxSpeed = 3;
+    meta.clock = makeClock(now, this.sim.state.tick, SANDBOX_SPEEDS[3].mpd / 12);
+    meta.created = now;
+    meta.lastOpened = now;
+    meta.follow = [];
+    const state = JSON.parse(JSON.stringify(this.sim.state));
+    await saveWorld(meta, state);
+    await this.openWorld(meta.id);
+    this.toast({ cat: 'world', text: 'This is a sandbox copy: race ahead to see a possible future. Your living world carries on untouched — open it again from ☰.', loc: -1, t: 0 }, true);
   }
 
   async saveMapImage() {
