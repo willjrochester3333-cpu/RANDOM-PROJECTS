@@ -9,11 +9,11 @@ export function esc(s) {
 
 /** [[n:12|Kingdom of X]] -> <a class="lk" data-k="n" data-id="12">Kingdom of X</a> */
 export function markup(text) {
-  return esc(text).replace(/\[\[([a-z]):([^|\]]*)\|([^\]]*)\]\]/g, (m, k, id, label) => `<a class="lk lk-${k}" data-k="${k}" data-id="${id}">${label}</a>`);
+  return esc(text).replace(/\[\[([a-z]):([^|\]]*)\|([^\]]*)\]\]/g, (m, k, id, label) => `<a class="lk lk-${k}" href="#" data-k="${k}" data-id="${id}">${label}</a>`);
 }
 
 export function link(kind, id, label, cls = '') {
-  return `<a class="lk lk-${kind} ${cls}" data-k="${kind}" data-id="${id}">${esc(label)}</a>`;
+  return `<a class="lk lk-${kind} ${cls}" href="#" data-k="${kind}" data-id="${id}">${esc(label)}</a>`;
 }
 
 export function swatch(color, cls = 'sw') {

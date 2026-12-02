@@ -344,3 +344,6 @@ button { font: inherit; color: inherit; }
 .catchup .progress { margin: 6px 0; }
 .catchup .catch-feed { max-height: 30vh; }
 .catching .toasts { display: none; }
+
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .toast, .catch-feed li { animation: none; } .live-pill .dot { animation: none; } }

@@ -38,8 +38,8 @@ function eraSection(app, era, t0, t1, current) {
     const tops = snap.top.slice(0, 3).filter((x) => st.nations[x[0]]);
     if (tops.length) {
       const [a, b, c] = tops;
-      let txt = `${current ? 'Today' : `By Year ${fmtInt(y1)}`}, the greatest power was ${nl(st, a[0])}, home to ${fmtPop(a[1])} people`;
-      if (b) txt += `, ${current ? 'rivalled' : 'with'} ${nl(st, b[0])}${c ? ` and ${nl(st, c[0])}` : ''} ${current ? 'close behind' : 'not far behind'}`;
+      let txt = `${current ? 'Today the greatest power is' : `By Year ${fmtInt(y1)} the greatest power was`} ${nl(st, a[0])}, home to ${fmtPop(a[1])} people`;
+      if (b) txt += `, with ${nl(st, b[0])}${c ? ` and ${nl(st, c[0])}` : ''} ${current ? 'close behind' : 'not far behind'}`;
       parts.push(txt + '.');
     }
     const startSnap = stats.find((s) => s.y >= y0);
@@ -63,12 +63,14 @@ function eraSection(app, era, t0, t1, current) {
   const dis = Object.values(st.diseases).filter((d) => inRange(d.start)).sort((a, b) => b.deaths - a.deaths);
   if (dis.length) {
     const worst = dis[0];
-    parts.push(`${dis.length > 1 ? `${numWord(dis.length)[0].toUpperCase() + numWord(dis.length).slice(1)} epidemics struck; the worst` : 'An epidemic struck:'} ${dl(worst)} killed ${fmtPop(worst.deaths)} people.`);
+    parts.push(dis.length > 1
+      ? `${numWord(dis.length)[0].toUpperCase() + numWord(dis.length).slice(1)} epidemics struck; the worst, ${dl(worst)}, killed ${fmtPop(worst.deaths)} people.`
+      : `An epidemic struck: ${dl(worst)} killed ${fmtPop(worst.deaths)} people.`);
   }
   // faiths
   const faiths = Object.values(st.religions).filter((r) => r.founded > 0 && inRange(r.founded));
   const newFaiths = faiths.filter((r) => !r.parent), schisms = faiths.filter((r) => r.parent);
-  if (newFaiths.length) parts.push(`New faiths were born: ${listJoin(newFaiths.slice(0, 4).map((r) => `${/^(Cult|Worship|Spirits|Old Ways|Faith|Church|Way|Order|Temple|Mysteries|Path|School|Light|Celestial|Reformed|Orthodox|New |Free |Mystic|Primitive)/.test(r.name) ? 'the ' : ''}${link('r', r.id, r.name)}${r.founder && st.people[r.founder] ? `, preached by ${link('p', r.founder, fullName(st.people[r.founder]))}` : ''}`))}.`);
+  if (newFaiths.length) parts.push(`New faiths were born: ${listJoin(newFaiths.slice(0, 4).map((r) => `${/^(Cult|Worship|Spirits|Old Ways|Faith|Church|Way|Order|Temple|Mysteries|Path|School|Light|Celestial|Reformed|Orthodox|New |Free |Mystic|Primitive)/.test(r.name) || /^Inner /.test(r.name) ? 'the ' : ''}${link('r', r.id, r.name)}${r.founder && st.people[r.founder] ? `, preached by ${link('p', r.founder, fullName(st.people[r.founder]))}` : ''}`))}.`);
   if (schisms.length) parts.push(`Old churches split: ${listJoin(schisms.slice(0, 3).map((r) => link('r', r.id, r.name)))} broke away.`);
   // inventions
   const inv = Object.entries(st.firstTech).filter(([, v]) => inRange(v.tick)).sort((a, b) => a[1].tick - b[1].tick);

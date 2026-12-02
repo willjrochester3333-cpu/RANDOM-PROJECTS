@@ -45,16 +45,16 @@
       <button id="btn-panel" class="panel-toggle" aria-label="Show panel">☷</button>
     </div>
     <aside id="panel" class="panel">
-      <div class="tabs" role="tablist">
-        <button data-tab="world" class="on">World</button>
-        <button data-tab="chronicle">Chronicle</button>
-        <button data-tab="nations">Nations</button>
-        <button data-tab="inspect">Inspect</button>
-        <button data-tab="stats">History</button>
-        <button data-tab="powers">Powers</button>
-        <button data-tab="settings" title="Settings" aria-label="Settings">⚙</button>
+      <div class="tabs" role="tablist" aria-label="Panels">
+        <button role="tab" data-tab="world" class="on">World</button>
+        <button role="tab" data-tab="chronicle">Chronicle</button>
+        <button role="tab" data-tab="nations">Nations</button>
+        <button role="tab" data-tab="inspect">Inspect</button>
+        <button role="tab" data-tab="stats">History</button>
+        <button role="tab" data-tab="powers">Powers</button>
+        <button role="tab" data-tab="settings" title="Settings" aria-label="Settings">⚙</button>
       </div>
-      <div id="panel-body" class="panel-body"></div>
+      <div id="panel-body" class="panel-body" role="tabpanel"></div>
     </aside>
   </main>
   <footer id="timeline" class="timeline">

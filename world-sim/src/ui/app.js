@@ -591,7 +591,7 @@ export class App {
 
   updateModeButtons() {
     const mode = this.map ? this.map.mode : this.prefs.mode;
-    $$('#modes [data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+    $$('#modes [data-mode]').forEach((b) => { b.classList.toggle('on', b.dataset.mode === mode); b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); });
     this.renderLegend();
   }
 
@@ -697,7 +697,7 @@ export class App {
   // ------------------------------------------------------------------ panel
   setTab(tab) {
     this.tab = tab;
-    $$('.tabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    $$('.tabs [data-tab]').forEach((b) => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-selected', String(b.dataset.tab === tab)); });
     this.refreshPanel(true);
   }
 

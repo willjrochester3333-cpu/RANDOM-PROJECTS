@@ -22,7 +22,7 @@ export function needsArticle(name) {
   return /(^|\s)(Kingdom|Empire|Republic|Chiefdom|Tribes|City|Holy State|Theocracy|Horde|Commonwealth|Directorate|Federation|State|Union|Military Government|Confederation)(\s|$)/.test(String(name));
 }
 export function faithArticle(name) {
-  return /(^|\s)(Cult|Worship|Spirits|Old Ways|Faith|Church|Way|Order|Temple|Mysteries|Path|School|Light|Pantheon|Teaching|Dualism|Mysticism)(\s|$)/.test(name) || /^(Reformed|Orthodox|New|Free|Mystic|Primitive|Celestial)\s/.test(name);
+  return /(^|\s)(Cult|Worship|Spirits|Old Ways|Faith|Church|Way|Order|Temple|Mysteries|Path|School|Light|Pantheon|Teaching|Dualism|Mysticism)(\s|$)/.test(name) || /^(Reformed|Orthodox|New|Free|Mystic|Primitive|Celestial|Inner)\s/.test(name);
 }
 export const L = {
   n: (nat) => (nat ? `[[n:${nat.id}|${esc(nat.name)}]]` : 'an unknown realm'),
