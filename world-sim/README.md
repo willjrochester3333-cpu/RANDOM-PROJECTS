@@ -126,6 +126,13 @@ and retreats with the seasons.
   Great rulers may have a month renamed for them (recorded in the chronicle), and daughter peoples
   inherit the calendar with its month names sound-shifted. Each realm shows today's date as its own
   people would write it, and a year-wheel shows where in their year the world now stands.
+- **Letters between rulers**: each realm's correspondence of the present decade with its enemies,
+  overlord, vassals, allies, friends, rivals and neighbours, written from the real state of things
+  between them (the war and its battles, the common enemy, plague or famine, a new wonder, a new
+  ruler, a consort from the other's house, kin under the other's rule) in the manner of the age:
+  clay tablets that greet a "brother" king or fall at an overlord's feet seven times and seven times,
+  sealed charters dated in the sender's own calendar, courtly letters, notes verbales and wartime
+  telegrams, and finally the confidential cables a foreign ministry sends its ambassadors.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

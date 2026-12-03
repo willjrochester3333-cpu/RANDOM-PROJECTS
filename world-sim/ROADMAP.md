@@ -83,3 +83,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 05:58 travellers' accounts: a neighbour's visitor describes each realm from its real data, with opinions
 - 06:04 their sky: per-people constellations, inherited star names sound-shifted, heroes set among the stars
 - 06:11 their reckoning: each people's calendar (shape, new year, months, week, era), months renamed for great rulers, date in each realm
+- 06:19 letters between rulers: era-styled diplomatic correspondence from real relations, wars, plagues, marriages

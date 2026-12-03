@@ -611,3 +611,21 @@ svg.rk-wheel .rk-c2 { font: 12px var(--sans, system-ui, sans-serif); fill: var(-
 .rk-today { font-size: 13.5px; margin: 6px 0 4px; }
 .rk-note { font-size: 12.5px; margin: 4px 0; }
 .rk-list li { font-size: 13px; }
+/* letters between rulers */
+.lt { margin: 10px 0 18px; }
+.lt-cap { font-size: 12.5px; margin: 0 0 5px; }
+.letter { position: relative; padding: 16px 18px 18px; border-radius: 4px; line-height: 1.55; font-size: 14px; overflow-wrap: anywhere; }
+.letter p { margin: 0 0 8px; }
+.letter .lt-head { font-weight: 600; }
+.letter .lt-close { font-style: italic; margin-top: 10px; }
+.letter .lt-sign { text-align: right; font-style: italic; padding-right: 54px; min-height: 30px; }
+.letter .lt-seal { position: absolute; right: 12px; bottom: 10px; width: 44px; height: 44px; }
+.letter.tablet { background: radial-gradient(circle at 30% 20%, #dcbd90, #b88a58); color: #3a2614; border-radius: 22px; font-family: Georgia, serif; box-shadow: inset 0 0 0 2px rgba(80,50,20,.25), inset 0 -8px 14px rgba(60,35,10,.25); padding-bottom: 60px; }
+.letter.charter { background: #f4e9cf; color: #33261a; font-family: Georgia, serif; border: 1px solid #d8c7a0; box-shadow: 0 1px 3px rgba(0,0,0,.12); padding-bottom: 60px; }
+.letter.charter .lt-head::first-letter { font-size: 2.3em; float: left; line-height: 1; margin: 2px 6px 0 0; color: #8b2a1d; font-weight: 700; }
+.letter.courtly { background: #fbf6ea; color: #2c2418; font-family: Georgia, serif; font-style: italic; border: 1px solid #e3d6b8; padding-bottom: 18px; }
+.letter.note { background: #fdfcf8; color: #222; font-family: Georgia, serif; border: 1px solid #ddd; }
+.letter.telegram { background: #f6e9a8; color: #222; font-family: "Courier New", monospace; text-transform: uppercase; font-size: 13px; letter-spacing: .03em; border-top: 6px solid #c9a227; }
+.letter.cable { background: #fff; color: #1d1d1d; font-family: "Courier New", monospace; font-size: 12.5px; border: 1px solid #bbb; }
+.letter.cable .lt-head, .letter.telegram .lt-head { border-bottom: 1px dashed #999; padding-bottom: 6px; margin-bottom: 8px; font-weight: 600; }
+.letter.cable .lt-sign, .letter.telegram .lt-sign { font-style: normal; padding-right: 0; min-height: 0; }

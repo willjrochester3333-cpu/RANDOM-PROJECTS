@@ -8,7 +8,7 @@
 // calendar most of the time, the month names worn down by the same sound changes as their speech.
 import { RNG } from '../core/rng.js';
 import { makeWord } from '../lang/language.js';
-import { yearOf, TICKS_PER_YEAR, rulerTitle, needsArticle } from '../sim/core.js';
+import { yearOf, TICKS_PER_YEAR, rulerTitle, needsArticle, faithArticle } from '../sim/core.js';
 import { monthsAt } from '../clock.js';
 import { fmtInt, ordinal, numWord, clamp } from '../core/util.js';
 import { esc, link } from './dom.js';
@@ -220,7 +220,7 @@ export function theirDate(app, c) {
     n = Y - e.y0 + (doy >= cal.ny ? 1 : 0);
     yearShort = `year ${fmtInt(n)}`;
     if (e.kind === 'founding') yearText = `in the year ${fmtInt(n)} since the founding of ${link('v', e.prov, e.name)}`;
-    else if (e.kind === 'creation') yearText = `in the year ${fmtInt(n)} since the creation of the world, as the priests of ${st.religions[e.rel] ? link('r', e.rel, st.religions[e.rel].name) : 'their faith'} reckon it`;
+    else if (e.kind === 'creation') yearText = `in the year ${fmtInt(n)} since the creation of the world, as the priests of ${st.religions[e.rel] ? `${faithArticle(st.religions[e.rel].name) ? 'the ' : ''}${link('r', e.rel, st.religions[e.rel].name)}` : 'their faith'} reckon it`;
     else if (e.kind === 'prophet') {
       const p = st.people[e.person];
       const who = p ? link('p', p.id, p.name) : 'the founder';
