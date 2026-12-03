@@ -491,7 +491,11 @@ export class App {
     if (!el || !this.sim) return;
     const st = this.sim.state;
     const maxY = Math.max(2, yearOf(st.tick));
-    el.innerHTML = st.eraHistory.filter((e) => e.tick > 0).map((e) => {
+    const big = st.events.filter((e) => e.imp >= 5 && e.k !== 'omen').slice(-80).map((e) => {
+      const y = yearOf(e.t);
+      return `<span class="tl-ev" style="left:${((y - 1) / (maxY - 1)) * 100}%"></span>`;
+    }).join('');
+    el.innerHTML = big + st.eraHistory.filter((e) => e.tick > 0).map((e) => {
       const y = yearOf(e.tick);
       return `<span class="tl-era" style="left:${((y - 1) / (maxY - 1)) * 100}%;background:${ERAS[e.era].color}" title="${esc(ERAS[e.era].name)} from Year ${fmtInt(y)}"></span>`;
     }).join('');
@@ -699,7 +703,7 @@ export class App {
     if (kind === 'v') { this.map.selected = { kind, id }; focus = id; }
     else if (kind === 'n') { this.map.selected = { kind, id }; const n = st.nations[id]; if (n) focus = n.capital; }
     else if (kind === 'c' || kind === 'r') { this.map.selected = { kind, id }; if (kind === 'r' && st.religions[id]) focus = st.religions[id].holy; }
-    else if (kind === 'w') { const w = st.wars[id]; if (w) focus = w.goal >= 0 ? w.goal : (st.nations[w.defLeader] ? st.nations[w.defLeader].capital : -1); }
+    else if (kind === 'w') { this.map.selected = { kind, id }; const w = st.wars[id]; if (w) focus = w.goal >= 0 ? w.goal : (st.nations[w.defLeader] ? st.nations[w.defLeader].capital : -1); }
     else if (kind === 'd') { const d = st.diseases[id]; if (d) focus = d.origin; }
     else if (kind === 'p') { const p = st.people[id]; if (p && p.birthplace >= 0) focus = p.birthplace; }
     if (this.map.mode === 'diplomacy' || this.map.mode === 'known' || kind === 'v' || kind === 'n') { this.map.invalidate('overlay'); this.renderLegend(); }
@@ -920,6 +924,8 @@ export class App {
       return;
     }
     if (t.closest('[data-close-help]')) { this.prefs.helpSeen = true; this.savePrefs(); this.refreshPanel(true); return; }
+    const yh = t.closest('li.yr[data-year]');
+    if (yh) { this.showHistory(+yh.dataset.year); return; }
     const pk = t.closest('[data-peak-year]');
     if (pk) { this.showHistory(+pk.dataset.peakYear); this.map.selected = { kind: 'n', id: +pk.dataset.peakNation }; this.map.invalidate('all'); this.map.fitWorld(); return; }
     const fc = t.closest('[data-chron-nation]');

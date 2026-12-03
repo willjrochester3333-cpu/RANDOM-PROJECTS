@@ -356,3 +356,7 @@ button { font: inherit; color: inherit; }
 .tl-era { position: absolute; top: 2px; width: 3px; height: 6px; border-radius: 1px; transform: translateX(-1px); }
 
 .res.lack { opacity: 0.6; text-decoration: line-through; }
+
+.chron li.yr[data-year] { cursor: pointer; }
+.chron li.yr[data-year]:hover { color: var(--accent); }
+.tl-ev { position: absolute; bottom: 2px; width: 2px; height: 5px; background: var(--ink-3); opacity: 0.7; transform: translateX(-1px); }

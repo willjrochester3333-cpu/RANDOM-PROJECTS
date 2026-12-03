@@ -532,10 +532,30 @@ export class MapView {
     ctx.restore();
   }
 
+  _outline(ctx, px1, provs, color) {
+    const set = new Set(provs);
+    const path = new Path2D();
+    for (const e of this.edges) if (set.has(e.a) !== set.has(e.b)) { path.moveTo(e.p[0], e.p[1]); path.lineTo(e.p[2], e.p[3]); path.lineTo(e.p[4], e.p[5]); }
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 3.4 * px1;
+    ctx.stroke(path);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8 * px1;
+    ctx.stroke(path);
+  }
+
   _drawSelection(ctx, px1) {
     const sel = this.selected;
     if (!sel) return;
     const st = this.app.sim.state;
+    if (sel.kind === 'w') {
+      const w = st.wars[sel.id];
+      if (!w) return;
+      const owned = (ids) => ids.flatMap((id) => (st.nations[id] && st.nations[id].alive ? st.nations[id].provs : []));
+      this._outline(ctx, px1, owned(w.att), 'rgba(190,30,30,0.95)');
+      this._outline(ctx, px1, owned(w.def), 'rgba(40,90,190,0.95)');
+      return;
+    }
     let provs = null;
     if (sel.kind === 'v') provs = [sel.id];
     else if (sel.kind === 'n') {

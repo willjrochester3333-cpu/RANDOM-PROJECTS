@@ -278,6 +278,7 @@ function warView(app, w) {
   let html = `<div class="ins-head"><div class="ins-kicker">${cbText} · ${w.active ? 'ongoing' : 'ended'}</div><h2>${esc(w.name)}</h2>
     <div class="ins-sub">Year ${yearOf(w.start)}${w.end ? ` – ${yearOf(w.end)}` : ' – today'} (${years} year${years === 1 ? '' : 's'})${w.oldName ? ` · first called ${esc(w.oldName)}` : ''}</div></div>`;
   const side = (ids, lead) => ids.map((id) => `<div>${nationLink(st, id)}${id === lead ? ' <span class="muted">(leader)</span>' : ''}</div>`).join('');
+  if (w.active) html += `<p class="muted" style="font-size:12px;margin:4px 0">On the map: <span style="color:#be1e1e">■</span> attackers, <span style="color:#285abe">■</span> defenders.</p>`;
   html += `<div class="sides"><div class="side"><h4>Attackers</h4>${side(w.att, w.attLeader)}<div class="muted">${fmtInt(w.attLoss)} dead</div></div><div class="vs">vs</div><div class="side"><h4>Defenders</h4>${side(w.def, w.defLeader)}<div class="muted">${fmtInt(w.defLoss)} dead</div></div></div>`;
   if (w.active) {
     const sc = clamp(w.score, -100, 100);
@@ -413,7 +414,7 @@ export function chroniclePanel(app, f) {
   const items = out.map((e) => {
     const y = yearOf(e.t);
     let head = '';
-    if (y !== lastYear) { head = `<li class="yr">Year ${y}</li>`; lastYear = y; }
+    if (y !== lastYear) { head = `<li class="yr" data-year="${y}" title="Show the map in Year ${y}">Year ${y}</li>`; lastYear = y; }
     return head + eventHTML(st, e, { noYear: true });
   }).join('');
   return `<ul class="chron">${items || '<li class="muted">No events match.</li>'}</ul>${out.length >= f.limit ? '<button class="btn small more" data-more>Show older events</button>' : ''}`;
