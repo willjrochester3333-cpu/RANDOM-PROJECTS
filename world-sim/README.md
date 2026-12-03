@@ -95,6 +95,11 @@ and retreats with the seasons.
 - **Time-lapse film**: Settings → *Record a time-lapse of history* films the map from Year 1 to
   today (about half a minute, 1280×720, with the year, age and period of history) and saves it
   as a video file.
+- **Music** (Settings, off by default): composed in the browser as you listen and never the
+  same twice. The age chooses the instruments and scales (lyres and pentatonic tunes in the Iron
+  Age, harps and modes in the Middle Ages, harpsichord, piano, electric piano, then glassy bells
+  in the Space Age); the times choose the mood (drums in war, slow minor music in plague years,
+  bright keys in golden ages).
 - **Trade traffic**: little ships and caravans travel the trade routes on the live map
   (sail before the Industrial Age, steamers after). Can be switched off in Settings.
 

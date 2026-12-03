@@ -57,8 +57,9 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 00:36 named periods of history (hegemony, rivalry/three powers, plague years, dark age,
   warring states, long peace, era names) on a timeline in the History tab
 - 00:42 coin portraits for rulers and notable people; tribal lands labelled on the map
-- 00:55 the Fall: a rare far-future collapse; lost knowledge is rediscovered slowly over centuries
-- 01:10 what names mean: consistent per-language glosses for places, realms, people and the world
-- 01:35 globe view: orthographic projection of the live map, night-side city lights, pick to open
-- 02:05 news sheet: era-styled front page for any year (headline, sections, obituaries, adverts)
-- 02:25 time-lapse film of the whole history (MediaRecorder, framed on the land, captioned)
+- 00:48 the Fall: a rare far-future collapse; lost knowledge is rediscovered slowly over centuries
+- 00:52 what names mean: consistent per-language glosses for places, realms, people and the world
+- 00:57 globe view: orthographic projection of the live map, night-side city lights, pick to open
+- 01:01 news sheet: era-styled front page for any year (headline, sections, obituaries, adverts)
+- 01:03 time-lapse film of the whole history (MediaRecorder, framed on the land, captioned)
+- 01:06 generative music by age and mood (Web Audio; off by default)

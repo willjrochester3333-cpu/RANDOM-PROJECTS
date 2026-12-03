@@ -3,6 +3,7 @@ import { generateWorld, WORLD_SIZES } from '../world/generate.js';
 import { Globe } from './map/globe.js';
 import { openNewsSheet } from './news.js';
 import { recordTimelapse, canRecord } from './timelapse.js';
+import { Music } from './music.js';
 import { Simulation, createInitialState, worldFingerprint } from '../sim/sim.js';
 import { prepareRenderData } from './map/renderData.js';
 import { MapView, MAP_MODES } from './map/mapView.js';
@@ -34,7 +35,7 @@ const HELP_HTML = `<ul class="help-list">
 const AUTOSAVE_MS = 45000;
 
 function loadPrefs() {
-  const def = { theme: 'system', labels: true, routes: true, armies: true, seasons: true, traffic: true, toasts: true, toastImp: 4, powers: true, mode: 'political', helpSeen: false };
+  const def = { theme: 'system', labels: true, routes: true, armies: true, seasons: true, traffic: true, music: false, musicVol: 0.5, toasts: true, toastImp: 4, powers: true, mode: 'political', helpSeen: false };
   try { return Object.assign(def, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); }
   catch (e) { return def; }
 }
@@ -66,6 +67,11 @@ export class App {
   }
 
   get powersEnabled() { return this.prefs.powers; }
+
+  applyMusic() {
+    if (this.prefs.music) { if (!this.music) this.music = new Music(this); this.music.volume = this.prefs.musicVol; if (this.sim) this.music.start(); }
+    else if (this.music) this.music.stop();
+  }
 
   savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(this.prefs)); } catch (e) { /* ignore */ } }
 
@@ -140,6 +146,8 @@ export class App {
     // remember when the viewer last touched anything (ambient map animation pauses when idle)
     this.lastInput = performance.now();
     for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) window.addEventListener(ev, () => { this.lastInput = performance.now(); }, { passive: true });
+    const wake = () => { if (this.prefs.music && this.sim && !(this.music && this.music.on)) this.applyMusic(); };
+    window.addEventListener('pointerdown', wake, { passive: true }); window.addEventListener('keydown', wake);
     window.addEventListener('keydown', (e) => {
       if (e.target.closest('input, select, textarea')) return;
       const k = e.key;
@@ -907,6 +915,8 @@ export class App {
       <label class="chk"><input type="checkbox" data-pref="armies" ${p.armies ? 'checked' : ''}> Armies on the march</label>
       <label class="chk"><input type="checkbox" data-pref="seasons" ${p.seasons ? 'checked' : ''}> Seasons (winter snow)</label>
       <label class="chk"><input type="checkbox" data-pref="traffic" ${p.traffic ? 'checked' : ''}> Ships and caravans on trade routes</label>
+      <label class="chk"><input type="checkbox" data-pref="music" ${p.music ? 'checked' : ''}> ♪ Music, composed as you listen: it changes with the age and the times</label>
+      <label class="chk" style="padding-left:24px">Volume <input type="range" id="set-musicvol" min="0" max="1" step="0.05" value="${p.musicVol}" style="width:120px;vertical-align:middle" aria-label="Music volume"></label>
       <div style="margin:6px 0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="image">🖼 Save the map as a picture</button>${canRecord() ? '<button class="btn small" data-act="timelapse" title="A film of the whole history of the world on the map, about half a minute long">🎬 Record a time-lapse of history</button>' : ''}</div>
       <h3>Notifications</h3>
       <label class="chk"><input type="checkbox" data-pref="toasts" ${p.toasts ? 'checked' : ''}> Pop up news as it happens</label>
@@ -1031,6 +1041,7 @@ export class App {
     if (t.dataset.pref) {
       this.prefs[t.dataset.pref] = t.checked;
       this.savePrefs();
+      if (t.dataset.pref === 'music') this.applyMusic();
       if (this.map) { this.map.showLabels = this.prefs.labels; this.map.showRoutes = this.prefs.routes; this.map.showArmies = this.prefs.armies; this.map.showSeasons = this.prefs.seasons; this.map.showTraffic = this.prefs.traffic; this.map.invalidate('overlay'); }
       return;
     }
@@ -1041,6 +1052,7 @@ export class App {
       this.toast({ cat: 'world', text: `Time now flows at ${t.value} years per real day.`, loc: -1, t: 0 }, true);
     }
     if (t.id === 'set-theme') { this.prefs.theme = t.value; this.savePrefs(); this.applyTheme(); this.map && (this.map.dirty = true); }
+    if (t.id === 'set-musicvol') { this.prefs.musicVol = +t.value; this.savePrefs(); if (this.music) this.music.setVolume(this.prefs.musicVol); }
     if (t.id === 'set-toastimp') { this.prefs.toastImp = +t.value; this.savePrefs(); }
   }
 
