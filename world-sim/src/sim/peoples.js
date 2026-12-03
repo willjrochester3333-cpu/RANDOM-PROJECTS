@@ -49,6 +49,13 @@ export function yearlyFirstContact(sim) {
     }
   }
   const contacts = st.flags.contacts;
+  if (Math.floor(st.tick / TICKS_PER_YEAR) % 3 !== 0) return;
+  const majors = sim.continents.filter((c) => c.major).map((c) => c.id);
+  if (sim._contactsKnown !== Object.keys(contacts).length) {
+    sim._contactsKnown = Object.keys(contacts).length;
+    sim._contactsDone = majors.every((a) => majors.every((b) => a >= b || contacts[`${a}-${b}`] !== undefined));
+  }
+  if (sim._contactsDone) return;
   for (const id of sim.aliveNations()) {
     const n = st.nations[id];
     const naval = n.mods ? n.mods.naval : 0;

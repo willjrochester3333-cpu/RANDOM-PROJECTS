@@ -12,6 +12,15 @@ import { clamp, listJoin, fmtInt, ordinalWord } from '../core/util.js';
 // ---------------------------------------------------------------------------------------
 export function power(sim, nation) {
   if (!nation || !nation.alive) return 0;
+  if (sim._powTick !== sim.state.tick) { sim._powCache = new Map(); sim._powTick = sim.state.tick; }
+  const cached = sim._powCache.get(nation.id);
+  if (cached !== undefined) return cached;
+  const v = powerNow(sim, nation);
+  sim._powCache.set(nation.id, v);
+  return v;
+}
+
+function powerNow(sim, nation) {
   const g = GOVS[nation.gov] || GOVS.kingdom;
   let q = (nation.mods ? nation.mods.mil : 1) * resMil(nation);
   if (nation.gov === 'horde' && nation.era <= 3) q *= 1.35;
@@ -171,6 +180,7 @@ export function removeArmy(sim, id) {
   if (nat && nat.alive) nat.army += a.soldiers * 0.9;
   const gen = st.people[a.general];
   if (gen && gen.died == null) { gen.role = 'veteran'; gen.title = ''; }
+  if (sim._armyAt) { const l = sim._armyAt.get(a.prov); if (l) { const i = l.indexOf(a); if (i >= 0) l.splice(i, 1); } }
   delete st.armies[id];
 }
 
@@ -190,8 +200,12 @@ function findPath(sim, army, war, goalFn, maxDepth = 40) {
   const enemy = enemiesOf(war, army.nation);
   const nat = st.nations[army.nation];
   const naval = nat && nat.mods ? nat.mods.naval : 0;
-  const prev = new Map();
-  prev.set(army.prov, -1);
+  const P = W.length;
+  if (!sim._bfsSeen || sim._bfsSeen.length !== P) { sim._bfsSeen = new Int32Array(P); sim._bfsPrev = new Int32Array(P); sim._bfsGen = 0; }
+  const seen = sim._bfsSeen, prevA = sim._bfsPrev;
+  let gen = ++sim._bfsGen;
+  if (gen > 2e9) { seen.fill(0); sim._bfsGen = gen = 1; }
+  seen[army.prov] = gen; prevA[army.prov] = -1;
   let frontier = [army.prov];
   let depth = 0;
   const passable = (p) => {
@@ -204,20 +218,20 @@ function findPath(sim, army, war, goalFn, maxDepth = 40) {
       if (c !== army.prov && goalFn(c)) {
         const path = [];
         let x = c;
-        while (x !== army.prov && x !== -1) { path.push(x); x = prev.get(x); }
+        while (x !== army.prov && x !== -1) { path.push(x); x = prevA[x]; }
         path.reverse();
         return path;
       }
       for (const nb of W[c].nbrs) {
-        if (prev.has(nb) || !passable(nb)) continue;
-        prev.set(nb, c);
+        if (seen[nb] === gen || !passable(nb)) continue;
+        seen[nb] = gen; prevA[nb] = c;
         next.push(nb);
       }
       if (naval > 0 && W[c].coastal) {
         for (const sl of W[c].seaLinks) {
           if (sl.d > naval) break;
-          if (prev.has(sl.to) || !passable(sl.to)) continue;
-          prev.set(sl.to, c);
+          if (seen[sl.to] === gen || !passable(sl.to)) continue;
+          seen[sl.to] = gen; prevA[sl.to] = c;
           next.push(sl.to);
         }
       }
@@ -226,6 +240,30 @@ function findPath(sim, army, war, goalFn, maxDepth = 40) {
     depth++;
   }
   return null;
+}
+
+/** armies standing in a province (index rebuilt each month, kept current as armies move) */
+function armiesAt(sim, prov) {
+  return (sim._armyAt && sim._armyAt.get(prov)) || EMPTY;
+}
+const EMPTY = [];
+function indexArmies(sim) {
+  const m = new Map();
+  for (const id in sim.state.armies) {
+    const a = sim.state.armies[id];
+    let l = m.get(a.prov);
+    if (!l) { l = []; m.set(a.prov, l); }
+    l.push(a);
+  }
+  sim._armyAt = m;
+}
+function moveIndexed(sim, army, from, to) {
+  if (!sim._armyAt) return;
+  const l = sim._armyAt.get(from);
+  if (l) { const i = l.indexOf(army); if (i >= 0) l.splice(i, 1); }
+  let t = sim._armyAt.get(to);
+  if (!t) { t = []; sim._armyAt.set(to, t); }
+  t.push(army);
 }
 
 function armyStrength(sim, army, war, provId, defending) {
@@ -247,6 +285,7 @@ export function monthlyWars(sim) {
   const st = sim.state;
   const rng = sim.rng;
   // --- move armies ---
+  indexArmies(sim);
   const armies = Object.values(st.armies);
   for (const army of armies) {
     if (!st.armies[army.id]) continue;
@@ -323,7 +362,7 @@ function armyMonth(sim, army, war, nat) {
   // siege if standing in an enemy-held province
   const enemyHeld = enemy.includes(pr.owner) && !(pr.occ >= 0 && mySide.includes(pr.occ));
   const ourOccupied = mySide.includes(pr.owner) && pr.occ >= 0 && enemy.includes(pr.occ);
-  const enemyArmyHere = Object.values(st.armies).some((a) => a.prov === army.prov && a.war === war.id && enemy.includes(a.nation));
+  const enemyArmyHere = armiesAt(sim, army.prov).some((a) => a.war === war.id && enemy.includes(a.nation));
   if ((enemyHeld || ourOccupied) && !enemyArmyHere) {
     const fort = (pr.fort || 0) + (st.nations[pr.owner]?.mods?.fort || 0) * 0.5;
     const need = (2500 + pr.pop / 40) * (1 + fort * 0.6) * (ourOccupied ? 0.4 : 1);
@@ -360,16 +399,15 @@ function armyMonth(sim, army, war, nat) {
   }
 
   // choose a target
-  if (!army.path.length || army.target < 0 || rng.chance(0.15)) {
+  if (!army.path.length || army.target < 0 || rng.chance(0.08)) {
     army.target = -1;
     const goalProv = war.goal;
     // hunt weaker enemy armies nearby
     let path = null;
     const myStr = army.soldiers * (nat.mods ? nat.mods.mil : 1);
     path = findPath(sim, army, war, (p) => {
-      for (const id in st.armies) {
-        const e = st.armies[id];
-        if (e.prov === p && e.war === war.id && enemy.includes(e.nation)) {
+      for (const e of armiesAt(sim, p)) {
+        if (e.war === war.id && enemy.includes(e.nation)) {
           const en = st.nations[e.nation];
           return e.soldiers * (en && en.mods ? en.mods.mil : 1) < myStr * 0.9;
         }
@@ -410,10 +448,11 @@ function stepAlong(sim, army, nat) {
     army.moveAcc -= 1;
     army.fromProv = army.prov;
     army.prov = army.path.shift();
+    moveIndexed(sim, army, army.fromProv, army.prov);
     army.movedAt = st.tick;
     steps++;
     // stop when entering a province with enemies
-    const enemyHere = Object.values(st.armies).some((a) => a.prov === army.prov && a.war === army.war && a.nation !== army.nation && a.side !== army.side);
+    const enemyHere = armiesAt(sim, army.prov).some((a) => a.war === army.war && a.nation !== army.nation && a.side !== army.side);
     if (enemyHere) { army.moveAcc = 0; break; }
   }
 }
@@ -833,6 +872,8 @@ function maybeDeclareWar(sim, nation, nbrs) {
   }
   let best = null, bestScore = 0, bestCb = 'conquest', bestGoal = -1;
   const missing = missingStrategic(nation);
+  const border = new Set();
+  for (const p of nation.provs) for (const nb of sim.world.provinces[p].nbrs) if (st.provinces[nb].owner !== nation.id) border.add(nb);
   for (const oid of cands) {
     const o = st.nations[oid];
     if (!o || !o.alive || nation.truce[oid] || nation.allies.includes(oid) || o.overlord === nation.id || nation.vassals.includes(oid)) continue;
@@ -848,7 +889,7 @@ function maybeDeclareWar(sim, nation, nbrs) {
     // claims: provinces of our culture or formerly ours
     for (const p of o.provs) {
       const pr = st.provinces[p];
-      const adjacent = sim.world.provinces[p].nbrs.some((nb) => st.provinces[nb].owner === nation.id);
+      const adjacent = border.has(p);
       let s = (adjacent ? 2 : 0.3) * Math.sqrt(pr.pop / 1e4 + 1);
       if (pr.culture === nation.culture) s *= 2.2;
       // provinces holding a resource this age demands and we lack

@@ -421,7 +421,7 @@ export class App {
     if (target <= sim.state.tick) return;
     const behind = target - sim.state.tick;
     if (!this.catchup && behind > 24) this.startCatchup(behind);
-    const budget = this.catchup ? (this.catchup.skip ? 60 : 30) : 12;
+    const budget = this.catchup ? (this.catchup.skip ? 140 : 30) : 12;
     const t0 = performance.now();
     let n = 0;
     while (sim.state.tick < target && performance.now() - t0 < budget) { sim.step(); n++; }

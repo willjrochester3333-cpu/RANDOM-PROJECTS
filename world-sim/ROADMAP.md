@@ -42,4 +42,9 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
   family trees, tests (determinism + exact save/load continuation), long runs (6000 yrs, <10 MB),
   stress test (12 worlds, no crashes), map polish (seas, glyphs, wonders, disasters), seasons,
   ordinary lives, follow realms, cloud sync (db capability, chunked gzip), README + screenshots
+- 20:30-20:50 chronicle prose variety + articles, unions, migrations, first contact, Known World mode,
+  quality pass (epidemic tuning, importance), dark theme + a11y, Histomap, faith streams, omens,
+  history-book download, sandbox fork, strategic resources
+- (paused ~20:50-00:00: the user's usage limit; resumed on their request)
+- 00:05 sim 35% faster (army index, typed BFS, power cache); 1 year away catches up in ~23 s
 - NOTE: world-gen output must stay stable (saves regenerate the map from the seed) -> gate changes on genVersion
