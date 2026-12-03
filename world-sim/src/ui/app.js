@@ -17,7 +17,7 @@ import { cityPop } from '../sim/demography.js';
 import { ownersAt, keyframeAt } from '../sim/history.js';
 import { POWERS, applyPower } from '../sim/powers.js';
 import { worldHistoryHTML } from './narrative.js';
-import { historyPeriods } from './periods.js';
+import { historyPeriods, periodAt } from './periods.js';
 import { cloudContext, cloudList, cloudSave, cloudLoad, cloudDelete } from '../persist/cloud.js';
 
 const PREFS_KEY = 'lw:prefs';
@@ -477,7 +477,8 @@ export class App {
     const day = Math.floor(frac * DAYS_PER_MONTH) + 1;
     const txt = this.history ? `Year ${fmtInt(this.history.year)}` : `${day} ${MONTHS[month]}, Year ${fmtInt(yearOf(tick))}`;
     if (txt !== this._dateTxt) { $('#date').textContent = txt; this._dateTxt = txt; }
-    const eraTxt = ERAS[this.sim.worldEra].name;
+    let eraTxt = ERAS[this.sim.worldEra].name;
+    if (this.history) { const p = periodAt(st, this.history.year); eraTxt = p ? p.name : ''; }
     if (eraTxt !== this._eraTxt) { $('#era-badge').textContent = eraTxt; this._eraTxt = eraTxt; }
     const bar = $('#month-bar span');
     if (bar) bar.style.width = (frac * 100).toFixed(1) + '%';
@@ -1095,6 +1096,8 @@ export class App {
     tmp.innerHTML = worldHistoryHTML(this);
     const ages = [...tmp.querySelectorAll('section.age')].reverse();
     let md = `# The Chronicle of ${name}\n\n*From Year 1 to Year ${fmtInt(yearOf(st.tick))}. Written by the Living World.*\n\n`;
+    const periods = historyPeriods(st);
+    if (periods.length > 1) md += `## The periods of history\n\n${periods.map((p) => `- **${p.name}** (Year ${p.y0}–${p.y1 ?? 'today'}). ${stripMarkup(p.desc)}`).join('\n')}\n\n`;
     const eras = st.eraHistory;
     ages.forEach((sec, i) => {
       const h = sec.querySelector('h3');
