@@ -395,7 +395,7 @@ export class MapView {
       if (this.showArmies) this._drawArmies(ctx, px1, now);
       this._drawMarkers(ctx, px1, now);
     }
-    if (this.showLabels) { this._drawSeaLabels(ctx, px1); this._drawLabels(ctx, px1); }
+    if (this.showLabels) { this._drawSeaLabels(ctx, px1); this._drawLabels(ctx, px1); this._drawGeoLabels(ctx, px1); }
     this._drawFx(ctx, px1, now);
   }
 
@@ -452,6 +452,37 @@ export class MapView {
         ctx.beginPath(); ctx.moveTo(f.x, f.y + 1); ctx.lineTo(f.x, f.y + 3.2);
         ctx.strokeStyle = `rgba(60,44,30,${alpha * 0.6})`; ctx.lineWidth = 0.7 * px1; ctx.stroke();
       }
+    }
+  }
+
+  /** italic names of mountain ranges, deserts, forests and lakes, like an old atlas */
+  _drawGeoLabels(ctx, px1) {
+    const z = this.cam.zoom;
+    const terrain = this.mode === 'terrain';
+    const placed = (this._placed || []).slice();
+    const colors = { mountains: 'rgba(78,58,40,0.82)', desert: 'rgba(120,84,30,0.8)', forest: 'rgba(30,70,36,0.8)', steppe: 'rgba(96,86,40,0.78)', lake: 'rgba(30,70,110,0.85)' };
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const g of this.rd.geo) {
+      const minZ = terrain ? (g.kind === 'lake' ? 1.6 : 0.7) : (g.kind === 'mountains' || g.kind === 'desert' ? 1.5 : 2.2);
+      if (z < minZ) continue;
+      const fs = Math.min(g.size, 15 / z) ;
+      if (fs * z < 8.5) continue;
+      const c = this.worldToScreen(g.x, g.y);
+      if (c.x < -100 || c.y < -50 || c.x > this.cssW + 100 || c.y > this.cssH + 50) continue;
+      ctx.font = `italic 600 ${fs}px "EB Garamond", Georgia, serif`;
+      const w = ctx.measureText(g.name).width * z;
+      const hw = w / 2 + 4, hh = fs * z / 2 + 3;
+      if (placed.some((p) => Math.abs(p.x - c.x) < p.hw + hw && Math.abs(p.y - c.y) < p.hh + hh)) continue;
+      placed.push({ x: c.x, y: c.y, hw, hh });
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      ctx.rotate(g.ang);
+      ctx.lineWidth = 2.5 * px1;
+      ctx.strokeStyle = 'rgba(255,250,238,0.55)';
+      ctx.strokeText(g.name, 0, 0);
+      ctx.fillStyle = colors[g.kind];
+      ctx.fillText(g.name, 0, 0);
+      ctx.restore();
     }
   }
 
@@ -692,6 +723,7 @@ export class MapView {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const political = this.mode === 'political' || this.mode === 'diplomacy' || this.mode === 'terrain' || this.history;
+    this._placed = placed;
     for (const l of this.labels) {
       const pxSize = l.size * z;
       if (pxSize < (political ? 7.5 : 9)) continue;

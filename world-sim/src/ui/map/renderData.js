@@ -109,7 +109,7 @@ export function prepareRenderData(world) {
   mountains.sort((a, b) => a.y - b.y);
   forests.sort((a, b) => a.y - b.y);
 
-  return { L, cr, cg, cb, shade, lake, polys, rivers, mountains, forests, seas: nameSeas(world) };
+  return { L, cr, cg, cb, shade, lake, polys, rivers, mountains, forests, seas: nameSeas(world), geo: nameFeatures(world) };
 }
 
 /** Find the great bodies of water and give them names (deterministic from the seed). */
@@ -179,4 +179,48 @@ function buildRivers(world) {
   }
   // also connect rivers draining *out of* lakes
   return lines;
+}
+
+/** Name the great natural features: mountain ranges, deserts, forests, lakes (deterministic). */
+function nameFeatures(world) {
+  const { mesh, biome, hydro } = world;
+  const { n, px, py, nStart, nbrs } = mesh;
+  const rng = new RNG('features:' + world.seed);
+  const lang = makeLanguage(rng);
+  const kinds = [
+    { kind: 'mountains', test: (b) => b === BIOME.mountain || b === BIOME.alpine, min: 14, forms: (w) => [`The ${w} Mountains`, `The ${w} Range`, `The ${w} Peaks`] },
+    { kind: 'desert', test: (b) => b === BIOME.desert || b === BIOME.colddesert, min: 22, forms: (w) => [`The ${w} Desert`, `The ${w} Wastes`, `The Sands of ${w}`] },
+    { kind: 'forest', test: (b) => b === BIOME.forest || b === BIOME.taiga || b === BIOME.jungle || b === BIOME.wetforest, min: 20, forms: (w) => [`The ${w} Forest`, `The ${w} Woods`, `The ${w} Wildwood`] },
+    { kind: 'steppe', test: (b) => b === BIOME.steppe, min: 22, forms: (w) => [`The ${w} Steppe`, `The ${w} Plains`] },
+    { kind: 'lake', test: (b, i) => hydro.isLake[i] === 1, min: 4, forms: (w) => [`Lake ${w}`] },
+  ];
+  const seen = new Uint8Array(n);
+  const out = [];
+  for (const K of kinds) {
+    seen.fill(0);
+    for (let i = 0; i < n; i++) {
+      if (seen[i] || !K.test(biome[i], i)) continue;
+      const comp = [i];
+      seen[i] = 1;
+      for (let h = 0; h < comp.length; h++) {
+        const c = comp[h];
+        for (let k = nStart[c]; k < nStart[c + 1]; k++) { const j = nbrs[k]; if (!seen[j] && K.test(biome[j], j)) { seen[j] = 1; comp.push(j); } }
+      }
+      if (comp.length < K.min) continue;
+      let sx = 0, sy = 0;
+      for (const c of comp) { sx += px[c]; sy += py[c]; }
+      const cx = sx / comp.length, cy = sy / comp.length;
+      let sxx = 0, syy = 0, sxy = 0;
+      for (const c of comp) { const dx = px[c] - cx, dy = py[c] - cy; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+      const ang = Math.max(-0.6, Math.min(0.6, 0.5 * Math.atan2(2 * sxy, sxx - syy)));
+      // put the label on the feature cell nearest the centre
+      let best = comp[0], bd = Infinity;
+      for (const c of comp) { const d = (px[c] - cx) ** 2 + (py[c] - cy) ** 2; if (d < bd) { bd = d; best = c; } }
+      const word = makeWord(lang, rng, 2, 3);
+      const forms = K.forms(word);
+      out.push({ kind: K.kind, name: forms[Math.floor(rng.next() * forms.length)], x: px[best], y: py[best], ang: K.kind === 'lake' ? 0 : ang, size: Math.min(20, 7 + Math.sqrt(comp.length) * 1.1), cells: comp.length });
+    }
+  }
+  out.sort((a, b) => b.cells - a.cells);
+  return out;
 }

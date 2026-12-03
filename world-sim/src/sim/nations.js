@@ -133,7 +133,8 @@ export function createNation(sim, o) {
     if (dyn) dyn.founder = r.id;
     crown(sim, nation, r, 'found');
   }
-  nation.army = Math.round(nationPop(sim, nation) * 0.015);
+  nation.pop = nationPop(sim, nation);
+  nation.army = Math.round(nation.pop * 0.015);
   return nation;
 }
 
@@ -381,13 +382,15 @@ export function yearlyNation(sim, nation) {
 export function ensureUniqueName(sim, nation) {
   const st = sim.state;
   const taken = (nm) => sim.aliveNations().some((id) => id !== nation.id && st.nations[id].name === nm);
-  if (!taken(nation.name)) return;
+  const rootTaken = (r) => sim.aliveNations().some((id) => id !== nation.id && st.nations[id].root === r);
+  if (!taken(nation.name) && !rootTaken(nation.root)) return;
   const cul = st.cultures[nation.culture];
   const cap = st.provinces[nation.capital];
-  if (cap && cap.name !== nation.root) {
+  if (cap && cap.name !== nation.root && !rootTaken(cap.name)) {
     const alt = nationName(sim, nation.gov, cap.name, cul.lang, adjective(cap.name, cul.lang));
     if (!taken(alt)) { nation.root = cap.name; nation.adj = adjective(cap.name, cul.lang); nation.name = alt; return; }
   }
+  if (!taken(nation.name)) return;
   const W = sim.world;
   const wp = W.provinces[nation.capital];
   const dir = wp.cy < W.H * 0.4 ? 'Northern' : wp.cy > W.H * 0.6 ? 'Southern' : wp.cx < W.W * 0.5 ? 'Western' : 'Eastern';
