@@ -376,3 +376,5 @@ button { font: inherit; color: inherit; }
 .find input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; }
 .find-res { margin: 6px 0 0; max-height: 46vh; overflow: auto; }
 .find-res li { padding: 3px 0; }
+.list.wonders li { margin-bottom: 6px; }
+.lost-wonders summary { cursor: pointer; color: var(--ink-2); font-size: 13px; margin: 6px 0; }

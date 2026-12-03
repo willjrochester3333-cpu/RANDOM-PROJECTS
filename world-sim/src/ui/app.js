@@ -816,6 +816,18 @@ export class App {
     if (longest) html += `<div class="kv"><span class="k">Longest reign</span><span class="v">${link('p', longest.id, longest.title + ' ' + longest.name)} — ${Math.round((longest.reignEnd - longest.reignStart) / 12)} years</span></div>`;
     html += `<div class="kv"><span class="k">Chronicle</span><span class="v">${fmtInt(st.events.length)} entries kept · ${fmtInt(wars.length)} wars remembered · ${Object.keys(st.religions).length} faiths · ${Object.keys(st.cultures).length} peoples</span></div>`;
     html += `<h3>Most famous people</h3><ol class="list">${famous.map((p) => `<li>${link('p', p.id, (p.title ? p.title + ' ' : '') + p.name + (p.epithet ? ' ' + p.epithet : ''))} <span class="muted">${p.great || (p.titles[0] ? p.titles[0].t : '')}</span></li>`).join('')}</ol>`;
+    // wonders of the world: the seven oldest still standing are "the Seven Wonders"
+    const wonders = Object.values(st.wonders);
+    if (wonders.length) {
+      const standing = wonders.filter((w) => !w.destroyed).sort((a, b) => a.built - b.built);
+      const lost = wonders.filter((w) => w.destroyed).sort((a, b) => b.destroyed - a.destroyed);
+      const where = (w) => { const pr = st.provinces[w.prov]; const o = pr && pr.owner >= 0 ? st.nations[pr.owner] : null; return `${pr ? link('v', w.prov, pr.name) : '?'}${o ? ` <span class="muted">(${esc(o.name)})</span>` : ''}`; };
+      const by = (w) => (w.by != null && st.people[w.by] ? ` by ${link('p', w.by, st.people[w.by].name)}` : '');
+      html += `<h3>Wonders of the world</h3>`;
+      if (standing.length >= 7) html += `<p class="muted" style="font-size:12px;margin-top:-2px">★ The Seven Wonders: the seven oldest that still stand.</p>`;
+      html += `<ol class="list wonders">${standing.slice(0, 30).map((w, i) => `<li>${i < 7 && standing.length >= 7 ? '★ ' : ''}<b>${esc(w.name)}</b> <span class="muted">Y${yearOf(w.built)}</span><br><span style="font-size:12.5px">at ${where(w)}${by(w)}</span></li>`).join('')}</ol>`;
+      if (lost.length) html += `<details class="lost-wonders"><summary>Lost wonders (${lost.length})</summary><ul class="list">${lost.slice(0, 40).map((w) => `<li><span class="muted">${esc(w.name)}</span> <span class="muted">· built Y${yearOf(w.built)}, destroyed Y${yearOf(w.destroyed)}</span></li>`).join('')}</ul></details>`;
+    }
     this._chartTop = top.map((n, i) => ({ id: n.id, color: colors[i] }));
     return html;
   }
