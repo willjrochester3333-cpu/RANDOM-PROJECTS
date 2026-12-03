@@ -17,6 +17,20 @@ import { dynastyTreeHTML } from './narrative.js';
 import { ordinaryLives } from './lives.js';
 import { familySaga } from './saga.js';
 import { historyPeriods } from './periods.js';
+import { coinSVG } from './coins.js';
+
+/** world era around a moment (people are drawn as they would have looked in their prime) */
+function eraAround(st, tick) {
+  let e = 0;
+  for (const h of st.eraHistory) if (h.tick <= tick && h.era > e) e = h.era;
+  return e;
+}
+function personCoin(st, p, size) {
+  if (!p) return '';
+  const t = p.titles && p.titles.length ? p.titles[p.titles.length - 1] : null;
+  const n = st.nations[t ? t.nation : p.nation];
+  return coinSVG(p, n, eraAround(st, Math.min(st.tick, p.born + 35 * 12)), size);
+}
 
 export const CATS = {
   war: { name: 'War', icon: '⚔' },
@@ -229,7 +243,7 @@ function nationView(app, n) {
     <div class="ins-sub">${n.alive ? `${age} years old` : `Fell in Year ${yearOf(n.fell)} after ${age} years`}${n.parent && st.nations[n.parent] ? ` · split from ${nationLink(st, n.parent, false)}` : ''}</div></div></div>`;
   if (n.alive) {
     html += `<div class="stats">${stat('People', fmtPop(n.pop))}${stat('Provinces', n.provs.length)}${stat('Army', fmtPop(n.army + Object.values(st.armies).filter((a) => a.nation === n.id).reduce((s, a) => s + a.soldiers, 0)))}${stat('Stability', Math.round(n.stability), n.stability < 30 ? 'hot' : '')}</div>`;
-    html += row('Ruler', ruler ? `${personLink(st, ruler.id, true)} <span class="muted">age ${ageOf(sim, ruler)}, since Y${yearOf(n.rulerSince)}</span>` : '<span class="muted">interregnum</span>');
+    html += row('Ruler', ruler ? `<span class="coin-inline">${personCoin(st, ruler, 26)}</span>${personLink(st, ruler.id, true)} <span class="muted">age ${ageOf(sim, ruler)}, since Y${yearOf(n.rulerSince)}</span>` : '<span class="muted">interregnum</span>');
     if (heir) html += row('Heir', `${personLink(st, heir.id)} <span class="muted">age ${ageOf(sim, heir)}</span>`);
     if (n.dynasty && st.dynasties[n.dynasty]) html += row('Dynasty', link('y', n.dynasty, 'House ' + st.dynasties[n.dynasty].name));
     html += row('Capital', provLink(st, n.capital));
@@ -265,7 +279,7 @@ function nationView(app, n) {
     return tb - ta;
   }).slice(0, 14);
   if (rulers.length) {
-    html += `<h3>Rulers</h3><ol class="list rulers">${rulers.map((p) => { const t = p.titles.filter((x) => x.nation === n.id).pop(); return `<li>${personLink(st, p.id, true)} <span class="muted">${yspan(t.from, t.to)}</span></li>`; }).join('')}</ol>`;
+    html += `<h3>Rulers</h3><ol class="list rulers">${rulers.map((p) => { const t = p.titles.filter((x) => x.nation === n.id).pop(); return `<li><span class="coin-inline">${personCoin(st, p, 22)}</span>${personLink(st, p.id, true)} <span class="muted">${yspan(t.from, t.to)}</span></li>`; }).join('')}</ol>`;
   }
   const hist = n.hist.map((id) => st.events.find((e) => e.id === id)).filter(Boolean).slice(-25).reverse();
   if (hist.length) html += `<h3>Chronicle of ${esc(n.name)}</h3><ul class="chron">${hist.map((e) => eventHTML(st, e)).join('')}</ul>`;
@@ -281,7 +295,7 @@ function personView(app, p) {
   const age = alive ? ageOf(sim, p) : Math.floor((p.died - p.born) / TICKS_PER_YEAR);
   const role = p.great ? { prophet: 'Prophet', scholar: 'Scholar', inventor: 'Inventor', artist: 'Artist', architect: 'Architect', explorer: 'Explorer', philosopher: 'Philosopher', reformer: 'Reformer' }[p.great] || 'Great figure' : { ruler: 'Ruler', heir: 'Heir', consort: 'Consort', child: 'Royal child', general: 'General', veteran: 'General (retired)', noble: 'Noble', deposed: 'Deposed ruler', former: 'Former leader' }[p.role] || 'Notable';
   const cause = { old_age: 'old age', illness: 'illness', plague: 'plague', battle: 'killed in battle', assassinated: 'assassinated', executed: 'executed', accident: 'an accident', childbirth: 'childbirth', disaster: 'a disaster', deposed: 'in exile' }[p.cause] || p.cause;
-  let html = `<div class="ins-head"><div class="ins-kicker">${role}${p.gender === 'f' ? ' · woman' : ' · man'}</div><h2>${esc(personTitleName(p))}</h2>
+  let html = `<div class="ins-head person-head"><div class="coin-wrap">${personCoin(st, p, 78)}</div><div class="ins-kicker">${role}${p.gender === 'f' ? ' · woman' : ' · man'}</div><h2>${esc(personTitleName(p))}</h2>
     <div class="ins-sub">${alive ? `Age ${age}, born Year ${yearOf(p.born)}` : `Year ${yearOf(p.born)} – ${yearOf(p.died)} (aged ${age}), died of ${esc(cause)}`}</div></div>`;
   if (p.nation >= 0 && st.nations[p.nation]) html += row('Realm', nationLink(st, p.nation));
   if (p.birthplace >= 0) html += row('Born in', provLink(st, p.birthplace));

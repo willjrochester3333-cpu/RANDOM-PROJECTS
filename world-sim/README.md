@@ -69,6 +69,9 @@ and retreats with the seasons.
 - **A family through the ages**: from any province, follow one ordinary family from parent to
   child since the first years of the world. Each life is shaped by what really happened there:
   battles fought nearby, the realm's wars, plagues, famines, conquests and conversions.
+- **Coin portraits**: every ruler and notable person has a profile struck on a coin (gold for
+  empires, silver for kingdoms, bronze otherwise) with a crown, laurel, helmet, mitre or feather
+  that fits their role, realm and age.
 - **Periods of history**: the History tab names the ages of your world from what actually
   happened (a hegemony, a rivalry of great powers, plague years, a dark age, warring states, a
   long peace) on a coloured timeline; click a period to see the map at that time.

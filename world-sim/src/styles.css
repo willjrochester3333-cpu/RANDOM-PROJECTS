@@ -391,3 +391,8 @@ button { font: inherit; color: inherit; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--link); cursor: pointer; text-align: left; }
 .linkish:hover { text-decoration: underline; }
 .period-now { border-left: 4px solid var(--pc); padding: 7px 10px; background: var(--surface-2); border-radius: 0 6px 6px 0; font-size: 13px; line-height: 1.45; margin: 10px 0; }
+
+/* coin portraits */
+.person-head .coin-wrap { float: right; margin: 0 0 6px 10px; filter: drop-shadow(0 2px 3px rgba(40, 25, 5, 0.3)); }
+.coin-inline { display: inline-block; vertical-align: middle; margin-right: 6px; line-height: 0; }
+.coin-inline .coin { filter: drop-shadow(0 1px 1px rgba(40, 25, 5, 0.3)); }
