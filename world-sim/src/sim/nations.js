@@ -291,6 +291,13 @@ export function yearlyNation(sim, nation) {
   nation.pop = nationPop(sim, nation);
   updateResources(sim, nation);
   if (nation.pop > nation.peakPop) nation.peakPop = nation.pop;
+  const yNow = yearOf(st.tick);
+  if (!nation.series) nation.series = [];
+  const lastS = nation.series[nation.series.length - 1];
+  if (!lastS || yNow - lastS[0] >= 5) {
+    nation.series.push([yNow, Math.round(nation.pop), nation.provs.length]);
+    if (nation.series.length > 360) nation.series = nation.series.filter((_, i) => i % 2 === 0 || i === nation.series.length - 1);
+  }
   const cap = adminCapacity(sim, nation);
   const n = nation.provs.length;
   const over = Math.max(0, (n - cap) / cap);

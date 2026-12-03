@@ -750,6 +750,18 @@ export class App {
     if (!force) body.scrollTop = scroll; else if (this._lastTabRendered !== this.tab + JSON.stringify(this.nav[this.nav.length - 1] || '')) body.scrollTop = 0; else body.scrollTop = scroll;
     this._lastTabRendered = this.tab + JSON.stringify(this.nav[this.nav.length - 1] || '');
     if (this.tab === 'stats') this.drawCharts();
+    const cn = $('#ch-nation');
+    if (cn) {
+      const n = this.sim.state.nations[+cn.dataset.nid];
+      if (n && n.series) {
+        const maxPop = Math.max(1, ...n.series.map((r) => r[1]));
+        const maxProv = Math.max(1, ...n.series.map((r) => r[2]));
+        lineChart(cn, [
+          { values: n.series.map((r) => [r[0], r[1]]), color: '#9c3d1f', fill: 'rgba(156,61,31,0.12)' },
+          { values: n.series.map((r) => [r[0], (r[2] / maxProv) * maxPop]), color: '#3f6c8f', width: 1.4 },
+        ], {});
+      }
+    }
   }
 
   chronicleHTML() {
@@ -908,6 +920,8 @@ export class App {
       return;
     }
     if (t.closest('[data-close-help]')) { this.prefs.helpSeen = true; this.savePrefs(); this.refreshPanel(true); return; }
+    const pk = t.closest('[data-peak-year]');
+    if (pk) { this.showHistory(+pk.dataset.peakYear); this.map.selected = { kind: 'n', id: +pk.dataset.peakNation }; this.map.invalidate('all'); this.map.fitWorld(); return; }
     const fc = t.closest('[data-chron-nation]');
     if (fc) { this.chron.nation = +fc.dataset.chronNation; this.chron.minImp = 1; this.chron.limit = 300; this.setTab('chronicle'); return; }
     const mm = t.closest('[data-mapmode]');

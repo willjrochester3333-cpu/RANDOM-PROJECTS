@@ -220,6 +220,11 @@ function nationView(app, n) {
     html += row('Fate', esc({ conquest: 'Conquered', collapse: 'Collapsed', union: 'United with another realm', rebellion: 'Overthrown', extinct: 'Faded away' }[n.fellReason] || 'Fell'));
     if (cul) html += row('People', `${swatch(cul.color)}${link('c', cul.id, cul.name)}`);
   }
+  if (n.series && n.series.length >= 3) {
+    const peakY = n.peakTick != null ? yearOf(n.peakTick) : null;
+    html += `<h3>Rise and fall</h3><canvas class="chart" id="ch-nation" data-nid="${n.id}"></canvas><div class="chart-legend"><span><span class="sw" style="background:#9c3d1f"></span>people</span><span><span class="sw" style="background:#3f6c8f"></span>provinces</span></div>`;
+    if (peakY && (!n.alive || yearOf(st.tick) - peakY > 20)) html += `<div class="ins-actions"><button class="btn small" data-peak-year="${peakY}" data-peak-nation="${n.id}">🗺 Show it at its height (Year ${peakY})</button></div>`;
+  }
   if (n.nameHistory && n.nameHistory.length) html += row('Formerly', n.nameHistory.slice(-4).map((x) => `${esc(x.name)} <span class="muted">(to Y${yearOf(x.until)})</span>`).join(', '));
   // rulers
   const rulers = Object.values(st.people).filter((p) => p.titles.some((t) => t.nation === n.id)).sort((a, b) => {

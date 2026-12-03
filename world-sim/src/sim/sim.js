@@ -177,6 +177,7 @@ export class Simulation {
       n.regnalNames = {};
       n.nameHistory = n.nameHistory.slice(-4);
       delete n.mods;
+      if (n.series && n.series.length > 60) { const k = Math.ceil(n.series.length / 60); n.series = n.series.filter((_, i) => i % k === 0 || i === n.series.length - 1); }
     }
     const oldWar = st.tick - 300 * TICKS_PER_YEAR;
     const ended = [];
