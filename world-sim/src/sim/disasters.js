@@ -44,12 +44,12 @@ export function monthlyDisasters(sim) {
   const W = sim.world.provinces;
   const era = sim.worldEra;
   // earthquakes along fault lines
-  if (rng.chance(0.012)) {
+  if (rng.chance(0.018)) {
     const cands = sim.tectonicProvs;
     if (cands.length) {
       const id = rng.weighted(cands, (p) => W[p].tectonic + 0.05);
       const pr = st.provinces[id];
-      const mag = clamp(5.5 + rng.next() * 3.4 * (0.5 + W[id].tectonic), 5, 9.5);
+      const mag = clamp(5.8 - Math.log10(1 - rng.next() * 0.9999) * (0.75 + 0.5 * W[id].tectonic), 5, 9.5);
       const sev = Math.pow((mag - 5) / 4.5, 2);
       if (pr.pop > 1000 && mag > 6.3) {
         let dead = hitProvince(sim, pr, 0.08 * sev * (era >= 8 ? 0.2 : 1), 0.25 * sev);
@@ -103,7 +103,7 @@ export function monthlyDisasters(sim) {
       const months = rng.int(14, 48);
       for (const id of region) st.provinces[id].drought = Math.max(st.provinces[id].drought, months);
       const owner = st.nations[center.owner];
-      logEvent(sim, 'disaster', 3, `A great drought began around ${L.v(center)}${owner ? ` in ${L.nt(owner)}` : ''}; the rains failed for ${Math.round(months / 12)} years.`, { nations: owner ? [owner.id] : [], loc: center.id });
+      logEvent(sim, 'disaster', 3, `A great drought began around ${L.v(center)}${owner ? ` in ${L.nt(owner)}` : ''}; the rains failed for ${Math.round(months / 12) <= 1 ? 'a year' : Math.round(months / 12) + ' years'}.`, { nations: owner ? [owner.id] : [], loc: center.id });
     }
   }
   // tropical storms

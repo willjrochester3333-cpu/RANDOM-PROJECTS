@@ -7,7 +7,7 @@ import { esc } from './dom.js';
 import { yearOf } from '../sim/core.js';
 import { TRAITS } from '../sim/data.js';
 
-const JOBS = [
+export const JOBS = [
   /* 0 Iron */ ['farmer', 'farmer', 'herder', 'potter', 'smith', 'weaver', 'fisher', 'hunter', 'temple servant', 'trader', 'spearman'],
   /* 1 Classical */ ['farmer', 'farmer', 'scribe', 'mason', 'merchant', 'sailor', 'soldier', 'olive-presser', 'smith', 'potter', 'shepherd'],
   /* 2 Faith */ ['farmer', 'farmer', 'monk', 'miller', 'shepherd', 'pilgrim', 'man-at-arms', 'weaver', 'carpenter', 'fisher'],
@@ -21,7 +21,7 @@ const JOBS = [
   /* 10 Space */ ['orbital technician', 'gene-farmer', 'teacher', 'robot mechanic', 'doctor', 'climate engineer', 'artist', 'shuttle pilot', 'data-gardener'],
 ];
 
-function cropsFor(wp) {
+export function cropsFor(wp) {
   const b = wp.mainBiome;
   if (wp.river >= 2 && (b === BIOME.desert || b === BIOME.colddesert)) return 'dates and barley along the river';
   if (b === BIOME.desert || b === BIOME.colddesert) return 'a few goats at a desert well';

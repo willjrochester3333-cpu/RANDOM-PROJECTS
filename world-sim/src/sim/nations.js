@@ -4,7 +4,7 @@ import { newId, L, logEvent, TICKS_PER_YEAR, yearOf, rulerTitle, vary, needsArti
 import { GOVS, TECHS, ERAS } from './data.js';
 import { nationName, adjective, landName, placeName } from './naming.js';
 import { createPerson, createDynasty, crown, killPerson, traitSum, traitMult, hasTrait, addDeed, newRulerFromNobility } from './people.js';
-import { clamp, hsl2rgb } from '../core/util.js';
+import { clamp, hsl2rgb, listJoin } from '../core/util.js';
 import { recomputeMods, inheritTechs } from './tech.js';
 import { updateResources } from './resources.js';
 
@@ -423,7 +423,11 @@ function rename(sim, nation, newGov, reasonText, imp = 3) {
   }
   sim.nameVersion++;
   const oldRef = (needsArticle(old) ? 'the ' : '') + old;
-  if (reasonText) logEvent(sim, 'politics', imp, reasonText.replace('{OLD}', oldRef).replace('the {NEW}', L.nt(nation)).replace('{NEW}', L.nt(nation)), { nations: [nation.id], loc: nation.capital });
+  // a bare name ("Graegau") reads better as "the kingdom of Graegau" when it is first proclaimed
+  const bare = !needsArticle(nation.name);
+  const noun = newGov === 'kingdom' || newGov === 'constitutional' ? 'kingdom' : (GOVS[newGov] ? GOVS[newGov].name.toLowerCase() : 'realm');
+  const newRef = bare ? `the ${noun} of ${L.n(nation)}` : L.nt(nation);
+  if (reasonText) logEvent(sim, 'politics', imp, reasonText.replace('{OLD}', oldRef).replace('the {NEW}', newRef).replace('{NEW}', L.nt(nation)), { nations: [nation.id], loc: nation.capital });
 }
 
 function evolveGovernment(sim, nation) {
@@ -740,7 +744,7 @@ export function collapseNation(sim, nation) {
   nation.stability = 35;
   nation.overext = 0;
   logEvent(sim, 'politics', nation.peakProvs >= 20 ? 5 : 4,
-    `${L.ntc(nation)} collapsed! ${created.map((c) => L.n(c)).join(', ')} broke away from the old realm.`, { nations: [nation.id, ...created.map((c) => c.id)], loc: nation.capital });
+    `${L.ntc(nation)} collapsed! ${created.length ? `${listJoin(created.map((c) => L.nt(c)))} broke away from the old realm.` : 'Its lands fell into chaos.'}`, { nations: [nation.id, ...created.map((c) => c.id)], loc: nation.capital });
 }
 
 export { yearOf, ERAS };

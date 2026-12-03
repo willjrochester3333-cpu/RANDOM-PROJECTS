@@ -15,6 +15,7 @@ import { RNG } from '../core/rng.js';
 import { personName, placeName } from '../lang/language.js';
 import { dynastyTreeHTML } from './narrative.js';
 import { ordinaryLives } from './lives.js';
+import { familySaga } from './saga.js';
 
 export const CATS = {
   war: { name: 'War', icon: '⚔' },
@@ -140,6 +141,7 @@ export function inspector(app, kind, id) {
     case 'c': return cultureView(app, st.cultures[id]);
     case 'y': return dynastyView(app, st.dynasties[id]);
     case 't': return techView(app, +id);
+    case 'f': return sagaView(app, +id);
     default: return '<p class="muted">Nothing selected.</p>';
   }
 }
@@ -178,6 +180,7 @@ function provinceView(app, pr) {
   }
   const lives = ordinaryLives(sim, app.world, pr.id, 2);
   if (lives) html += `<h3>Ordinary lives</h3><div class="lives">${lives}</div>`;
+  if (pr.pop >= 50) html += `<div class="ins-actions"><button class="btn small" data-saga="${pr.id}" data-saga-k="0">👪 Follow a family of ${esc(pr.name)} through the ages</button></div>`;
   const evs = st.events.filter((e) => e.loc === pr.id).slice(-15).reverse();
   if (evs.length) html += `<h3>History of ${esc(pr.name)}</h3><ul class="chron">${evs.map((e) => eventHTML(st, e)).join('')}</ul>`;
   if (app.powersEnabled) html += `<div class="ins-actions"><button class="btn small" data-power-target="${pr.id}">✦ Use a divine power here</button></div>`;
@@ -267,6 +270,20 @@ function personView(app, p) {
   if (p.children.length) fam.push(`Children: ${p.children.map((c) => personLink(st, c)).join(', ')}`);
   if (fam.length) html += `<h3>Family</h3><p>${fam.join('<br>')}</p>`;
   if (p.deeds.length) html += `<h3>Deeds</h3><ul class="deeds">${p.deeds.map((d) => `<li>${markup(d)}</li>`).join('')}</ul>`;
+  return html;
+}
+
+function sagaView(app, id) {
+  const st = app.sim.state;
+  const provId = Math.floor(id / 100), k = id % 100;
+  const s = familySaga(app.sim, app.world, provId, k, app.sagaShow || 8);
+  if (!s) return lost();
+  let html = `<div class="ins-head"><div class="ins-kicker">A family through the ages</div><h2>The ${esc(s.family)} family</h2>
+    <div class="ins-sub">of ${provLink(st, provId)} · ${s.total} generations since the first years of the world</div></div>`;
+  html += `<p class="muted" style="font-size:12.5px">Ordinary people, followed from parent to child. Their lives are shaped by what really happened here: the battles, plagues, famines and conquests in the chronicle.</p>`;
+  if (s.shownFrom > 0) html += `<div class="ins-actions"><button class="btn small" data-saga-more="${id}">↑ Show ${Math.min(12, s.shownFrom)} earlier generation${Math.min(12, s.shownFrom) === 1 ? '' : 's'}</button></div>`;
+  html += `<ol class="saga">${s.gens.map((g) => `<li class="${g.alive ? 'alive' : ''}"><div class="saga-y">${g.years}</div><div class="saga-b"><b>${esc(g.name)}</b> <span class="muted">· ${esc(g.job)}${g.alive ? ' · living' : ''}</span><p>${markup(g.html)}</p></div></li>`).join('')}</ol>`;
+  html += `<div class="ins-actions"><button class="btn small" data-saga="${provId}" data-saga-k="${(k + 1) % 100}">👪 Follow another family of ${esc(s.prov.name)}</button></div>`;
   return html;
 }
 

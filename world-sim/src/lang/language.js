@@ -169,7 +169,8 @@ export function adjective(root, lang) {
   let r = root;
   const suf = lang ? lang.adj : 'ian';
   if (/[aeiouy]$/i.test(r) && /^[aeiouy]/.test(suf)) r = r.slice(0, -1);
-  if (/(ia|ic|ese|ish)$/i.test(root) && root.length > 5) return root;
+  if (/ia$/i.test(root) && root.length > 4) return root + 'n';
+  if (/(ic|ese|ish)$/i.test(root) && root.length > 5) return root;
   return capitalize(cleanup((r + suf).toLowerCase()));
 }
 

@@ -706,6 +706,7 @@ export class App {
     else if (kind === 'w') { this.map.selected = { kind, id }; const w = st.wars[id]; if (w) focus = w.goal >= 0 ? w.goal : (st.nations[w.defLeader] ? st.nations[w.defLeader].capital : -1); }
     else if (kind === 'd') { const d = st.diseases[id]; if (d) focus = d.origin; }
     else if (kind === 'p') { const p = st.people[id]; if (p && p.birthplace >= 0) focus = p.birthplace; }
+    else if (kind === 'f') { const pid = Math.floor(id / 100); if (st.provinces[pid]) { this.map.selected = { kind: 'v', id: pid }; focus = pid; } }
     if (this.map.mode === 'diplomacy' || this.map.mode === 'known' || kind === 'v' || kind === 'n') { this.map.invalidate('overlay'); this.renderLegend(); }
     this.map.dirty = true;
     if (focus >= 0 && !opts.noCenter) {
@@ -924,6 +925,10 @@ export class App {
       return;
     }
     if (t.closest('[data-close-help]')) { this.prefs.helpSeen = true; this.savePrefs(); this.refreshPanel(true); return; }
+    const sg = t.closest('[data-saga]');
+    if (sg) { this.sagaShow = 8; this.navigate('f', +sg.dataset.saga * 100 + (+sg.dataset.sagaK || 0), { noCenter: true }); return; }
+    const sm = t.closest('[data-saga-more]');
+    if (sm) { this.sagaShow = (this.sagaShow || 8) + 12; this.refreshPanel(true); $('#panel-body').scrollTop = 0; return; }
     const yh = t.closest('li.yr[data-year]');
     if (yh) { this.showHistory(+yh.dataset.year); return; }
     const pk = t.closest('[data-peak-year]');
