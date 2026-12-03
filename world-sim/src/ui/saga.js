@@ -39,7 +39,7 @@ const relRef = (r) => (r ? `${faithArticle(r.name) ? 'the ' : ''}[[r:${r.id}|${e
 
 function worldEraAt(st, tick) {
   let e = 0;
-  for (const h of st.eraHistory) if (h.tick <= tick && h.era > e) e = h.era;
+  for (const h of st.eraHistory) if (h.tick <= tick) e = h.era;
   return e;
 }
 

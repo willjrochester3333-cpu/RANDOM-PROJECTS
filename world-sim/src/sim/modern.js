@@ -1,8 +1,9 @@
 // Late-history and special events: steppe hordes, space-age milestones, great wars, nuclear weapons.
 import { L, logEvent, TICKS_PER_YEAR, newId } from './core.js';
 import { createPerson, addDeed, killPerson } from './people.js';
-import { createNation, setOwner } from './nations.js';
-import { inheritTechs } from './tech.js';
+import { createNation, setOwner, collapseNation } from './nations.js';
+import { inheritTechs, recomputeMods } from './tech.js';
+import { TECHS, ERAS } from './data.js';
 import { declareWar, endWar, atWarWith, power } from './war.js';
 import { makeWord } from '../lang/language.js';
 import { clamp, fmtPop, ordinalWord } from '../core/util.js';
@@ -289,4 +290,76 @@ export function yearlyOmens(sim) {
     const games = era >= 6 ? 'the World Games' : `the Great Games of ${cap.name}`;
     logEvent(sim, 'culture', 2, `${L.nt(n)} held ${games}: athletes and poets came from every land, and for a season old enemies feasted together.`, { nations: [n.id], loc: n.capital, k: 'games' });
   }
+}
+
+// ---------------------------------------------------------------------------------------
+/**
+ * The Fall: very rarely, long after the world has reached its highest ages, the global order
+ * unravels — nuclear war, a broken climate, a pandemic or a cascade of failures. Most people die,
+ * empires shatter and centuries of knowledge are lost; the survivors must find it again.
+ * Keeps very old worlds from standing still.
+ */
+export function yearlyFall(sim) {
+  const st = sim.state;
+  const rng = sim.rng;
+  const f = st.flags;
+  if (sim.worldEra < 9) return;
+  if (!f.highSince || (f.lastFall && f.highSince < f.lastFall)) f.highSince = st.tick;
+  const years = (st.tick - f.highSince) / TICKS_PER_YEAR;
+  if (years < 250) return;
+  let p = 0.0014;
+  if (f.nukesUsed) p *= 1 + Math.min(3, f.nukesUsed / 4);
+  if (st.climate.anomaly > 1.2) p *= 1.8;
+  if (!rng.chance(p)) return;
+
+  const causes = ['pandemic', 'unraveling'];
+  if (f.nukesUsed || sim.activeWars.size > 2) causes.push('nuclear', 'nuclear');
+  if (st.climate.anomaly > 0.8) causes.push('climate', 'climate');
+  const cause = rng.pick(causes);
+  const target = rng.int(2, 5); // the age the survivors fall back to
+  f.lastFall = st.tick;
+  f.falls = (f.falls || 0) + 1;
+  st.lostTech = st.lostTech || {};
+  // people
+  const loss = { nuclear: 0.62, climate: 0.5, pandemic: 0.45, unraveling: 0.48 }[cause];
+  let dead = 0, before = 0;
+  for (const pr of st.provinces) {
+    before += pr.pop;
+    const d = pr.pop * clamp(loss * rng.range(0.55, 1.4), 0.08, 0.92);
+    pr.pop -= d; dead += d;
+    pr.urb *= 0.45;
+    pr.dev = Math.max(1, pr.dev * 0.5);
+    pr.unrest = Math.max(pr.unrest, 40);
+  }
+  for (const id in st.armies) st.armies[id].soldiers = Math.max(50, Math.round(st.armies[id].soldiers * 0.25));
+  // knowledge
+  let lost = 0;
+  for (let i = 0; i < TECHS.length; i++) if (TECHS[i].era > target && st.firstTech[i]) { st.lostTech[i] = st.firstTech[i]; delete st.firstTech[i]; lost++; }
+  for (const id of sim.aliveNations()) {
+    const n = st.nations[id];
+    const keep = target + (n.provs.length <= 3 && rng.chance(0.1) ? 1 : 0);
+    for (let i = 0; i < TECHS.length; i++) if (n.techs[i] && TECHS[i].era > keep) n.techs[i] = 0;
+    recomputeMods(sim, n);
+    n.stability = Math.min(n.stability, rng.range(8, 30));
+    n.treasury = Math.min(n.treasury, 40);
+    n.research = 0;
+    n.army = Math.round(n.army * 0.25);
+  }
+  // the great states shatter
+  const big = sim.aliveNations().map((id) => st.nations[id]).filter((n) => n.provs.length >= 12);
+  for (const n of big) if (n.alive && rng.chance(0.65)) collapseNation(sim, n);
+  let maxEra = 0;
+  for (const id of sim.aliveNations()) maxEra = Math.max(maxEra, st.nations[id].era);
+  sim.worldEra = maxEra;
+  st.worldEra = maxEra;
+  st.eraHistory.push({ era: maxEra, tick: st.tick, nation: null, fall: true });
+  const share = dead / Math.max(1, before);
+  const text = {
+    nuclear: 'The Fall: at last the great powers emptied their arsenals. Cities burned, the sky stayed dark for years and the harvests failed everywhere.',
+    climate: 'The Fall: the climate broke. Harvests failed on every continent, the coasts drowned and the great cities emptied as their people fled.',
+    pandemic: 'The Fall: a new sickness spread around the world faster than any before it, and the systems that fed, healed and governed people collapsed with it.',
+    unraveling: 'The Fall: one failure led to the next — power, money, trade and food — until the whole web of the world tore apart.',
+  }[cause];
+  logEvent(sim, 'world', 5, `${text} About ${Math.round(share * 100)}% of humanity (${fmtPop(dead)} people) died, the great states shattered, and the knowledge of ${lost} inventions was lost. The survivors lived as people of the ${ERAS[maxEra].name} again.${f.colonyName ? ' Far above, the colonies fell silent.' : ''}`, { nations: [], loc: -1, k: 'fall' });
+  f.colonyName = null;
 }

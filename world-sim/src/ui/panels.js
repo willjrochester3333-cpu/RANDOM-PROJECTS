@@ -22,7 +22,7 @@ import { coinSVG } from './coins.js';
 /** world era around a moment (people are drawn as they would have looked in their prime) */
 function eraAround(st, tick) {
   let e = 0;
-  for (const h of st.eraHistory) if (h.tick <= tick && h.era > e) e = h.era;
+  for (const h of st.eraHistory) if (h.tick <= tick) e = h.era;
   return e;
 }
 function personCoin(st, p, size) {
@@ -113,7 +113,7 @@ export function worldPanel(app) {
   const c = st.climate;
   const climText = c.anomaly < -0.4 ? 'A cold age grips the world.' : c.anomaly > 0.6 ? 'The world is unusually warm.' : 'The climate is mild.';
   html += `<h3>Climate</h3><p class="muted">${climText} Temperature anomaly ${c.anomaly >= 0 ? '+' : ''}${c.anomaly.toFixed(2)}°.${c.volcanic > 0.1 ? ' Volcanic ash still dims the sun.' : ''}${c.warming > 0.3 ? ` Industrial warming: +${(c.warming * 0.35).toFixed(2)}°.` : ''}</p>`;
-  html += `<h3>Ages of the world</h3><ol class="eras">${st.eraHistory.map((e) => `<li><span class="era-dot" style="background:${ERAS[e.era].color}"></span>${ERAS[e.era].name} <span class="muted">from Year ${yearOf(e.tick)}${e.nation ? ` · led by ${nationLink(st, e.nation, false)}` : ''}</span></li>`).join('')}</ol>`;
+  html += `<h3>Ages of the world</h3><ol class="eras">${st.eraHistory.map((e) => `<li><span class="era-dot" style="background:${ERAS[e.era].color}"></span>${ERAS[e.era].name} <span class="muted">from Year ${yearOf(e.tick)}${e.fall ? ' · after the Fall' : e.nation != null && st.nations[e.nation] ? ` · led by ${nationLink(st, e.nation, false)}` : ''}</span></li>`).join('')}</ol>`;
   const recent = st.events.filter((e) => e.imp >= 3).slice(-12).reverse();
   html += `<h3>Latest notable events</h3><ul class="chron">${recent.map((e) => eventHTML(st, e)).join('')}</ul>`;
   return html;

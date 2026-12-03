@@ -65,6 +65,8 @@ export function researchPoints(sim, nation) {
   const ruler = st.people[nation.ruler];
   rp *= (nation.mods ? nation.mods.research : 1) * (g.research || 1) * resResearch(nation);
   rp *= 0.45 + nation.stability / 100;
+  // after the Fall, schools, presses and laboratories are gone: learning recovers slowly over ~3 centuries
+  if (st.flags.lastFall) { const y = (st.tick - st.flags.lastFall) / TICKS_PER_YEAR; if (y < 300) rp *= 0.15 + 0.85 * (y / 300); }
   if (nation.golden > st.tick) rp *= 1.35;
   if (ruler) rp *= 0.85 + ruler.lrn * 0.035;
   if (nation.wars.length) rp *= 0.85;
@@ -85,7 +87,7 @@ export function yearlyResearch(sim, nation, partners) {
       const t = TECHS[i];
       if (t.reqIdx.every((r) => nation.techs[r])) avail.push(i);
     }
-    if (!avail.length) return;
+    if (!avail.length) { nation.research = Math.min(nation.research, techCost(10)); return; }
     // effective cost with diffusion discounts
     let bestI = -1, bestCost = Infinity, bestScore = Infinity;
     for (const i of avail) {
@@ -94,6 +96,7 @@ export function yearlyResearch(sim, nation, partners) {
       for (const p of partners) if (p.techs[i]) known++;
       let cost = techCost(t.era) * (1 - 0.55 * Math.min(1, known / 2));
       if (st.firstTech[i]) cost *= 0.85;
+      else if (st.lostTech && st.lostTech[i]) cost *= 0.8; // ruins and old books
       // pursue cheaper ones first, with some noise and a lean towards the nation's era
       const score = cost * rng.range(0.7, 1.3);
       if (score < bestScore) { bestScore = score; bestCost = cost; bestI = i; }
@@ -112,7 +115,13 @@ export function learnTech(sim, nation, i, opts = {}) {
   const oldEra = nation.era;
   recomputeMods(sim, nation);
   const t = TECHS[i];
-  if (!st.firstTech[i]) {
+  if (!st.firstTech[i] && st.lostTech && st.lostTech[i]) {
+    // knowledge lost in the Fall, found again
+    st.firstTech[i] = { nation: nation.id, tick: st.tick };
+    delete st.lostTech[i];
+    logEvent(sim, 'science', t.era >= 5 ? 3 : 2, `${L.nt(nation)} rediscovered ${L.t(i, t.name)}, lost since the Fall.`, { nations: [nation.id], loc: nation.capital });
+    if (sim.techMilestone) sim.techMilestone(nation, t.key);
+  } else if (!st.firstTech[i]) {
     st.firstTech[i] = { nation: nation.id, tick: st.tick };
     // credit a named inventor/scholar for notable firsts
     let who = null;
@@ -137,8 +146,9 @@ export function learnTech(sim, nation, i, opts = {}) {
     // the world enters a new era
     sim.worldEra = nation.era;
     st.worldEra = nation.era;
+    const again = st.eraHistory.some((e) => e.era === nation.era && !e.fall);
     st.eraHistory.push({ era: nation.era, tick: st.tick, nation: nation.id });
-    logEvent(sim, 'world', 5, `A new age begins: ${L.nt(nation)} leads the world into the ${ERAS[nation.era].name}.`, { nations: [nation.id], loc: nation.capital });
+    logEvent(sim, 'world', 5, `A new age begins: ${L.nt(nation)} leads the world ${again ? 'back ' : ''}into the ${ERAS[nation.era].name}.`, { nations: [nation.id], loc: nation.capital });
   }
 }
 

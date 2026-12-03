@@ -79,6 +79,9 @@ and retreats with the seasons.
   standing) starred, and the lost wonders.
 - **Find**: the search box in the Realms tab finds any realm (also by former names), place,
   person, faith, people, dynasty, war or epidemic.
+- **The Fall**: a world that lingers in the Space Age for centuries risks a rare collapse (nuclear
+  war, a broken climate, a pandemic or a cascading failure). Much of humanity dies, great states
+  shatter, knowledge is lost, and the survivors must climb back up the ages over many centuries.
 - **Trade traffic**: little ships and caravans travel the trade routes on the live map
   (sail before the Industrial Age, steamers after). Can be switched off in Settings.
 

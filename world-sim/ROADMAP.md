@@ -56,3 +56,5 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 00:30 find anything by name, wonders of the world (Seven Wonders), ambient motion pauses when idle
 - 00:36 named periods of history (hegemony, rivalry/three powers, plague years, dark age,
   warring states, long peace, era names) on a timeline in the History tab
+- 00:42 coin portraits for rulers and notable people; tribal lands labelled on the map
+- 00:55 the Fall: a rare far-future collapse; lost knowledge is rediscovered slowly over centuries
