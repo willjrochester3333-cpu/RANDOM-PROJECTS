@@ -689,3 +689,15 @@ svg.sf { display: block; width: 100%; height: auto; color: var(--ink); margin: 2
 .sf-dot { fill: currentColor; }
 .sn.on .sf-head, .sn.on .sf-dot { fill: var(--accent); }
 .sn.on .sf-open, .sn.on .sf-st, .sn.on .sf-fl { stroke: var(--accent); }
+
+/* Heraldry */
+svg.arms { flex: none; display: block; }
+.arms-box { display: flex; gap: 12px; align-items: center; margin: 8px 0 6px; }
+.arms-blz { font-family: var(--serif); font-style: italic; font-size: 14px; line-height: 1.35; color: var(--ink); }
+.arms-note { font-size: 12px; margin-top: 3px; }
+.arms-inline { display: inline-flex; gap: 8px; align-items: center; }
+.roll { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.roll-cell { background: var(--surface-2); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; color: var(--ink); font: inherit; }
+.roll-cell:hover { border-color: var(--accent); }
+.roll-name { font: 600 12px/1.2 var(--serif); }
+.roll-yr { font-size: 11px; color: var(--ink-2); }

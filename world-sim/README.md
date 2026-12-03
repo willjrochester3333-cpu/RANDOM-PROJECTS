@@ -164,6 +164,13 @@ and retreats with the seasons.
   anthem of each realm. Each is written out on a staff, sung in their own words with a translation,
   and plays in the browser with the instruments of its age (lyres and drones, organs, harpsichords,
   brass bands), the notes lighting up as they sound.
+- **Heraldry**: every noble house bears arms in the proper tinctures (never metal on metal), with
+  divided and patterned fields, ordinaries and charges — mullets, crescents, towers, eagles, lilies,
+  bulls' heads — and a formal blazon ("Per pale Azure and Argent, a fish naiant counterchanged").
+  Each people's heralds have their own taste (favourite tinctures, shield shape, charges from the
+  homeland), inherited by daughter peoples. Houses that died out before heraldry are remembered by
+  their wax seals. Heirs bear a label, rulers who inherit a second crown quarter its arms, ladies
+  bear a lozenge, and realms bear arms that echo their flags. Each people has a roll of arms.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

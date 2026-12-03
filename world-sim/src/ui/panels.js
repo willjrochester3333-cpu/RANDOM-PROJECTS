@@ -31,6 +31,7 @@ import { reckoningHTML, theirDateShort } from './reckoning.js';
 import { ELECTIVE } from './elections.js';
 import { sayingsHTML } from './sayings.js';
 import { exonym } from './exonyms.js';
+import { houseArmsHTML, personArms, realmArms, coatSVG, blazon, sealText } from './heraldry.js';
 
 /** world era around a moment (people are drawn as they would have looked in their prime) */
 function eraAround(st, tick) {
@@ -312,6 +313,7 @@ function nationView(app, n) {
     html += row('Ruler', ruler ? `<span class="coin-inline">${personCoin(st, ruler, 26)}</span>${personLink(st, ruler.id, true)} <span class="muted">age ${ageOf(sim, ruler)}, since Y${yearOf(n.rulerSince)}</span>` : '<span class="muted">interregnum</span>');
     if (heir) html += row('Heir', `${personLink(st, heir.id)} <span class="muted">age ${ageOf(sim, heir)}</span>`);
     if (n.dynasty && st.dynasties[n.dynasty]) html += row('Dynasty', link('y', n.dynasty, 'House ' + st.dynasties[n.dynasty].name));
+  if (n.era >= 3) { try { const ra = realmArms(app, n); if (ra) { const bz = blazon(ra); html += row('Arms', `<span class="arms-inline">${coatSVG(ra, 30, bz)}<i>${esc(bz)}</i></span>`); } } catch (e) { console.error(e); } }
     html += row('Capital', provLink(st, n.capital));
     html += row('People', cul ? `${swatch(cul.color)}${link('c', cul.id, cul.name)}` : '?');
     if (cul) html += meaningRow(glossName(n.root, cul.lang, 'root'), tongueOf(st, cul.id));
@@ -371,7 +373,10 @@ function personView(app, p) {
     <div class="ins-sub">${alive ? `Age ${age}, born Year ${yearOf(p.born)}` : `Year ${yearOf(p.born)} – ${yearOf(p.died)} (aged ${age}), died of ${esc(cause)}`}</div></div>`;
   if (p.nation >= 0 && st.nations[p.nation]) html += row('Realm', nationLink(st, p.nation));
   if (p.birthplace >= 0) html += row('Born in', provLink(st, p.birthplace));
-  if (p.dynasty && st.dynasties[p.dynasty]) html += row('House', link('y', p.dynasty, st.dynasties[p.dynasty].name));
+  if (p.dynasty && st.dynasties[p.dynasty]) {
+    html += row('House', link('y', p.dynasty, st.dynasties[p.dynasty].name));
+    try { const pa = personArms(app, p); if (pa) { const bz = pa.spec.seal ? sealText(pa.spec) : blazon(pa.spec); html += row(pa.spec.seal ? 'Seal' : 'Arms', `<span class="arms-inline">${coatSVG(pa.spec, 30, bz)}<span><i>${esc(bz)}</i> <span class="muted">— ${esc(pa.note)}</span></span></span>`); } } catch (e) { console.error(e); }
+  }
   const cul = st.cultures[p.culture], rel = st.religions[p.religion];
   if (cul) html += row('People', link('c', cul.id, cul.name));
   if (cul) html += meaningRow(glossName(p.name, cul.lang, 'person', p.gender), '');
@@ -500,7 +505,7 @@ function cultureView(app, c) {
   const kids = Object.values(st.cultures).filter((x) => x.parent === c.id);
   if (kids.length) html += row('Daughter peoples', kids.map((k) => link('c', k.id, k.name)).join(', '));
   if (nats.length) html += row('Their states', nats.map((n) => nationLink(st, n.id)).join(', '));
-  html += `<div class="ins-actions"><button class="btn small" data-mappa="${c.id}">🗺 Their map of the world</button><button class="btn small" data-songs="${c.id}">🎵 Their songs</button></div>`;
+  html += `<div class="ins-actions"><button class="btn small" data-mappa="${c.id}">🗺 Their map of the world</button><button class="btn small" data-songs="${c.id}">🎵 Their songs</button><button class="btn small" data-roll="${c.id}">🛡 Roll of arms</button></div>`;
   try { html += `<h3>Their writing</h3>${scriptHTML(st, c)}`; } catch (e) { console.error(e); }
   try { html += `<h3>Legends</h3>${legendsHTML(app, c)}`; } catch (e) { console.error(e); }
   try { const sky = skyHTML(app, c); if (sky) html += `<h3>Their sky</h3>${sky}`; } catch (e) { console.error(e); }
@@ -531,6 +536,7 @@ function dynastyView(app, d) {
   const rulers = d.rulers.map((id) => st.people[id]).filter(Boolean);
   let html = `<div class="ins-head"><div class="ins-kicker">Dynasty${d.extinct ? ` · extinct Year ${yearOf(d.extinct)}` : ''}</div><h2>House ${esc(d.name)}</h2>
     <div class="ins-sub">Founded Year ${yearOf(d.founded)}${d.founder ? ` by ${personLink(st, d.founder)}` : ''}</div></div>`;
+  try { html += houseArmsHTML(app, d); } catch (e) { console.error(e); }
   if (d.nations.length) html += row('Ruled', d.nations.map((n) => nationLink(st, n)).join(', '));
   html += row('Rulers', String(d.rulers.length));
   if (rulers.length) html += `<h3>Rulers of the house</h3><ol class="list">${rulers.map((p) => `<li>${personLink(st, p.id, true)} <span class="muted">${p.titles.length ? yspan(p.titles[0].from, p.titles[p.titles.length - 1].to) : ''}</span></li>`).join('')}</ol>`;

@@ -26,6 +26,7 @@ import { openCensus } from './census.js';
 import { openElections } from './elections.js';
 import { openMappa } from './mappa.js';
 import { openSongs, stopSong } from './songs.js';
+import { openRoll } from './heraldry.js';
 import { treeSVG, families, wordTable } from './tongues.js';
 import { lineChart, seriesFrom, histomap } from './charts.js';
 import { shortNationName } from './map/mapView.js';
@@ -975,6 +976,7 @@ export class App {
     if (t.closest('[data-elections]')) { openElections(this, +t.closest('[data-elections]').dataset.elections); return; }
     if (t.closest('[data-mappa]')) { openMappa(this, t.closest('[data-mappa]').dataset.mappa); return; }
     if (t.closest('[data-songs]')) { openSongs(this, t.closest('[data-songs]').dataset.songs); return; }
+    if (t.closest('[data-roll]')) { openRoll(this, t.closest('[data-roll]').dataset.roll); return; }
     if (t.closest('[data-anthem]')) { const n = this.sim.state.nations[+t.closest('[data-anthem]').dataset.anthem]; if (n) openSongs(this, n.culture, n.id); return; }
     if (t.closest('[data-legends]')) { openLegends(this, +t.closest('[data-legends]').dataset.legends, openBattle); return; }
     if (t.closest('[data-ms]')) { openMilestones(this); return; }
