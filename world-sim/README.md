@@ -171,6 +171,10 @@ and retreats with the seasons.
   homeland), inherited by daughter peoples. Houses that died out before heraldry are remembered by
   their wax seals. Heirs bear a label, rulers who inherit a second crown quarter its arms, ladies
   bear a lozenge, and realms bear arms that echo their flags. Each people has a roll of arms.
+- **Campaign maps**: every war with battles has a campaign map — the belligerents' lands in red and
+  blue as they stood, battles numbered in the order fought and coloured by the victor, the war goal
+  flagged — with a replay that steps through the war month by month as borders shift and each
+  battle appears in turn (tap one to see its battle plan).
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

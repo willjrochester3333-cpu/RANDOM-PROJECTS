@@ -43,6 +43,7 @@ const DEEDS = [
   { id: 'mappa', icon: '🧭', name: 'Cartographer', desc: 'See the world as one people would draw it.' },
   { id: 'songs', icon: '🎵', name: 'Folk Collector', desc: 'Listen to the songs of a people.' },
   { id: 'heraldry', icon: '🛡', name: 'Herald', desc: 'Read a roll of arms.' },
+  { id: 'campaign', icon: '⚔', name: 'Staff Officer', desc: 'Study the campaign map of a war.' },
   { id: 'away', icon: '🌙', name: 'The World Moved On', desc: 'Come back after a century has passed without you.' },
 ];
 export const MILESTONES = [...WORLD, ...DEEDS];

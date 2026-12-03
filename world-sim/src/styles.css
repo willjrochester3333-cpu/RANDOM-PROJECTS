@@ -701,3 +701,14 @@ svg.arms { flex: none; display: block; }
 .roll-cell:hover { border-color: var(--accent); }
 .roll-name { font: 600 12px/1.2 var(--serif); }
 .roll-yr { font-size: 11px; color: var(--ink-2); }
+
+/* Campaign maps */
+.cp-wrap canvas.campaign { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.25); }
+.cp-sides { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; font-size: 13px; }
+.cp-sides > div { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.cp-chip { display: inline-flex; align-items: center; gap: 5px; }
+.cp-chip i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.cp-ctl { display: flex; align-items: center; gap: 10px; margin: 8px 0; flex-wrap: wrap; }
+.cp-range { flex: 1; min-width: 140px; accent-color: var(--accent); }
+.cp-now { font-size: 12px; font-style: italic; }
+.cp-list { font-size: 13px; max-height: 260px; overflow: auto; }

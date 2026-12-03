@@ -90,3 +90,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 06:58 their map of the world: mappa mundi / sea chart / printed atlas by era, with exonyms said in the mapmakers' own sounds
 - 07:32 songs: inherited musical traditions, folk songs, hymns, laments, war songs and anthems with staff notation, lyrics and Web Audio playback
 - 10:40 heraldry: house arms with blazons, inherited heralds' taste, wax seals before heraldry, labels/quartering/lozenges, realm arms from flags, rolls of arms
+- 10:58 campaign maps: regional war maps from reconstructed borders, numbered battles by victor, month-by-month replay

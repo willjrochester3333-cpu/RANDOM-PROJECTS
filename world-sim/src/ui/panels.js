@@ -31,6 +31,7 @@ import { reckoningHTML, theirDateShort } from './reckoning.js';
 import { ELECTIVE } from './elections.js';
 import { sayingsHTML } from './sayings.js';
 import { exonym } from './exonyms.js';
+import { campaignButton } from './campaign.js';
 import { houseArmsHTML, personArms, realmArms, coatSVG, blazon, sealText } from './heraldry.js';
 
 /** world era around a moment (people are drawn as they would have looked in their prime) */
@@ -440,6 +441,7 @@ function warView(app, w) {
   }
   if (w.goal >= 0) html += row('War goal', provLink(st, w.goal));
   if (w.battles.length) {
+    html += `<div class="ins-actions">${campaignButton(w)}</div>`;
     html += `<h3>Battles</h3><p class="muted" style="font-size:12px;margin:-2px 0 4px">Click a battle to see its plan.</p><ul class="list battles">${w.battles.map((b, i) => [b, i]).reverse().map(([b, i]) => `<li><a class="lk" href="#" data-battle="${w.id}:${i}"><b>${esc(b.name)}</b></a> <span class="muted">Y${yearOf(b.t)}</span><br>${b.wNat != null ? nationLink(st, b.wNat, false) : '?'} won${b.wGen ? ` under ${personLink(st, b.wGen)}` : ''}; ${fmtInt(b.attLoss + b.defLoss)} of ${fmtInt(b.attN + b.defN)} soldiers fell</li>`).join('')}</ul>`;
   }
   return html;
