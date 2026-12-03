@@ -91,3 +91,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 07:32 songs: inherited musical traditions, folk songs, hymns, laments, war songs and anthems with staff notation, lyrics and Web Audio playback
 - 10:40 heraldry: house arms with blazons, inherited heralds' taste, wax seals before heraldry, labels/quartering/lozenges, realm arms from flags, rolls of arms
 - 10:58 campaign maps: regional war maps from reconstructed borders, numbered battles by victor, month-by-month replay
+- 11:12 plague spread maps: per-province arrival months recorded by the epidemic model, sequential-shaded spread map with replay and realm order; phone-sized canvases for regional maps

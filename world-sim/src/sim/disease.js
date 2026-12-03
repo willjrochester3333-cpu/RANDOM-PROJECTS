@@ -39,7 +39,8 @@ export function spawnDisease(sim, origin, opts = {}) {
     divine: !!opts.divine,
   };
   d.I[origin] = 0.002;
-  d.hit[origin] = 1;
+  // hit[p] holds 2 + the months since the outbreak began when the sickness first reached p
+  d.hit[origin] = 2;
   st.diseases[d.id] = d;
   sim.activeDiseases.add(d.id);
   const owner = st.nations[pr.owner];
@@ -110,7 +111,7 @@ export function monthlyDisease(sim) {
         pr.plagueHit = Math.min(1, pr.plagueHit + deathFrac * 6);
       }
       if (ni > 0.0005 && !d.hit[p]) {
-        d.hit[p] = 1;
+        d.hit[p] = st.tick - d.start + 2;
         d.provsHit++;
         if (owner && !d.nationsHit.includes(owner.id)) {
           d.nationsHit.push(owner.id);
@@ -157,8 +158,13 @@ function endDisease(sim, d) {
   if (d.deaths > 2000 || d.provsHit > 3) {
     logEvent(sim, 'plague', imp, `${L.d(d)} finally burned out after ${years} year${years === 1 ? '' : 's'}, having killed ${fmtPop(d.deaths)} people${share > 0.01 ? ` (${fmtPct(share, 1)} of the world)` : ''} across ${d.provsHit === 1 ? 'a single province' : `${d.provsHit} provinces`}.`, { nations: d.nationsHit.slice(0, 8), loc: d.origin });
   }
-  // free the big arrays; keep a compact footprint
-  d.footprint = d.hit.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
+  // free the big arrays; keep a compact footprint, in the order the provinces were reached, and
+  // the month each was reached (older saves only knew that a province was hit, not when)
+  const fp = [];
+  for (let i = 0; i < d.hit.length; i++) if (d.hit[i]) fp.push(i);
+  fp.sort((a, b) => d.hit[a] - d.hit[b]);
+  d.footprint = fp;
+  if (fp.some((i) => d.hit[i] >= 2)) d.arrive = fp.map((i) => (d.hit[i] >= 2 ? d.hit[i] - 2 : -1));
   delete d.I; delete d.R; delete d.hit;
 }
 

@@ -712,3 +712,7 @@ svg.arms { flex: none; display: block; }
 .cp-range { flex: 1; min-width: 140px; accent-color: var(--accent); }
 .cp-now { font-size: 12px; font-style: italic; }
 .cp-list { font-size: 13px; max-height: 260px; overflow: auto; }
+.pm-legend { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 0 0 8px; flex-wrap: wrap; }
+.pm-legend i { display: inline-block; width: 160px; max-width: 40vw; height: 10px; border-radius: 3px; }
+.pm-list { font-size: 13px; max-height: 260px; overflow: auto; }
+.pm-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }

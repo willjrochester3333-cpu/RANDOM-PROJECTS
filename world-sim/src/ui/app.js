@@ -28,6 +28,7 @@ import { openMappa } from './mappa.js';
 import { openSongs, stopSong } from './songs.js';
 import { openRoll } from './heraldry.js';
 import { openCampaign } from './campaign.js';
+import { openPlagueMap } from './plaguemap.js';
 import { treeSVG, families, wordTable } from './tongues.js';
 import { lineChart, seriesFrom, histomap } from './charts.js';
 import { shortNationName } from './map/mapView.js';
@@ -979,6 +980,7 @@ export class App {
     if (t.closest('[data-songs]')) { openSongs(this, t.closest('[data-songs]').dataset.songs); return; }
     if (t.closest('[data-roll]')) { openRoll(this, t.closest('[data-roll]').dataset.roll); return; }
     if (t.closest('[data-campaign]')) { openCampaign(this, +t.closest('[data-campaign]').dataset.campaign); return; }
+    if (t.closest('[data-plaguemap]')) { openPlagueMap(this, +t.closest('[data-plaguemap]').dataset.plaguemap); return; }
     if (t.closest('[data-anthem]')) { const n = this.sim.state.nations[+t.closest('[data-anthem]').dataset.anthem]; if (n) openSongs(this, n.culture, n.id); return; }
     if (t.closest('[data-legends]')) { openLegends(this, +t.closest('[data-legends]').dataset.legends, openBattle); return; }
     if (t.closest('[data-ms]')) { openMilestones(this); return; }

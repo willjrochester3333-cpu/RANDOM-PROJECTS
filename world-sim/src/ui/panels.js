@@ -459,7 +459,8 @@ function diseaseView(app, d) {
   html += row('Type', esc({ plague: 'Plague (fleas and rats)', pox: 'Pox', fever: 'Fever (warm climates)', flux: 'Flux (foul water)', cough: 'Cough (airborne)' }[d.kind] || d.kind));
   html += row('Contagiousness', d.beta > 2.2 ? 'extreme' : d.beta > 1.7 ? 'high' : 'moderate');
   if (d.nationsHit.length) html += row('Realms struck', d.nationsHit.slice(0, 20).map((n) => nationLink(st, n)).join(', '));
-  html += `<div class="ins-actions"><button class="btn small" data-mapmode="plague">☣ Show on map</button></div>`;
+  const spread = d.provsHit > 1 || (d.footprint && d.footprint.length > 1);
+  html += `<div class="ins-actions"><button class="btn small" data-mapmode="plague">☣ Show on map</button>${spread ? `<button class="btn small" data-plaguemap="${d.id}">🗺 How it spread</button>` : ''}</div>`;
   return html;
 }
 

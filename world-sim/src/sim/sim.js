@@ -201,7 +201,12 @@ export class Simulation {
       const d = st.diseases[id];
       if (d.active || d.end == null || d.end > oldWar) continue;
       if (d.deaths < 50000 && !d.divine) { delete st.diseases[id]; continue; }
-      if (d.footprint && d.footprint.length > 40) d.footprint = d.footprint.slice(0, 40);
+      // the great pandemics are remembered in full; lesser outbreaks only where they began
+      if (d.footprint && d.footprint.length > 40 && d.deaths < 1e6 && !d.divine) {
+        d.footprint = d.footprint.slice(0, 40);
+        if (d.arrive) d.arrive = d.arrive.slice(0, 40);
+        d.partial = 1;
+      }
       if (d.nationsHit.length > 12) d.nationsHit = d.nationsHit.slice(0, 12);
     }
     // thin old yearly statistics to one row per 5 years

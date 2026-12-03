@@ -45,7 +45,8 @@ export function openCampaign(app, wid) {
   const ownEnd = ownersIn(Math.min(yNow, yE + 1));
   const box = regionOf(st, world, w, own0, ownEnd);
   // canvas size: as wide as the overlay allows, shaped like the region
-  const W = 760;
+  // narrower canvases on phones, so that names stay legible once the map is scaled to fit
+  const W = Math.min(760, Math.max(440, Math.round((window.innerWidth || 800) * 1.25)));
   const H = Math.round(Math.max(300, Math.min(640, (W * (box.y1 - box.y0)) / (box.x1 - box.x0))));
   // keep the world-units-per-pixel the same on both axes
   const ar = W / H, br = (box.x1 - box.x0) / (box.y1 - box.y0);

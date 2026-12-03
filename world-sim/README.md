@@ -175,6 +175,10 @@ and retreats with the seasons.
   blue as they stood, battles numbered in the order fought and coloured by the victor, the war goal
   flagged — with a replay that steps through the war month by month as borders shift and each
   battle appears in turn (tap one to see its battle plan).
+- **How a plague spread**: the sim records the month each province first fell sick, so every
+  epidemic has a map of its spread — provinces shaded from dark (struck first) to light (struck
+  last) over the realms of the day, the realms listed in the order it reached them, and a replay
+  of the contagion advancing month by month with its front outlined.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).
