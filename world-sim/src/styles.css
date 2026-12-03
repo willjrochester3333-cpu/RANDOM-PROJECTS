@@ -657,3 +657,7 @@ svg.el-hemi .el-s { font: 11px var(--sans, system-ui, sans-serif); fill: var(--i
 .el-table td:nth-child(n+2), .el-table th:nth-child(n+2) { text-align: right; white-space: nowrap; }
 .el-table tr.win td { font-weight: 600; }
 .el-desc { font-size: 11.5px; font-weight: 400; }
+/* sayings */
+.say-list li { font-size: 13px; margin: 4px 0 7px; line-height: 1.45; }
+.say-nat { font-family: var(--serif, Georgia, serif); font-style: italic; font-weight: 600; }
+.say-en { font-weight: 500; }

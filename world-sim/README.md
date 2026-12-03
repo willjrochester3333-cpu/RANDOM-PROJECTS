@@ -144,6 +144,12 @@ and retreats with the seasons.
   technocrats and the Party of the Stars). Each election has votes, seats in a hemicycle, coalitions,
   turnout and who could vote at all — and the voters judge each government on its term: a lost war,
   a plague or a famine turns it out, a victory or a golden age keeps it in.
+- **Sayings**: each people's proverbs, curses and turns of phrase, coined from its own history — a
+  realm of theirs that fell ("to go the way of…"), the deadliest plague it suffered ("may the … take
+  you!"), its longest war, rulers remembered as the Wise, the Mad or the Unready, its fastest athlete,
+  a town under a volcano, a wonder that has stood for ages — and a few sayings of the land it was
+  born in. Each is given in the people's own tongue, word by word from its own vocabulary, with a
+  translation; daughter peoples keep their parents' older sayings, sound-shifted.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

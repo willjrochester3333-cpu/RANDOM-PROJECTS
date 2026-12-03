@@ -86,3 +86,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 06:19 letters between rulers: era-styled diplomatic correspondence from real relations, wars, plagues, marriages
 - 06:22 census: population pyramids shaped by era life tables and dented by the realm's real plagues, wars, famines and booms
 - 06:26 elections: parties of each age, hemicycles, coalitions and verdicts on each term, matching the sim's elected leaders
+- 06:29 sayings: proverbs from each people's real history in its own vocabulary, inherited and sound-shifted

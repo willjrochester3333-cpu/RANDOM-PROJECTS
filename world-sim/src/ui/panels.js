@@ -29,6 +29,7 @@ import { legendsHTML } from './legends.js';
 import { skyHTML } from './sky.js';
 import { reckoningHTML, theirDateShort } from './reckoning.js';
 import { ELECTIVE } from './elections.js';
+import { sayingsHTML } from './sayings.js';
 
 /** world era around a moment (people are drawn as they would have looked in their prime) */
 function eraAround(st, tick) {
@@ -477,6 +478,7 @@ function cultureView(app, c) {
   try { html += `<h3>Legends</h3>${legendsHTML(app, c)}`; } catch (e) { console.error(e); }
   try { const sky = skyHTML(app, c); if (sky) html += `<h3>Their sky</h3>${sky}`; } catch (e) { console.error(e); }
   try { html += `<h3>Their reckoning</h3>${reckoningHTML(app, c)}`; } catch (e) { console.error(e); }
+  try { const say = sayingsHTML(app, c); if (say) html += `<h3>Sayings</h3>${say}`; } catch (e) { console.error(e); }
   { const lin = lineage(st, c);
     const cols = lin.length > 1 ? (lin.length > 4 ? [lin[0], ...lin.slice(-3)] : lin) : kids.length ? [c, ...kids.slice(0, 4)] : null;
     if (cols) {
