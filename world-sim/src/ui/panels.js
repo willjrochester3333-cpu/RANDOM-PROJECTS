@@ -146,7 +146,11 @@ export function findResults(app, q) {
     if (s < 0 && n.nameHistory) for (const h of n.nameHistory) if (sc(h.name) >= 0) { s = 1.5; extra = ` (once ${esc(h.name)})`; break; }
     if (s >= 0) out.push([s - (n.alive ? 0.4 : 0), `${nationLink(st, n.id)}${extra}${kind(n.alive ? 'realm' : `fallen realm, ${yspan(n.founded, n.fell)}`)}`]);
   }
-  st.provinces.forEach((p, i) => { const s = sc(p.name); if (s >= 0) out.push([s + 0.1, `${provLink(st, i)}${kind(`place${p.owner >= 0 && st.nations[p.owner] ? ' in ' + esc(st.nations[p.owner].name) : ''}`)}`]); });
+  st.provinces.forEach((p, i) => {
+    let s = sc(p.name), was = '';
+    if (s < 0 && p.oldNames) for (const o of p.oldNames) { const so = sc(o.name); if (so >= 0) { s = so - 0.2; was = o.name; break; } }
+    if (s >= 0) out.push([s + 0.1, `${provLink(st, i)}${kind(`place${was ? ', once called ' + esc(was) : ''}${p.owner >= 0 && st.nations[p.owner] ? ' in ' + esc(st.nations[p.owner].name) : ''}`)}`]);
+  });
   for (const p of Object.values(st.people)) { const s = sc(fullName(p)); if (s >= 0) out.push([s + 0.3 - Math.min(0.25, (p.fame || 0) / 200), `${personLink(st, p.id, true)}${kind(p.died == null ? 'living' : yspan(p.born, p.died))}`]); }
   for (const r of Object.values(st.religions)) { const s = sc(r.name); if (s >= 0) out.push([s + 0.2, `${link('r', r.id, r.name)}${kind(r.alive === false ? 'vanished faith' : 'faith')}`]); }
   for (const c of Object.values(st.cultures)) { const s = sc(c.name); if (s >= 0) out.push([s + 0.2, `${link('c', c.id, c.name)}${kind('people')}`]); }
@@ -213,7 +217,9 @@ function provinceView(app, pr) {
   let html = `<div class="ins-head"><div class="ins-kicker">${settlementClass(pr)}${owner && owner.capital === pr.id ? ' · capital' : ''}</div><h2>${esc(pr.name)}</h2>
     <div class="ins-sub">${owner ? nationLink(st, owner.id) : '<span class="muted">Tribal lands (no state)</span>'}</div></div>`;
   html += `<div class="stats">${stat('People', fmtPop(pr.pop))}${stat('City', fmtPop(cityPop(pr)))}${stat('Develop.', pr.dev.toFixed(1))}${stat('Unrest', Math.round(pr.unrest), pr.unrest > 55 ? 'hot' : '')}</div>`;
-  { const k0 = st.history.keyframes[0]; const oc = k0 ? k0.culture[pr.id] : pr.culture; const c0 = st.cultures[oc]; html += meaningRow(c0 && glossName(pr.name, c0.lang, 'place'), tongueOf(st, oc)); }
+  if (pr.namedFor != null) html += row('Named after', personLink(st, pr.namedFor));
+  else { const k0 = st.history.keyframes[0]; const oc = pr.nameCul != null ? pr.nameCul : k0 ? k0.culture[pr.id] : pr.culture; const c0 = st.cultures[oc]; html += meaningRow(c0 && glossName(pr.name, c0.lang, 'place'), tongueOf(st, oc)); }
+  if (pr.oldNames && pr.oldNames.length) html += row('Formerly', pr.oldNames.slice().reverse().map((o) => `${esc(o.name)} <span class="muted">(until Year ${yearOf(o.until)})</span>`).join(', '));
   html += row('People', cul ? `${swatch(cul.color)}${link('c', cul.id, cul.name)}` : '?');
   html += row('Faith', rel ? `${swatch(rel.color)}${link('r', rel.id, rel.name)}` : '?');
   html += row('Land', esc(biomeCounts.join(', ')));

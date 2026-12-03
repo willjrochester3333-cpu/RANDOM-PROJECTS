@@ -69,6 +69,9 @@ and retreats with the seasons.
 - **A family through the ages**: from any province, follow one ordinary family from parent to
   child since the first years of the world. Each life is shaped by what really happened there:
   battles fought nearby, the realm's wars, plagues, famines, conquests and conversions.
+- **Places change their names**: centuries after a new people settles a province, their own name
+  for it replaces the old one, and now and then a great conqueror rebuilds a city and names it
+  after themselves. Former names are kept (and found by the search).
 - **Coin portraits**: every ruler and notable person has a profile struck on a coin (gold for
   empires, silver for kingdoms, bronze otherwise) with a crown, laurel, helmet, mitre or feather
   that fits their role, realm and age.

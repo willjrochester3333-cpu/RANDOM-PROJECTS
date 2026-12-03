@@ -64,3 +64,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 01:03 time-lapse film of the whole history (MediaRecorder, framed on the land, captioned)
 - 01:06 generative music by age and mood (Web Audio; off by default)
 - 01:11 ask the chronicler (hosted): Claude answers questions from a dossier + lookup tools
+- 01:14 places are renamed by new peoples after centuries; conquerors' cities named after them
