@@ -110,6 +110,10 @@ and retreats with the seasons.
   heroes, its bloodiest battle, earthquakes and eruptions, great plagues, wonders and lost kingdoms.
   Numbers swell and generals become children of the people's own gods; every legend is set beside
   what the chronicles actually record.
+- **Travellers' accounts**: a visitor from a neighbouring people describes any realm — the journey,
+  the capital beside their own, the ruler and the gods, the writing and the tongue (kin to theirs or
+  not), houses and food, wealth and armies, and the wars, plagues, wonders and pirates of the day —
+  warmly or with suspicion, depending on how the two realms get on.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

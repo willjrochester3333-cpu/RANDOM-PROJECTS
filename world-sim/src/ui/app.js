@@ -20,6 +20,7 @@ import { openDig } from './dig.js';
 import { openGames } from './gamesview.js';
 import { achieve as achieveMs, checkMilestones, openMilestones } from './milestones.js';
 import { openLegends } from './legends.js';
+import { openTravels } from './travels.js';
 import { treeSVG, families, wordTable } from './tongues.js';
 import { lineChart, seriesFrom, histomap } from './charts.js';
 import { shortNationName } from './map/mapView.js';
@@ -962,6 +963,7 @@ export class App {
     if (t.closest('[data-ask-stop]')) { stopChronicler(this); return; }
     if (t.closest('[data-atlas]')) { openAtlasPage(this); return; }
     if (t.closest('[data-quiz]')) { openQuiz(this); return; }
+    if (t.closest('[data-travel]')) { openTravels(this, +t.closest('[data-travel]').dataset.travel); return; }
     if (t.closest('[data-legends]')) { openLegends(this, +t.closest('[data-legends]').dataset.legends, openBattle); return; }
     if (t.closest('[data-ms]')) { openMilestones(this); return; }
     if (t.closest('[data-games]')) { e.preventDefault(); openGames(this); return; }
