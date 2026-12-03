@@ -124,6 +124,10 @@ export function worldPanel(app) {
   if (dis.length) {
     html += `<h3>Epidemics</h3><ul class="list">${dis.map((d) => `<li>${link('d', d.id, d.name)} <span class="muted">${fmtPop(d.deaths)} dead · ${d.provsHit} provinces</span></li>`).join('')}</ul>`;
   }
+  { const all = [];
+    for (const w of Object.values(st.wars)) w.battles.forEach((b, i) => all.push({ w, b, i, dead: b.attLoss + b.defLoss }));
+    const top5 = all.sort((a, b) => b.dead - a.dead).slice(0, 5);
+    if (top5.length) html += `<h3>Bloodiest battles</h3><ol class="list">${top5.map(({ w, b, i, dead }) => `<li><a class="lk" href="#" data-battle="${w.id}:${i}">${esc(b.name)}</a> <span class="muted">Y${yearOf(b.t)} · ${fmtInt(dead)} fell</span></li>`).join('')}</ol>`; }
   html += `<h3>Largest cities</h3><ol class="list">${cities.map((p) => `<li>${provLink(st, p.id)} <span class="muted">${fmtPop(cityPop(p))} · ${p.owner >= 0 ? esc(st.nations[p.owner].name) : 'tribal'}</span></li>`).join('')}</ol>`;
   html += `<h3>Faiths</h3><ul class="list">${topRel.map(([rid, n]) => { const r = st.religions[rid]; return r ? `<li>${swatch(r.color)}${link('r', r.id, r.name)} <span class="muted">${fmtPct(n / pop)}</span></li>` : ''; }).join('')}</ul>`;
   const c = st.climate;
@@ -331,7 +335,12 @@ function personView(app, p) {
   if (rel) html += row('Faith', link('r', rel.id, rel.name));
   html += row('Traits', p.traits.map((t) => `<span class="tag">${esc(TRAITS[t] ? TRAITS[t].name : t)}</span>`).join(' ') || '—');
   html += row('Skills', `War ${p.mil} · Diplomacy ${p.dip} · Rule ${p.adm} · Learning ${p.lrn}`);
-  if (p.wins || p.losses) html += row('Battles', `${p.wins} won · ${p.losses} lost`);
+  if (p.wins || p.losses) {
+    html += row('Battles', `${p.wins} won · ${p.losses} lost`);
+    const fought = [];
+    for (const w of Object.values(st.wars)) w.battles.forEach((b, i) => { if (b.wGen === p.id || b.lGen === p.id) fought.push({ w, b, i }); });
+    if (fought.length) html += `<ul class="list battles">${fought.sort((a, b) => a.b.t - b.b.t).slice(-8).map(({ w, b, i }) => `<li>${b.wGen === p.id ? '<span class="won">won</span>' : '<span class="hot">lost</span>'} <a class="lk" href="#" data-battle="${w.id}:${i}">${esc(b.name)}</a> <span class="muted">Y${yearOf(b.t)}</span></li>`).join('')}</ul>`;
+  }
   if (p.titles.length) html += row('Titles', p.titles.map((t) => `${esc(t.t)} <span class="muted">(${yspan(t.from, t.to)})</span>`).join('<br>'));
   const fam = [];
   if (p.father) fam.push(`Father: ${personLink(st, p.father)}`);

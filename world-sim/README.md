@@ -113,7 +113,8 @@ and retreats with the seasons.
   fought on (river, hills, forest, coast), both armies in the arms of their age (chariots and
   slingers, knights and crossbowmen, cannon, tanks and aircraft), the decisive move (a flanking
   charge, a feigned retreat, an ambush from the woods, a failed river crossing, a breakthrough),
-  the flight of the beaten, and a short account of the day.
+  the flight of the beaten, and a short account of the day. Generals' pages list the battles they
+  fought, and the world page lists the bloodiest battles of all time.
 - **History quiz**: ten questions drawn from your own world's record — who founded a faith, who won a
   war, when a realm fell, what a city used to be called, what a word means in some people's tongue
   or what a place name means — with a score, a title from Wandering Bard to Keeper of the Chronicle,

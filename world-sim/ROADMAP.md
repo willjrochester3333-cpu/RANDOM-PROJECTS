@@ -72,3 +72,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 05:07 beliefs and customs: gods, creation myths, rites, feasts and burial for every faith
 - 05:11 history quiz: ten questions from the world's own record, with score and best
 - 05:15 battle plans: each battle drawn with its ground, armies of the age and decisive move
+- 05:16 generals' battles and the bloodiest battles of all time, linked to their plans
