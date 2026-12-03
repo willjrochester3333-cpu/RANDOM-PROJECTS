@@ -17,6 +17,7 @@ import { cityPop } from '../sim/demography.js';
 import { ownersAt, keyframeAt } from '../sim/history.js';
 import { POWERS, applyPower } from '../sim/powers.js';
 import { worldHistoryHTML } from './narrative.js';
+import { historyPeriods } from './periods.js';
 import { cloudContext, cloudList, cloudSave, cloudLoad, cloudDelete } from '../persist/cloud.js';
 
 const PREFS_KEY = 'lw:prefs';
@@ -801,6 +802,13 @@ export class App {
     const top = (this.sim.aliveNations().map((id) => st.nations[id]).sort((a, b) => b.pop - a.pop).slice(0, 5));
     const colors = ['#c0392b', '#2e86c1', '#28b463', '#d68910', '#8e44ad'];
     let html = `<h2>The Ages of ${esc(st.worldName || this.meta.name)}</h2><p class="muted">A history of the world, written from its chronicle.</p>`;
+    const periods = historyPeriods(st);
+    if (periods.length) {
+      const lastY = yearOf(st.tick);
+      const span = Math.max(1, lastY - 1);
+      html += `<h3>Periods of history</h3><div class="periods-strip" role="img" aria-label="Periods of history">${periods.map((p) => { const y1 = p.y1 ?? lastY; return `<span class="pb pc-${p.cls}" style="width:${Math.max(0.6, ((y1 - p.y0 + 1) / span) * 100)}%" title="${esc(p.name)} (Y${p.y0}–${p.y1 ?? 'now'})" data-year="${Math.min(lastY, Math.round((p.y0 + y1) / 2))}"></span>`; }).join('')}</div>`;
+      html += `<ol class="periods">${periods.slice().reverse().map((p) => `<li class="pc-${p.cls}"><button class="linkish" data-year="${Math.min(lastY, Math.round((p.y0 + (p.y1 ?? lastY)) / 2))}" title="See the map in this period">${esc(p.name)}</button> <span class="muted">Y${p.y0}–${p.y1 ?? 'today'}</span><br><span class="pd">${markup(p.desc)}</span></li>`).join('')}</ol>`;
+    }
     html += `<h3>The streams of history</h3><p class="muted" style="font-size:12px;margin-top:-2px">Each stream is one of the great powers; its thickness is its share of their combined people. Click one to see it in that year.</p><canvas class="chart histomap" id="ch-histomap"></canvas><button class="btn small" data-enlarge-histomap>⤢ Enlarge</button>`;
     html += worldHistoryHTML(this);
     html += `<h3>World population</h3><canvas class="chart" id="ch-pop"></canvas>`;
@@ -948,6 +956,10 @@ export class App {
     if (sg) { this.sagaShow = 8; this.navigate('f', +sg.dataset.saga * 100 + (+sg.dataset.sagaK || 0), { noCenter: true }); return; }
     const sm = t.closest('[data-saga-more]');
     if (sm) { this.sagaShow = (this.sagaShow || 8) + 12; this.refreshPanel(true); $('#panel-body').scrollTop = 0; return; }
+    const tg = t.closest('[data-tab-go]');
+    if (tg) { e.preventDefault(); this.setTab(tg.dataset.tabGo); return; }
+    const pb = t.closest('.periods [data-year], .periods-strip [data-year]');
+    if (pb) { this.showHistory(+pb.dataset.year); return; }
     const yh = t.closest('li.yr[data-year]');
     if (yh) { this.showHistory(+yh.dataset.year); return; }
     const pk = t.closest('[data-peak-year]');

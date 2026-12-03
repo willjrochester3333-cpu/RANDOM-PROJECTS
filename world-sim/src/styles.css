@@ -378,3 +378,16 @@ button { font: inherit; color: inherit; }
 .find-res li { padding: 3px 0; }
 .list.wonders li { margin-bottom: 6px; }
 .lost-wonders summary { cursor: pointer; color: var(--ink-2); font-size: 13px; margin: 6px 0; }
+
+/* periods of history */
+.pc-hegemony { --pc: #b88a1b; } .pc-rivalry { --pc: #3f6c8f; } .pc-dying { --pc: #5b8c1a; } .pc-decline { --pc: #6b5a4a; }
+.pc-strife { --pc: #b3261e; } .pc-peace { --pc: #7fae8a; } .pc-many { --pc: #b3a487; }
+.periods-strip { display: flex; height: 14px; border-radius: 4px; overflow: hidden; margin: 4px 0 10px; }
+.periods-strip .pb { display: block; height: 100%; background: var(--pc); cursor: pointer; box-shadow: inset -1px 0 0 var(--surface); }
+.periods-strip .pb:hover { filter: brightness(1.15); }
+.periods { list-style: none; padding: 0; margin: 0 0 10px; }
+.periods li { padding: 5px 0 5px 10px; border-left: 4px solid var(--pc); margin-bottom: 5px; font-size: 13px; line-height: 1.4; }
+.periods .pd { color: var(--ink-2); }
+.linkish { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--link); cursor: pointer; text-align: left; }
+.linkish:hover { text-decoration: underline; }
+.period-now { border-left: 4px solid var(--pc); padding: 7px 10px; background: var(--surface-2); border-radius: 0 6px 6px 0; font-size: 13px; line-height: 1.45; margin: 10px 0; }

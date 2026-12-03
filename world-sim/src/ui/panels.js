@@ -16,6 +16,7 @@ import { personName, placeName } from '../lang/language.js';
 import { dynastyTreeHTML } from './narrative.js';
 import { ordinaryLives } from './lives.js';
 import { familySaga } from './saga.js';
+import { historyPeriods } from './periods.js';
 
 export const CATS = {
   war: { name: 'War', icon: '⚔' },
@@ -74,6 +75,9 @@ export function worldPanel(app) {
   let html = '';
   if (app.awaySummary) html += app.awaySummary;
   html += `<div class="stats">${stat('People', fmtPop(pop))}${stat('Nations', alive.length)}${stat('Wars', wars.length, wars.length ? 'hot' : '')}${stat('Plagues', dis.length, dis.length ? 'sick' : '')}</div>`;
+  const periods = historyPeriods(st);
+  const cur = periods[periods.length - 1];
+  if (cur && periods.length > 1) html += `<p class="period-now pc-${cur.cls}">This is <b>${esc(cur.name)}</b> <span class="muted">(since Year ${cur.y0})</span>. ${markup(cur.desc)} <a href="#" data-tab-go="stats">All periods →</a></p>`;
   const follow = (app.meta.follow || []).map((id) => st.nations[id]).filter(Boolean);
   if (follow.length) {
     html += `<h3>Realms you follow</h3><ul class="list">${follow.map((n) => {
