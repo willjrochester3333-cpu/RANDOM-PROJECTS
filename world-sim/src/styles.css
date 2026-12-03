@@ -531,3 +531,12 @@ blockquote.lore-say p { margin: 2px 0; }
 .quiz-review li span { display: inline-block; width: 18px; font-weight: 700; }
 .quiz-review li.ok span { color: #2f7d32; }
 .quiz-review li.no span { color: var(--hot); }
+
+/* battle plans */
+.bp-wrap { border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.bp-wrap svg { display: block; width: 100%; height: auto; }
+svg.bp text { fill: #2b2118; font-family: Georgia, "Times New Roman", serif; }
+svg.bp .bp-l { font-size: 14px; font-weight: 700; }
+svg.bp .bp-s { font-size: 11.5px; }
+svg.bp .bp-t { font-size: 17px; font-style: italic; }
+.bp-account { line-height: 1.55; margin: 10px 0 4px; }

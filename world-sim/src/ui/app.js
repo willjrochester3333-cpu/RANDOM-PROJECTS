@@ -14,6 +14,7 @@ import { $, $$, esc, markup, link, downloadBlob } from './dom.js';
 import { worldPanel, nationsPanel, inspector, chroniclePanel, eventHTML, CATS, nationLink, findResults } from './panels.js';
 import { openAtlasPage } from './atlas.js';
 import { openQuiz } from './quiz.js';
+import { openBattle } from './battle.js';
 import { treeSVG, families, wordTable } from './tongues.js';
 import { lineChart, seriesFrom, histomap } from './charts.js';
 import { shortNationName } from './map/mapView.js';
@@ -132,7 +133,7 @@ export class App {
     $('#btn-panel').addEventListener('click', () => $('#panel').classList.toggle('open'));
     // links anywhere
     document.addEventListener('click', (e) => {
-      const a = e.target.closest('.lk');
+      const a = e.target.closest('.lk[data-k]');
       if (a) { e.preventDefault(); this.navigate(a.dataset.k, a.dataset.k === 'v' || a.dataset.k === 't' ? +a.dataset.id : +a.dataset.id); return; }
       const ev = e.target.closest('.ev[data-loc]');
       if (ev && this.map) { const p = +ev.dataset.loc; const wp = this.world.provinces[p]; this.map.centerOn(wp.sx, wp.sy, Math.max(this.map.cam.zoom, 2)); this.map.ping(p); }
@@ -952,6 +953,7 @@ export class App {
     if (t.closest('[data-ask-stop]')) { stopChronicler(this); return; }
     if (t.closest('[data-atlas]')) { openAtlasPage(this); return; }
     if (t.closest('[data-quiz]')) { openQuiz(this); return; }
+    if (t.closest('[data-battle]')) { e.preventDefault(); const [w, i] = t.closest('[data-battle]').dataset.battle.split(':'); openBattle(this, +w, +i); return; }
     if (t.closest('[data-tongues]')) { const v = t.closest('[data-tongues]').dataset.tongues; this.showTongues(v === '' ? null : +v); return; }
     if (t.closest('[data-news]')) { openNewsSheet(this, +t.closest('[data-news]').dataset.news); return; }
     if (t.closest('[data-close-away]')) { this.awaySummary = ''; this.refreshPanel(true); return; }
