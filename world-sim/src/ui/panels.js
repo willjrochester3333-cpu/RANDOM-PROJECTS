@@ -18,6 +18,7 @@ import { ordinaryLives } from './lives.js';
 import { familySaga } from './saga.js';
 import { historyPeriods } from './periods.js';
 import { coinSVG } from './coins.js';
+import { glossName, glossParts, wordList } from '../lang/etymology.js';
 
 /** world era around a moment (people are drawn as they would have looked in their prime) */
 function eraAround(st, tick) {
@@ -64,6 +65,15 @@ const provLink = (st, id) => (st.provinces[id] ? link('v', id, st.provinces[id].
 function stat(label, value, cls = '') {
   return `<div class="stat ${cls}"><div class="stat-v">${value}</div><div class="stat-l">${label}</div></div>`;
 }
+function tongueOf(st, cid) {
+  const c = st.cultures[cid];
+  if (!c) return 'an old tongue';
+  return `the ${st.provinces.some((p) => p.culture === c.id) ? '' : 'old '}${esc(c.name)} tongue`;
+}
+function meaningRow(g, where) {
+  return g ? row('Name means', `“${esc(g.meaning)}”${where ? ` in ${where}` : ''} <span class="muted">(${esc(glossParts(g))})</span>`) : '';
+}
+
 function row(label, value) {
   return `<div class="kv"><span class="k">${label}</span><span class="v">${value}</span></div>`;
 }
@@ -88,6 +98,8 @@ export function worldPanel(app) {
   const cities = st.provinces.filter((p) => p.pop > 0).sort((a, b) => cityPop(b) - cityPop(a)).slice(0, 5);
   let html = '';
   if (app.awaySummary) html += app.awaySummary;
+  { const c0 = Object.values(st.cultures).sort((a, b) => a.id - b.id)[0]; const g = c0 && glossName(st.worldName, c0.lang, 'root');
+    if (g) html += `<p class="muted" style="margin:2px 0 8px">In the oldest tongue, <b>${esc(st.worldName)}</b> means “${esc(g.meaning)}”.</p>`; }
   html += `<div class="stats">${stat('People', fmtPop(pop))}${stat('Nations', alive.length)}${stat('Wars', wars.length, wars.length ? 'hot' : '')}${stat('Plagues', dis.length, dis.length ? 'sick' : '')}</div>`;
   const periods = historyPeriods(st);
   const cur = periods[periods.length - 1];
@@ -200,6 +212,7 @@ function provinceView(app, pr) {
   let html = `<div class="ins-head"><div class="ins-kicker">${settlementClass(pr)}${owner && owner.capital === pr.id ? ' · capital' : ''}</div><h2>${esc(pr.name)}</h2>
     <div class="ins-sub">${owner ? nationLink(st, owner.id) : '<span class="muted">Tribal lands (no state)</span>'}</div></div>`;
   html += `<div class="stats">${stat('People', fmtPop(pr.pop))}${stat('City', fmtPop(cityPop(pr)))}${stat('Develop.', pr.dev.toFixed(1))}${stat('Unrest', Math.round(pr.unrest), pr.unrest > 55 ? 'hot' : '')}</div>`;
+  { const k0 = st.history.keyframes[0]; const oc = k0 ? k0.culture[pr.id] : pr.culture; const c0 = st.cultures[oc]; html += meaningRow(c0 && glossName(pr.name, c0.lang, 'place'), tongueOf(st, oc)); }
   html += row('People', cul ? `${swatch(cul.color)}${link('c', cul.id, cul.name)}` : '?');
   html += row('Faith', rel ? `${swatch(rel.color)}${link('r', rel.id, rel.name)}` : '?');
   html += row('Land', esc(biomeCounts.join(', ')));
@@ -248,6 +261,7 @@ function nationView(app, n) {
     if (n.dynasty && st.dynasties[n.dynasty]) html += row('Dynasty', link('y', n.dynasty, 'House ' + st.dynasties[n.dynasty].name));
     html += row('Capital', provLink(st, n.capital));
     html += row('People', cul ? `${swatch(cul.color)}${link('c', cul.id, cul.name)}` : '?');
+    if (cul) html += meaningRow(glossName(n.root, cul.lang, 'root'), tongueOf(st, cul.id));
     html += row('State faith', rel ? `${swatch(rel.color)}${link('r', rel.id, rel.name)}` : '?');
     html += row('Technology', `${ERAS[n.era].name} · ${n.techs.filter(Boolean).length}/${TECHS.length} known`);
     const needs = STRATEGIC.filter((r) => n.era >= r.from && n.era <= r.to);
@@ -302,6 +316,7 @@ function personView(app, p) {
   if (p.dynasty && st.dynasties[p.dynasty]) html += row('House', link('y', p.dynasty, st.dynasties[p.dynasty].name));
   const cul = st.cultures[p.culture], rel = st.religions[p.religion];
   if (cul) html += row('People', link('c', cul.id, cul.name));
+  if (cul) html += meaningRow(glossName(p.name, cul.lang, 'person', p.gender), '');
   if (rel) html += row('Faith', link('r', rel.id, rel.name));
   html += row('Traits', p.traits.map((t) => `<span class="tag">${esc(TRAITS[t] ? TRAITS[t].name : t)}</span>`).join(' ') || '—');
   html += row('Skills', `War ${p.mil} · Diplomacy ${p.dip} · Rule ${p.adm} · Learning ${p.lrn}`);
@@ -410,6 +425,8 @@ function cultureView(app, c) {
   html += row('Character', traits.length ? traits.join(', ') : 'settled farmers');
   html += row('Inheritance', { agnatic: 'only sons inherit', cognatic: 'sons first, then daughters', absolute: 'eldest child inherits' }[c.succLaw] || '—');
   html += row('Sample names', esc(sampleNames(c)));
+  { const rng = new RNG('words:' + c.id + ':' + c.name); const names = []; for (let i = 0; i < 30; i++) names.push(placeName(c.lang, rng));
+    const ws = wordList(c.lang, names, 12); if (ws.length) html += row('Some words', ws.map((w) => `<i>${esc(w.m)}</i> ‘${esc(w.gloss)}’`).join(', ')); }
   if (c.parent && st.cultures[c.parent]) html += row('Parent people', link('c', c.parent, st.cultures[c.parent].name));
   const kids = Object.values(st.cultures).filter((x) => x.parent === c.id);
   if (kids.length) html += row('Daughter peoples', kids.map((k) => link('c', k.id, k.name)).join(', '));

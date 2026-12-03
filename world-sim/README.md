@@ -82,6 +82,9 @@ and retreats with the seasons.
 - **The Fall**: a world that lingers in the Space Age for centuries risks a rare collapse (nuclear
   war, a broken climate, a pandemic or a cascading failure). Much of humanity dies, great states
   shatter, knowledge is lost, and the survivors must climb back up the ages over many centuries.
+- **What names mean**: every syllable of every language has a meaning, so place, realm and
+  personal names can be translated ("Kaxmora — ‘Wolf Hill Town’ in the old Kax tongue"); each
+  people's panel lists some of its words.
 - **Trade traffic**: little ships and caravans travel the trade routes on the live map
   (sail before the Industrial Age, steamers after). Can be switched off in Settings.
 
