@@ -13,6 +13,7 @@ import { STRATEGIC } from '../sim/resources.js';
 import { power } from '../sim/war.js';
 import { lineage, wordTable, soundChanges, sinceLabel } from './tongues.js';
 import { faithLoreHTML } from './faithlore.js';
+import { writeSVG, scriptHTML } from './scripts.js';
 import { RNG } from '../core/rng.js';
 import { personName, placeName } from '../lang/language.js';
 import { dynastyTreeHTML } from './narrative.js';
@@ -266,7 +267,7 @@ function nationView(app, n) {
   const cul = st.cultures[n.culture], rel = st.religions[n.religion];
   const g = GOVS[n.gov] || {};
   const age = Math.round(((n.alive ? st.tick : n.fell) - n.founded) / TICKS_PER_YEAR);
-  let html = `<div class="ins-head nation-head">${flagSVG(n.flag, 66, 44, 'flag big')}<div><div class="ins-kicker">${n.alive ? esc(g.name || n.gov) : 'Fallen realm'} · founded Year ${yearOf(n.founded)}</div><h2>${esc(n.name)}</h2>
+  let html = `<div class="ins-head nation-head">${flagSVG(n.flag, 66, 44, 'flag big')}<div><div class="ins-kicker">${n.alive ? esc(g.name || n.gov) : 'Fallen realm'} · founded Year ${yearOf(n.founded)}</div><h2>${esc(n.name)}</h2>${st.cultures[n.culture] ? `<div class="ins-script">${writeSVG(st, st.cultures[n.culture], n.root || n.name, 24, `${n.name} in the ${st.cultures[n.culture].name} script`)}</div>` : ''}
     <div class="ins-sub">${n.alive ? `${age} years old` : `Fell in Year ${yearOf(n.fell)} after ${age} years`}${n.parent && st.nations[n.parent] ? ` · split from ${nationLink(st, n.parent, false)}` : ''}</div></div></div>`;
   if (n.alive) {
     html += `<div class="stats">${stat('People', fmtPop(n.pop))}${stat('Provinces', n.provs.length)}${stat('Army', fmtPop(n.army + Object.values(st.armies).filter((a) => a.nation === n.id).reduce((s, a) => s + a.soldiers, 0)))}${stat('Stability', Math.round(n.stability), n.stability < 30 ? 'hot' : '')}</div>`;
@@ -453,6 +454,7 @@ function cultureView(app, c) {
   const kids = Object.values(st.cultures).filter((x) => x.parent === c.id);
   if (kids.length) html += row('Daughter peoples', kids.map((k) => link('c', k.id, k.name)).join(', '));
   if (nats.length) html += row('Their states', nats.map((n) => nationLink(st, n.id)).join(', '));
+  try { html += `<h3>Their writing</h3>${scriptHTML(st, c)}`; } catch (e) { console.error(e); }
   { const lin = lineage(st, c);
     const cols = lin.length > 1 ? (lin.length > 4 ? [lin[0], ...lin.slice(-3)] : lin) : kids.length ? [c, ...kids.slice(0, 4)] : null;
     if (cols) {

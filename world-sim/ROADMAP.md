@@ -73,3 +73,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 05:11 history quiz: ten questions from the world's own record, with score and best
 - 05:15 battle plans: each battle drawn with its ground, armies of the age and decisive move
 - 05:16 generals' battles and the bloodiest battles of all time, linked to their plans
+- 05:18 scripts: every people writes in an invented script inherited and changed by its descendants

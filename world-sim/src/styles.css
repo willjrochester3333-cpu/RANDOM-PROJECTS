@@ -541,3 +541,11 @@ svg.bp .bp-s { font-size: 11.5px; }
 svg.bp .bp-t { font-size: 17px; font-style: italic; }
 .bp-account { line-height: 1.55; margin: 10px 0 4px; }
 .won { color: #2f7d32; font-weight: 600; }
+
+/* invented scripts */
+svg.script { color: var(--ink); vertical-align: middle; overflow: visible; }
+.ins-script { margin: 2px 0 0; opacity: 0.8; }
+.script-name { margin: 4px 0 2px; }
+.script-chart { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 8px; }
+.script-chart span { display: inline-flex; flex-direction: column; align-items: center; min-width: 26px; }
+.script-chart i { font-size: 11px; color: var(--ink-3); font-style: normal; }

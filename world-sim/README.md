@@ -80,6 +80,11 @@ and retreats with the seasons.
 - **Places change their names**: centuries after a new people settles a province, their own name
   for it replaces the old one, and now and then a great conqueror rebuilds a city and names it
   after themselves. Former names are kept (and found by the search).
+- **Scripts**: every people writes in a script of its own — an alphabet, a script of consonants
+  with vowel dots, or a syllabary; angular or rounded, slanting, hung from a headline, left to
+  right or right to left. Daughter peoples inherit their parents' letters and slowly change them.
+  A people's page shows its name and a letter chart in its script; each realm's name is written
+  under its title in its people's script.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).
