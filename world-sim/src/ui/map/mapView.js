@@ -514,12 +514,21 @@ export class MapView {
     let c = this._curveCache.get(key);
     if (c) return c;
     const W = this.world.provinces;
-    const pts = r.path.map((p) => W[p]);
+    let pts = r.path.map((p) => W[p]);
+    let lane = null;
+    if (r.sea) {
+      lane = this._seaLane(r.path[0], r.path[r.path.length - 1]);
+      if (lane) {
+        const m = this.world.mesh;
+        const mid = lane.filter((_, i) => i % 2 === 0 || i === lane.length - 1).map((ci) => ({ sx: m.px[ci], sy: m.py[ci] }));
+        pts = [pts[0], ...mid, pts[pts.length - 1]];
+      }
+    }
     const xs = [pts[0].sx], ys = [pts[0].sy];
     const quad = (x0, y0, cx, cy, x1, y1, n) => {
       for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; xs.push(u * u * x0 + 2 * u * t * cx + t * t * x1); ys.push(u * u * y0 + 2 * u * t * cy + t * t * y1); }
     };
-    if (r.sea) {
+    if (r.sea && !lane) {
       const a = pts[0], b = pts[pts.length - 1];
       const mx = (a.sx + b.sx) / 2, my = (a.sy + b.sy) / 2, dx = b.sx - a.sx, dy = b.sy - a.sy;
       quad(a.sx, a.sy, mx - dy * 0.15, my + dx * 0.15, b.sx, b.sy, 24);
@@ -536,10 +545,44 @@ export class MapView {
     }
     const cum = [0];
     for (let i = 1; i < xs.length; i++) cum.push(cum[i - 1] + Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]));
-    c = { xs, ys, cum, len: cum[cum.length - 1] };
+    const len = cum[cum.length - 1];
+    // ships keep to the water: skip the stretch from each port city to the sea
+    const w0 = lane ? Math.hypot(pts[1].sx - pts[0].sx, pts[1].sy - pts[0].sy) : 0;
+    const k = pts.length - 1;
+    const w1 = lane ? Math.hypot(pts[k].sx - pts[k - 1].sx, pts[k].sy - pts[k - 1].sy) : 0;
+    c = { xs, ys, cum, len, w0: Math.min(w0, len / 3), w1: Math.min(w1, len / 3), lane: !!lane };
     if (this._curveCache.size > 800) this._curveCache.clear();
     this._curveCache.set(key, c);
     return c;
+  }
+
+  /** Shortest water path (mesh cells) from the coast of province a to the coast of province b. */
+  _seaLane(a, b) {
+    const w = this.world, m = w.mesh, elev = w.terrain.elev, prov = w.cellProv;
+    const n = m.n;
+    if (!this._laneSeen || this._laneSeen.length !== n) { this._laneSeen = new Int32Array(n); this._lanePrev = new Int32Array(n); this._laneGen = 0; }
+    const seen = this._laneSeen, prev = this._lanePrev, gen = ++this._laneGen;
+    const q = [];
+    for (const i of w.provinces[a].cells) {
+      for (let k = m.nStart[i]; k < m.nStart[i + 1]; k++) {
+        const j = m.nbrs[k];
+        if (j < n && elev[j] <= 0 && seen[j] !== gen) { seen[j] = gen; prev[j] = -1; q.push(j); }
+      }
+    }
+    let end = -1;
+    for (let h = 0; h < q.length && end < 0 && q.length < 30000; h++) {
+      const c = q[h];
+      for (let k = m.nStart[c]; k < m.nStart[c + 1]; k++) {
+        const j = m.nbrs[k];
+        if (j >= n) continue;
+        if (elev[j] <= 0) { if (seen[j] !== gen) { seen[j] = gen; prev[j] = c; q.push(j); } }
+        else if (prov[j] === b) { end = c; break; }
+      }
+    }
+    if (end < 0) return null;
+    const path = [];
+    for (let c = end; c >= 0; c = prev[c]) path.push(c);
+    return path.reverse();
   }
 
   /** Little ships on sea lanes and caravans on roads, travelling back and forth. */
@@ -555,13 +598,15 @@ export class MapView {
       if (c.len < 6) continue;
       const n = c.len > 120 ? 2 : 1;
       const speed = r.sea ? 7 : 3.2; // map units per second
-      const period = (2 * c.len) / speed;
+      const span = c.len - c.w0 - c.w1;
+      if (span < 4) continue;
+      const period = (2 * span) / speed;
       for (let k = 0; k < n; k++) {
         const ph = (r.id * 0.6180339 + k / n) % 1;
         let s = ((t / period + ph) % 1) * 2;
         const back = s > 1;
         if (back) s = 2 - s;
-        const d = s * c.len;
+        const d = c.w0 + s * span;
         let lo = 0, hi = c.cum.length - 1;
         while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (c.cum[mid] <= d) lo = mid; else hi = mid; }
         const f = (d - c.cum[lo]) / (c.cum[hi] - c.cum[lo] || 1);
@@ -590,10 +635,8 @@ export class MapView {
       const pts = r.path.map((p) => W[p]);
       ctx.moveTo(pts[0].sx, pts[0].sy);
       if (r.sea) {
-        const a = pts[0], b = pts[pts.length - 1];
-        const mx = (a.sx + b.sx) / 2, my = (a.sy + b.sy) / 2;
-        const dx = b.sx - a.sx, dy = b.sy - a.sy;
-        ctx.quadraticCurveTo(mx - dy * 0.15, my + dx * 0.15, b.sx, b.sy);
+        const c = this._routeCurve(r);
+        for (let i = 1; i < c.xs.length; i++) ctx.lineTo(c.xs[i], c.ys[i]);
       } else {
         for (let i = 1; i < pts.length; i++) {
           const a = pts[i - 1], b = pts[i];

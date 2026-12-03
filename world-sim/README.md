@@ -66,6 +66,11 @@ and retreats with the seasons.
   (which can be destroyed), philosophers, artists, explorers.
 - **Ordinary lives**: each province shows short sketches of everyday people shaped by the era,
   the land, their faith and what is happening around them.
+- **A family through the ages**: from any province, follow one ordinary family from parent to
+  child since the first years of the world. Each life is shaped by what really happened there:
+  battles fought nearby, the realm's wars, plagues, famines, conquests and conversions.
+- **Trade traffic**: little ships and caravans travel the trade routes on the live map
+  (sail before the Industrial Age, steamers after). Can be switched off in Settings.
 
 ## Using it
 

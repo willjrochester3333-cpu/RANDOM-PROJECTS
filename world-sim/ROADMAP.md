@@ -48,3 +48,8 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - (paused ~20:50-00:00: the user's usage limit; resumed on their request)
 - 00:05 sim 35% faster (army index, typed BFS, power cache); 1 year away catches up in ~23 s
 - NOTE: world-gen output must stay stable (saves regenerate the map from the seed) -> gate changes on genVersion
+- 00:10 war sides outlined on the map, clickable chronicle years, big events on the time slider,
+  rise-and-fall chart per realm, names for mountain ranges/deserts/forests/lakes
+- 00:20 "A family through the ages": follow an ordinary family of any province generation by
+  generation, shaped by the real battles, plagues, famines, conquests and conversions there
+- 00:25 ships and caravans travel the trade routes; sea lanes follow the water; grammar fixes
