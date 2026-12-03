@@ -102,6 +102,10 @@ and retreats with the seasons.
   every four years by a host at peace. Realms at war with the host stay away, and a world war cancels
   them. The contests change with the age (footraces, wrestling and chariots; jousts and archery; fencing
   and rowing; marathons and football), each Games has a star champion, and an all-time table is kept.
+- **Milestones**: 29 milestones for the watcher, kept across all your worlds — moments of history
+  witnessed (the first world war, a realm that lasts a thousand years, a plague that kills a million,
+  the Space Age) and things done (dig at a town, study a battle plan, use a divine power, answer a
+  whole quiz). Milestones reached while you were away are announced when you come back.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

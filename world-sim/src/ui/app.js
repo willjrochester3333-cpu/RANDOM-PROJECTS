@@ -18,6 +18,7 @@ import { openBattle } from './battle.js';
 import { openCityView } from './cityview.js';
 import { openDig } from './dig.js';
 import { openGames } from './gamesview.js';
+import { achieve as achieveMs, checkMilestones, openMilestones } from './milestones.js';
 import { treeSVG, families, wordTable } from './tongues.js';
 import { lineChart, seriesFrom, histomap } from './charts.js';
 import { shortNationName } from './map/mapView.js';
@@ -417,6 +418,8 @@ export class App {
       const counts = c.counts;
       const big = c.big.slice(-14).reverse();
       const awayTxt = this.meta.mode === 'living' && c.away > 60000 ? `You were away for ${describeReal(c.away)}: ` : '';
+      { const got = checkMilestones(this, true); if (years >= 100) this.achieve('away');
+        if (got.length) setTimeout(() => this.toast({ cat: 'world', text: `<b>🏆 ${got.length} new milestone${got.length === 1 ? '' : 's'} while you were away:</b> ${got.map((m) => esc(m.name)).join(', ')}`, loc: -1 }, true), 1500); }
       this.awaySummary = `<div class="away"><button class="close" data-close-away aria-label="Dismiss">✕</button><h3>While you were away</h3>
         <p>${awayTxt}<b>${fmtInt(years)} years</b> passed, from Year ${fmtInt(yearOf(c.from))} to Year ${fmtInt(yearOf(st.tick))}.
         Population ${pop >= c.fromPop ? 'grew' : 'fell'} from ${fmtPop(c.fromPop)} to ${fmtPop(pop)}. ${plural(c.founded, 'new realm')} arose and ${c.fell} fell.
@@ -438,6 +441,7 @@ export class App {
       if (now - this.lastPanel > (this.catchup ? 1500 : 1000) && this.sim.state.tick !== this.panelTick) this.refreshPanel(false);
       if (now - this.lastSave > AUTOSAVE_MS && !this.catchup) this.save();
       this.drainToasts(now);
+      if (!this.catchup && now - (this._msT || 0) > 2500) { this._msT = now; checkMilestones(this); }
     } catch (e) {
       console.error(e);
     }
@@ -709,6 +713,7 @@ export class App {
     if (this.power && POWERS.find((x) => x.key === this.power.key).target === 'province') {
       if (p < 0) return;
       const msg = applyPower(this.sim, this.power.key, p);
+      this.achieve('power');
       this.map.ping(p, '190,120,255');
       this.toast({ cat: 'divine', text: esc(msg), loc: p, t: this.sim.state.tick }, true);
       this.cancelPower();
@@ -956,6 +961,7 @@ export class App {
     if (t.closest('[data-ask-stop]')) { stopChronicler(this); return; }
     if (t.closest('[data-atlas]')) { openAtlasPage(this); return; }
     if (t.closest('[data-quiz]')) { openQuiz(this); return; }
+    if (t.closest('[data-ms]')) { openMilestones(this); return; }
     if (t.closest('[data-games]')) { e.preventDefault(); openGames(this); return; }
     if (t.closest('[data-dig]')) { openDig(this, +t.closest('[data-dig]').dataset.dig); return; }
     if (t.closest('[data-cityview]')) { openCityView(this, +t.closest('[data-cityview]').dataset.cityview); return; }
@@ -992,7 +998,7 @@ export class App {
     }
     if (t.closest('[data-close-help]')) { this.prefs.helpSeen = true; this.savePrefs(); this.refreshPanel(true); return; }
     const sg = t.closest('[data-saga]');
-    if (sg) { this.sagaShow = 8; this.navigate('f', +sg.dataset.saga * 100 + (+sg.dataset.sagaK || 0), { noCenter: true }); return; }
+    if (sg) { this.achieve('saga'); this.sagaShow = 8; this.navigate('f', +sg.dataset.saga * 100 + (+sg.dataset.sagaK || 0), { noCenter: true }); return; }
     const sm = t.closest('[data-saga-more]');
     if (sm) { this.sagaShow = (this.sagaShow || 8) + 12; this.refreshPanel(true); $('#panel-body').scrollTop = 0; return; }
     const tg = t.closest('[data-tab-go]');
@@ -1013,6 +1019,7 @@ export class App {
     if (t.closest('[data-power-apply]')) {
       const a = $('#pw-a') ? +$('#pw-a').value : null, b = $('#pw-b') ? +$('#pw-b').value : null;
       const msg = applyPower(this.sim, this.power.key, a, b);
+      this.achieve('power');
       this.toast({ cat: 'divine', text: esc(msg), loc: -1, t: this.sim.state.tick }, true);
       this.power = null;
       this.map.invalidate('all');
@@ -1110,7 +1117,10 @@ export class App {
     $('#overlay-card').onclick = (e) => { if (e.target.closest('[data-close-overlay]')) { this.hideOverlay(); } };
   }
 
+  achieve(id) { try { achieveMs(this, id); } catch (e) { /* never let a milestone break the app */ } }
+
   showTongues(focus) {
+    this.achieve('tongues');
     const st = this.sim.state;
     this.showOverlay(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 style="font-size:20px">The tree of peoples</h1><button class="btn small" data-close-overlay>Close</button></div>
       <p class="muted" style="margin:0 0 8px">Every people of ${esc(st.worldName || this.meta.name)}. Each line runs from the year a people emerged to today, or to the last year it was seen (†); a branch shows which people it grew out of. Click a people to read about it.</p>
@@ -1238,6 +1248,7 @@ export class App {
     if (!owner) return;
     const kf = keyframeAt(st, year);
     this.history = { year };
+    this.achieve('history');
     this.map.history = { owner, culture: kf ? kf.culture : st.provinces.map((p) => p.culture), religion: kf ? kf.religion : st.provinces.map((p) => p.religion) };
     this.map.invalidate('all');
     $('#tl-label').textContent = `Year ${fmtInt(year)}`;

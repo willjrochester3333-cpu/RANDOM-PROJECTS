@@ -194,6 +194,7 @@ export function openBattle(app, warId, idx) {
   const b = war && war.battles[idx];
   if (!b) return;
   const plan = battlePlan(app, war, b);
+  if (app.achieve) app.achieve('battle');
   app.showOverlay(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 style="font-size:20px">${esc(b.name)}</h1><button class="btn small" data-close-overlay>Close</button></div>
     <p class="muted" style="margin:0 0 8px">Year ${fmtInt(plan.year)} · ${link('w', war.id, war.name)}</p>
     <div class="bp-wrap">${plan.svg}</div>

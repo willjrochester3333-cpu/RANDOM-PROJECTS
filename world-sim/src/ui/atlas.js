@@ -298,6 +298,7 @@ export function drawAtlasPage(app) {
 
 /** draw, preview and offer to save */
 export async function openAtlasPage(app) {
+  if (app.achieve) app.achieve('atlas');
   const say = (text) => app.toast({ cat: 'world', text, loc: -1, t: 0 }, true);
   let canvas;
   try { canvas = drawAtlasPage(app); } catch (e) { console.error(e); say('The engravers could not finish the map.'); return; }

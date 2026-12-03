@@ -228,6 +228,7 @@ export function openQuiz(app) {
     card().onclick = onClick;
   };
   const showEnd = () => {
+    if (score === round.length && app.achieve) app.achieve('quiz');
     if (score > best) { best = score; try { localStorage.setItem(key, String(score)); } catch (e) { /* private mode */ } }
     const title = TITLES.find(([min]) => score >= min)[1];
     app.showOverlay(`${head()}<div class="quiz">

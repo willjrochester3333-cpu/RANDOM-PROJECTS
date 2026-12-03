@@ -676,6 +676,7 @@ export function openCityView(app, pid) {
   const pr = st.provinces[pid];
   if (!pr) return;
   const v = cityScene(app, pid);
+  if (app.achieve) app.achieve('cityview');
   app.showOverlay(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 style="font-size:20px">A view of ${esc(pr.name)}</h1><button class="btn small" data-close-overlay>Close</button></div>
     <p class="muted" style="margin:0 0 8px">Year ${fmtInt(v.year)} · as a traveller on the road might have drawn it</p>
     <div class="cv-wrap">${v.svg}</div>

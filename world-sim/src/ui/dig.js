@@ -263,6 +263,7 @@ export function openDig(app, pid) {
   const pr = st.provinces[pid];
   if (!pr) return;
   const { layers, svg } = digSite(app, pid);
+  if (app.achieve) app.achieve('dig');
   const now = yearOf(st.tick);
   const rows = layers.slice().reverse().map((L, k) => {
     const nat = L.o >= 0 ? st.nations[L.o] : null;
