@@ -463,3 +463,18 @@ button { font: inherit; color: inherit; }
 .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #e0392b; animation: rec-blink 1s infinite; }
 @keyframes rec-blink { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+
+/* ask the chronicler */
+.ask { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; background: var(--surface); }
+.ask h3 { margin: 0 0 4px; }
+.ask > p.muted { margin: 0 0 8px; font-size: 12.5px; }
+.ask-row { display: flex; gap: 6px; }
+.ask-row input { flex: 1; min-width: 0; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--rule); background: var(--surface-2); color: var(--ink); font: inherit; }
+.ask-sugg { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.ask-sugg .chip { border: 1px solid var(--rule); background: var(--chip); color: var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; text-align: left; }
+.ask-entry { margin-top: 10px; border-top: 1px solid var(--rule); padding-top: 8px; }
+.ask-q { font-weight: 600; margin-bottom: 4px; }
+.ask-q::before { content: '“'; } .ask-q::after { content: '”'; }
+.ask-a p { margin: 0 0 7px; line-height: 1.5; }
+.ask-status { color: var(--muted, #888); font-style: italic; }
+.ask-err { color: #b0412e; }

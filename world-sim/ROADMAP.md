@@ -63,3 +63,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 01:01 news sheet: era-styled front page for any year (headline, sections, obituaries, adverts)
 - 01:03 time-lapse film of the whole history (MediaRecorder, framed on the land, captioned)
 - 01:06 generative music by age and mood (Web Audio; off by default)
+- 01:11 ask the chronicler (hosted): Claude answers questions from a dossier + lookup tools

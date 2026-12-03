@@ -100,6 +100,10 @@ and retreats with the seasons.
   Age, harps and modes in the Middle Ages, harpsichord, piano, electric piano, then glassy bells
   in the Space Age); the times choose the mood (drums in war, slow minor music in plague years,
   bright keys in golden ages).
+- **Ask the chronicler** (hosted copy on claude.ai only): ask questions about your world in the
+  Chronicle tab ("Why did the Kax Empire fall?") and Claude answers from the chronicle, looking
+  up realms, people, years and entries as it goes; names in the answer are clickable. Each
+  question uses your own Claude usage, and the page asks before the first one.
 - **Trade traffic**: little ships and caravans travel the trade routes on the live map
   (sail before the Industrial Age, steamers after). Can be switched off in Settings.
 

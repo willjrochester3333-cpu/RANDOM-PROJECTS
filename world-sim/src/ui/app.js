@@ -4,6 +4,7 @@ import { Globe } from './map/globe.js';
 import { openNewsSheet } from './news.js';
 import { recordTimelapse, canRecord } from './timelapse.js';
 import { Music } from './music.js';
+import { initChronicler, askHTML, askChronicler, stopChronicler } from './chronicler.js';
 import { Simulation, createInitialState, worldFingerprint } from '../sim/sim.js';
 import { prepareRenderData } from './map/renderData.js';
 import { MapView, MAP_MODES } from './map/mapView.js';
@@ -105,6 +106,11 @@ export class App {
   }
 
   bindStatic() {
+    initChronicler(this);
+    $('#panel-body').addEventListener('keydown', (e) => {
+      if (e.target.id === 'ask-q' && e.key === 'Enter') { e.preventDefault(); askChronicler(this, e.target.value); }
+    });
+    $('#panel-body').addEventListener('input', (e) => { if (e.target.id === 'ask-q' && this.ask) this.ask.q = e.target.value; });
     // map modes
     const modes = $('#modes');
     modes.innerHTML = MAP_MODES.map((m) => `<button data-mode="${m.key}" title="${esc(m.name)} — ${esc(m.hint)}" aria-label="${esc(m.name)}">${m.icon}</button>`).join('');
@@ -793,7 +799,7 @@ export class App {
     const f = this.chron;
     const cats = Object.entries(CATS).map(([k, c]) => `<button data-cat="${k}" class="${!f.cats || f.cats.has(k) ? 'on' : ''}">${c.icon} ${c.name}</button>`).join('');
     const nat = f.nation != null ? this.sim.state.nations[f.nation] : null;
-    return `<div class="chron-tools">
+    return `${askHTML(this)}<div class="chron-tools">
         <input type="search" id="chron-q" placeholder="Search the chronicle…" value="${esc(f.q)}">
         <div class="seg"><button data-imp="1" class="${f.minImp === 1 ? 'on' : ''}">Everything</button><button data-imp="2" class="${f.minImp === 2 ? 'on' : ''}">Normal</button><button data-imp="3" class="${f.minImp === 3 ? 'on' : ''}">Notable</button><button data-imp="4" class="${f.minImp === 4 ? 'on' : ''}">Major only</button></div>
         <div class="cat-toggles">${cats}</div>
@@ -938,6 +944,9 @@ export class App {
   onPanelClick(e) {
     const t = e.target;
     if (t.closest('[data-back]')) { this.nav.pop(); const cur = this.nav[this.nav.length - 1]; if (cur) { this.nav.pop(); this.navigate(cur.kind, cur.id, { noCenter: true }); } else this.refreshPanel(true); return; }
+    if (t.closest('[data-ask]')) { const i = $('#ask-q'); askChronicler(this, i ? i.value : ''); return; }
+    if (t.closest('[data-ask-s]')) { askChronicler(this, t.closest('[data-ask-s]').dataset.askS); return; }
+    if (t.closest('[data-ask-stop]')) { stopChronicler(this); return; }
     if (t.closest('[data-news]')) { openNewsSheet(this, +t.closest('[data-news]').dataset.news); return; }
     if (t.closest('[data-close-away]')) { this.awaySummary = ''; this.refreshPanel(true); return; }
     const ns = t.closest('[data-nsort]');
