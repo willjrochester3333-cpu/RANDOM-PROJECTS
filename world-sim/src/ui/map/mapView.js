@@ -387,7 +387,10 @@ export class MapView {
       ctx.stroke(this.nationBorderPath);
     }
     if (!this.history) {
-      if (this.showRoutes && (this.mode === 'trade' || z > 0.9 || this.mode === 'political')) this._drawRoutes(ctx, px1, now);
+      if (this.routesVisible()) {
+        this._drawRoutes(ctx, px1, now);
+        if (this.showTraffic) this._drawTraffic(ctx, px1, now);
+      }
     }
     this._drawSelection(ctx, px1);
     if (!this.history) {
@@ -497,6 +500,78 @@ export class MapView {
       ctx.fillStyle = 'rgba(200,222,236,0.72)';
       const spaced = s.name.split('').join(String.fromCharCode(8202));
       ctx.fillText(spaced, s.x, s.y);
+    }
+  }
+
+  routesVisible() {
+    return this.showRoutes && !this.history && (this.mode === 'trade' || this.cam.zoom > 0.9 || this.mode === 'political');
+  }
+
+  /** The drawn route curve, sampled into a polyline with cumulative lengths (cached). */
+  _routeCurve(r) {
+    if (!this._curveCache) this._curveCache = new Map();
+    const key = `${r.id}:${r.a}:${r.b}:${r.path.length}`;
+    let c = this._curveCache.get(key);
+    if (c) return c;
+    const W = this.world.provinces;
+    const pts = r.path.map((p) => W[p]);
+    const xs = [pts[0].sx], ys = [pts[0].sy];
+    const quad = (x0, y0, cx, cy, x1, y1, n) => {
+      for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; xs.push(u * u * x0 + 2 * u * t * cx + t * t * x1); ys.push(u * u * y0 + 2 * u * t * cy + t * t * y1); }
+    };
+    if (r.sea) {
+      const a = pts[0], b = pts[pts.length - 1];
+      const mx = (a.sx + b.sx) / 2, my = (a.sy + b.sy) / 2, dx = b.sx - a.sx, dy = b.sy - a.sy;
+      quad(a.sx, a.sy, mx - dy * 0.15, my + dx * 0.15, b.sx, b.sy, 24);
+    } else {
+      let px = pts[0].sx, py = pts[0].sy;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i];
+        const ex = (a.sx + b.sx) / 2, ey = (a.sy + b.sy) / 2;
+        quad(px, py, a.sx, a.sy, ex, ey, 6);
+        px = ex; py = ey;
+      }
+      const l = pts[pts.length - 1];
+      xs.push(l.sx); ys.push(l.sy);
+    }
+    const cum = [0];
+    for (let i = 1; i < xs.length; i++) cum.push(cum[i - 1] + Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]));
+    c = { xs, ys, cum, len: cum[cum.length - 1] };
+    if (this._curveCache.size > 800) this._curveCache.clear();
+    this._curveCache.set(key, c);
+    return c;
+  }
+
+  /** Little ships on sea lanes and caravans on roads, travelling back and forth. */
+  _drawTraffic(ctx, px1, now) {
+    const st = this.app.sim.state;
+    const era = this.app.sim.worldEra;
+    const t = now / 1000;
+    const sz = px1 * Math.min(1.7, Math.max(0.9, Math.sqrt(this.cam.zoom)));
+    const tl = this.screenToWorld(-24, -24), br = this.screenToWorld(this.cssW + 24, this.cssH + 24);
+    const v = { x0: tl.x, y0: tl.y, x1: br.x, y1: br.y };
+    for (const r of st.routes) {
+      const c = this._routeCurve(r);
+      if (c.len < 6) continue;
+      const n = c.len > 120 ? 2 : 1;
+      const speed = r.sea ? 7 : 3.2; // map units per second
+      const period = (2 * c.len) / speed;
+      for (let k = 0; k < n; k++) {
+        const ph = (r.id * 0.6180339 + k / n) % 1;
+        let s = ((t / period + ph) % 1) * 2;
+        const back = s > 1;
+        if (back) s = 2 - s;
+        const d = s * c.len;
+        let lo = 0, hi = c.cum.length - 1;
+        while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (c.cum[mid] <= d) lo = mid; else hi = mid; }
+        const f = (d - c.cum[lo]) / (c.cum[hi] - c.cum[lo] || 1);
+        const x = c.xs[lo] + (c.xs[hi] - c.xs[lo]) * f, y = c.ys[lo] + (c.ys[hi] - c.ys[lo]) * f;
+        if (v && (x < v.x0 || x > v.x1 || y < v.y0 || y > v.y1)) continue;
+        let dir = c.xs[hi] >= c.xs[lo] ? 1 : -1;
+        if (back) dir = -dir;
+        if (r.sea) drawShip(ctx, x, y, sz, dir, era);
+        else drawCaravan(ctx, x, y, sz, era);
+      }
     }
   }
 
@@ -955,3 +1030,29 @@ function drawSwords(ctx, x, y, s, color, px1) {
 }
 
 export { MAP_MODES };
+
+function drawShip(ctx, x, y, s, dir, era) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(dir * s, s);
+  ctx.fillStyle = 'rgba(58,38,22,0.95)';
+  ctx.beginPath(); ctx.moveTo(-4.2, -0.2); ctx.lineTo(4.4, -0.2); ctx.lineTo(2.8, 1.9); ctx.lineTo(-3, 1.9); ctx.closePath(); ctx.fill();
+  if (era < 6) {
+    ctx.fillStyle = 'rgba(252,247,232,0.97)';
+    ctx.beginPath(); ctx.moveTo(-0.4, -0.7); ctx.lineTo(-0.4, -6); ctx.lineTo(3.2, -1); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-1.1, -0.7); ctx.lineTo(-1.1, -4.6); ctx.lineTo(-3.6, -1); ctx.closePath(); ctx.fill();
+  } else {
+    ctx.fillStyle = 'rgba(245,240,228,0.97)';
+    ctx.fillRect(-2.6, -1.9, 4.2, 1.8);
+    ctx.fillStyle = era >= 8 ? 'rgba(60,90,140,0.95)' : 'rgba(150,40,30,0.95)';
+    ctx.fillRect(-1.3, -3.7, 1.3, 1.9);
+  }
+  ctx.restore();
+}
+
+function drawCaravan(ctx, x, y, s, era) {
+  ctx.fillStyle = era >= 6 ? 'rgba(45,45,52,0.92)' : 'rgba(96,56,22,0.95)';
+  ctx.strokeStyle = 'rgba(255,248,230,0.85)';
+  ctx.lineWidth = 0.7 * s;
+  ctx.beginPath(); ctx.arc(x, y, 1.7 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}

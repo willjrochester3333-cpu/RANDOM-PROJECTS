@@ -30,7 +30,7 @@ const HELP_HTML = `<ul class="help-list">
 const AUTOSAVE_MS = 45000;
 
 function loadPrefs() {
-  const def = { theme: 'system', labels: true, routes: true, armies: true, seasons: true, toasts: true, toastImp: 4, powers: true, mode: 'political', helpSeen: false };
+  const def = { theme: 'system', labels: true, routes: true, armies: true, seasons: true, traffic: true, toasts: true, toastImp: 4, powers: true, mode: 'political', helpSeen: false };
   try { return Object.assign(def, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); }
   catch (e) { return def; }
 }
@@ -291,6 +291,7 @@ export class App {
     this.map.showRoutes = this.prefs.routes;
     this.map.showArmies = this.prefs.armies;
     this.map.showSeasons = this.prefs.seasons;
+    this.map.showTraffic = this.prefs.traffic;
     this.map.setMode(this.prefs.mode || 'political');
     this.updateModeButtons();
     sim.onEvent = (ev) => this.onSimEvent(ev);
@@ -455,7 +456,9 @@ export class App {
       for (const id in sim.state.armies) { const a = sim.state.armies[id]; if (a.fromProv != null && a.fromProv !== a.prov && this.monthFraction(a.movedAt) < 1) { moving = true; break; } }
     }
     const animate = !this.catchup && !this.history && (moving || (map.mode === 'trade' && map.showRoutes && sim.state.routes.length > 0) || (map.mode === 'plague' && sim.activeDiseases.size > 0));
-    map.frame(now, animate && (now - (this._lastAnim || 0) > 50) ? (this._lastAnim = now, true) : false);
+    // ships and caravans: gentle ambient motion at a lower frame rate
+    const traffic = !animate && !this.catchup && !this.history && map.showRoutes && map.showTraffic && sim.state.routes.length > 0 && map.routesVisible();
+    map.frame(now, (animate && now - (this._lastAnim || 0) > 50) || (traffic && now - (this._lastAnim || 0) > 90) ? (this._lastAnim = now, true) : false);
   }
 
   updateTopbar() {
@@ -875,6 +878,7 @@ export class App {
       <label class="chk"><input type="checkbox" data-pref="routes" ${p.routes ? 'checked' : ''}> Trade routes</label>
       <label class="chk"><input type="checkbox" data-pref="armies" ${p.armies ? 'checked' : ''}> Armies on the march</label>
       <label class="chk"><input type="checkbox" data-pref="seasons" ${p.seasons ? 'checked' : ''}> Seasons (winter snow)</label>
+      <label class="chk"><input type="checkbox" data-pref="traffic" ${p.traffic ? 'checked' : ''}> Ships and caravans on trade routes</label>
       <div style="margin:6px 0"><button class="btn small" data-act="image">🖼 Save the map as a picture</button></div>
       <h3>Notifications</h3>
       <label class="chk"><input type="checkbox" data-pref="toasts" ${p.toasts ? 'checked' : ''}> Pop up news as it happens</label>
@@ -988,7 +992,7 @@ export class App {
     if (t.dataset.pref) {
       this.prefs[t.dataset.pref] = t.checked;
       this.savePrefs();
-      if (this.map) { this.map.showLabels = this.prefs.labels; this.map.showRoutes = this.prefs.routes; this.map.showArmies = this.prefs.armies; this.map.showSeasons = this.prefs.seasons; this.map.invalidate('overlay'); }
+      if (this.map) { this.map.showLabels = this.prefs.labels; this.map.showRoutes = this.prefs.routes; this.map.showArmies = this.prefs.armies; this.map.showSeasons = this.prefs.seasons; this.map.showTraffic = this.prefs.traffic; this.map.invalidate('overlay'); }
       return;
     }
     if (t.id === 'set-rate') {
