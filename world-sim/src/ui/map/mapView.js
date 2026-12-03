@@ -284,6 +284,31 @@ export class MapView {
       const size = clamp(Math.min(len / (name.length * 0.72), thick * 0.45), 4, 46);
       labels.push({ nid, x: cx + ((maxA + minA) / 2) * ca * 0.5, y: cy + ((maxA + minA) / 2) * sa * 0.5, ang, size, name, cells: cnt });
     }
+    // peoples living outside any state: "Baen tribes" in italics over their lands
+    if (!this.history) {
+      const tribal = new Map();
+      for (let p = 0; p < W.length; p++) {
+        if (this._currentOwner(p) >= 0) continue;
+        const pr = st.provinces[p];
+        if (!pr || pr.pop < 200) continue;
+        if (!tribal.has(pr.culture)) tribal.set(pr.culture, []);
+        tribal.get(pr.culture).push(p);
+      }
+      for (const [cid, provs] of tribal) {
+        const cul = st.cultures[cid];
+        if (!cul || provs.length < 3) continue;
+        const chunk = largestChunk(provs, W, (q) => this._currentOwner(q) < 0 && st.provinces[q].culture === cid && st.provinces[q].pop >= 200);
+        if (chunk.length < 3) continue;
+        let sx = 0, sy = 0, cnt = 0;
+        for (const p of chunk) for (const c of W[p].cells) { sx += px[c]; sy += py[c]; cnt++; }
+        const cx = sx / cnt, cy = sy / cnt;
+        let minX = Infinity, maxX = -Infinity;
+        for (const p of chunk) for (const c of W[p].cells) { if (px[c] < minX) minX = px[c]; if (px[c] > maxX) maxX = px[c]; }
+        const name = `${cul.name} tribes`;
+        const size = clamp(((maxX - minX) * 0.7) / (name.length * 0.5), 4, 20);
+        labels.push({ nid: -1, tribal: true, x: cx, y: cy, ang: 0, size, name, cells: cnt * 0.5 });
+      }
+    }
     labels.sort((a, b) => b.cells - a.cells);
     return labels;
   }
@@ -868,8 +893,8 @@ export class MapView {
       const fsWorld = Math.min(l.size, 34 / z);
       const nat = st.nations[l.nid];
       const name = l.name;
-      ctx.font = `600 ${fsWorld}px Cinzel, "Trajan Pro", Georgia, serif`;
-      const spacing = fsWorld * 0.18;
+      ctx.font = l.tribal ? `italic 500 ${fsWorld}px Georgia, "Times New Roman", serif` : `600 ${fsWorld}px Cinzel, "Trajan Pro", Georgia, serif`;
+      const spacing = fsWorld * (l.tribal ? 0.08 : 0.18);
       const w = ctx.measureText(name).width + spacing * name.length;
       // collision test in screen space (axis-aligned approx)
       const c = this.worldToScreen(l.x, l.y);
@@ -879,7 +904,7 @@ export class MapView {
       ctx.save();
       ctx.translate(l.x, l.y);
       ctx.rotate(l.ang);
-      drawSpaced(ctx, name, 0, 0, spacing, fsWorld, political ? 'rgba(28,20,14,0.82)' : 'rgba(20,20,20,0.8)', 'rgba(255,250,238,0.55)', px1);
+      drawSpaced(ctx, name, 0, 0, spacing, fsWorld, l.tribal ? 'rgba(78,52,30,0.78)' : political ? 'rgba(28,20,14,0.82)' : 'rgba(20,20,20,0.8)', 'rgba(255,250,238,0.55)', px1);
       ctx.restore();
     }
   }
