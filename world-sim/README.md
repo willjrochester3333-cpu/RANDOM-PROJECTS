@@ -88,6 +88,11 @@ and retreats with the seasons.
 - **Pirates**: from the Classical age sea raiders gather in weak coastal havens near busy trade
   routes, raid shores, pass the ship to new captains, and are hunted by navies — until the age of steam.
   Their black sails show on the map; havens, captains and bands appear in the pages.
+- **City views**: any town or city can be seen as a traveller would have drawn it — its climate's
+  houses (huts, whitewashed flat roofs, steep timber roofs, stilt houses, then brick terraces and glass
+  towers), the temple of its faith, the ruler's hall, keep or palace, walls or palisades, its wonders and
+  their ruins, ships of the age in its harbour, at dawn, dusk or night, in rain or snow — and siege camps,
+  plague pyres and riots when they come.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

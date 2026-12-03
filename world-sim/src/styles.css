@@ -549,3 +549,8 @@ svg.script { color: var(--ink); vertical-align: middle; overflow: visible; }
 .script-chart { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 8px; }
 .script-chart span { display: inline-flex; flex-direction: column; align-items: center; min-width: 26px; }
 .script-chart i { font-size: 11px; color: var(--ink-3); font-style: normal; }
+
+/* city views */
+.cv-wrap { border-radius: 8px; overflow: hidden; border: 1px solid var(--rule); background: #cfd8dc; }
+svg.cv { display: block; width: 100%; height: auto; }
+.cv-text { margin: 10px 0 4px; line-height: 1.5; }

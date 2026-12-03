@@ -75,3 +75,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 05:16 generals' battles and the bloodiest battles of all time, linked to their plans
 - 05:18 scripts: every people writes in an invented script inherited and changed by its descendants
 - 05:25 pirates: raiding bands with captains and havens, hunted by navies, on the map and in the pages
+- 05:37 city views: every town drawn in the style of its climate, faith and age, with its wonders, ships, weather and troubles
