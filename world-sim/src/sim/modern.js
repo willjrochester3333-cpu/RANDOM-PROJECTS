@@ -255,3 +255,38 @@ export function yearlyCrisis(sim) {
     logEvent(sim, 'world', 4, `Thinking machines took over most of the world's work. Millions found themselves without purpose, and old political orders shook.`, {});
   }
 }
+
+// ---------------------------------------------------------------------------------------
+/** Omens and spectacles: comets, eclipses, great games. Pure flavour, read differently by each age. */
+export function yearlyOmens(sim) {
+  const st = sim.state;
+  const rng = sim.rng;
+  const era = sim.worldEra;
+  const alive = sim.aliveNations().map((id) => st.nations[id]);
+  if (!alive.length) return;
+  if (rng.chance(1 / 160)) {
+    const n = rng.weighted(alive, (x) => x.provs.length);
+    const r = st.people[n.ruler];
+    const text = era <= 4
+      ? rng.pick([
+        `A great comet blazed across the sky for forty nights. The priests of ${L.nt(n)} called it ${rng.pick(['an omen of war', 'a sign of the gods\' favour', 'a warning of plague', 'the herald of a new age'])}.`,
+        `A fiery star with a long tail hung over ${L.nt(n)}; ${L.p(r)} ordered sacrifices to avert its curse.`,
+      ])
+      : `Astronomers of ${L.nt(n)} predicted the return of a great comet, and it appeared on the very night they foretold.`;
+    logEvent(sim, 'world', 2, text, { nations: [n.id], loc: n.capital, k: 'omen' });
+  }
+  if (rng.chance(1 / 120)) {
+    const n = rng.weighted(alive, (x) => x.pop);
+    const text = era <= 3
+      ? `The sun went dark at midday over ${L.nt(n)}. ${rng.pick(['Panic filled the streets until the light returned.', 'The people beat drums to frighten away the beast devouring the sun.', `${L.p(st.people[n.ruler])} feared for the throne and gave great gifts to the temples.`])}`
+      : `A total eclipse of the sun darkened ${L.nt(n)}; crowds gathered to watch ${era >= 6 ? 'through smoked glass' : 'in wonder'}.`;
+    logEvent(sim, 'world', 2, text, { nations: [n.id], loc: n.capital, k: 'omen' });
+  }
+  const golden = alive.filter((x) => x.golden > st.tick && x.provs.length >= 5);
+  if (golden.length && rng.chance(0.012)) {
+    const n = rng.pick(golden);
+    const cap = st.provinces[n.capital];
+    const games = era >= 6 ? 'the World Games' : `the Great Games of ${cap.name}`;
+    logEvent(sim, 'culture', 2, `${L.nt(n)} held ${games}: athletes and poets came from every land, and for a season old enemies feasted together.`, { nations: [n.id], loc: n.capital, k: 'games' });
+  }
+}

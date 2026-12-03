@@ -15,7 +15,7 @@ import { monthlyDisasters, yearlyClimate } from './disasters.js';
 import { yearlyReligion, yearlyCulture, maybeFoundReligion, maybeSchism, yearlyGreatPeople } from './society.js';
 import { updateTrade, tradePartners } from './trade.js';
 import { initHistory, takeKeyframe, yearlyHistory } from './history.js';
-import { yearlySteppe, yearlySpace, techMilestone, maybeGreatWar, monthlyNuclear, yearlyCrisis } from './modern.js';
+import { yearlySteppe, yearlySpace, techMilestone, maybeGreatWar, monthlyNuclear, yearlyCrisis, yearlyOmens } from './modern.js';
 import { computeContinents, yearlyFirstContact, yearlyMigrations } from './peoples.js';
 import { BIOME } from '../world/biomes.js';
 
@@ -265,6 +265,7 @@ export class Simulation {
       yearlySpace(this);
       yearlyCrisis(this);
       yearlyFirstContact(this);
+      yearlyOmens(this);
       yearlyMigrations(this);
       if (y % 5 === 0) updateTrade(this);
       processPendingDeaths(this);

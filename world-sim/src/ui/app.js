@@ -783,6 +783,7 @@ export class App {
     html += `<h3>World population</h3><canvas class="chart" id="ch-pop"></canvas>`;
     html += `<h3>Number of nations</h3><canvas class="chart" id="ch-nat"></canvas>`;
     html += `<h3>Today's great powers through time</h3><canvas class="chart tall" id="ch-top"></canvas><div class="chart-legend">${top.map((n, i) => `<span><span class="sw" style="background:${colors[i]}"></span>${esc(n.name)}</span>`).join('')}</div>`;
+    html += `<h3>Faiths through time</h3><p class="muted" style="font-size:12px;margin-top:-2px">The great religions' share of the world's believers (recorded from this version on).</p><canvas class="chart histomap" id="ch-faiths"></canvas>`;
     html += `<h3>Climate</h3><canvas class="chart" id="ch-clim"></canvas>`;
     html += `<h3>Records</h3>`;
     if (biggest) html += `<div class="kv"><span class="k">Greatest realm</span><span class="v">${nationLink(st, biggest.id)} — ${biggest.peakProvs} provinces at its height</span></div>`;
@@ -813,6 +814,11 @@ export class App {
     if (c3 && this._chartTop) {
       const series = this._chartTop.map(({ id, color }) => ({ color, values: seriesFrom(stats, (s) => { const t = s.top.find((x) => x[0] === id); return t ? t[1] : null; }) }));
       lineChart(c3, series, { eras });
+    }
+    const cf = $('#ch-faiths');
+    if (cf) {
+      const hitF = histomap(cf, st, { field: 'rel', entity: (id) => st.religions[id], shortName: (n) => n.replace(/^(The |Cult of |Worship of |Spirits of |Faith of |Church of |Way of |Old Ways of the |Order of |Temple of |Mysteries of )/, '') });
+      cf.onclick = (e) => { const r = cf.getBoundingClientRect(); const res = hitF(e.clientX - r.left, e.clientY - r.top); if (res) this.navigate('r', res.id, { noCenter: true }); };
     }
     const c4 = $('#ch-clim');
     if (c4) lineChart(c4, [{ values: seriesFrom(stats, (s) => s.anomaly), color: '#2e86c1' }], { eras, yMin: -2, fmt: (v) => (v >= 0 ? '+' : '') + v.toFixed(1) + '°' });
@@ -864,7 +870,7 @@ export class App {
       <p class="muted" style="font-size:12.5px">${this.cloudStatus === 'on' ? `On — this world is also saved to your Claude account, so it follows you to other devices. ${esc(this.cloudMsg || '')}` : this.cloudStatus === 'error' ? `Problem: ${esc(this.cloudMsg || 'could not sync')}` : 'Off — available when this page is opened inside claude.ai.'}</p>
       ${this.cloudStatus && this.cloudStatus !== 'off' ? '<button class="btn small" data-act="sync">Sync now</button>' : ''}
       <h3>Saves</h3>
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="save">Save now</button><button class="btn small" data-act="export">Export a backup</button><button class="btn small" data-act="fork" title="Copy this world into a sandbox you can fast-forward without changing the real one">🔮 Peek into the future (sandbox copy)</button><button class="btn small" data-act="worlds">All worlds / new world</button><button class="btn small danger" data-act="delete">Delete this world</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="save">Save now</button><button class="btn small" data-act="export">Export a backup</button><button class="btn small" data-act="book">📖 Download the history book</button><button class="btn small" data-act="fork" title="Copy this world into a sandbox you can fast-forward without changing the real one">🔮 Peek into the future (sandbox copy)</button><button class="btn small" data-act="worlds">All worlds / new world</button><button class="btn small danger" data-act="delete">Delete this world</button></div>
       <p class="muted" style="font-size:12px">Worlds are stored in this browser. The map is rebuilt from the seed; only history is saved.</p>
       <h3>How this world works</h3>${HELP_HTML}
       <h3>Keys</h3><p class="muted" style="font-size:12.5px">1–9, 0: map modes · + / −: zoom · Esc: cancel / back to the present · drag to pan, scroll to zoom, double-click to zoom in.</p>`;
@@ -930,6 +936,7 @@ export class App {
       if (a === 'export') this.exportSave();
       if (a === 'image') this.saveMapImage();
       if (a === 'fork') this.forkSandbox();
+      if (a === 'book') this.downloadBook();
       if (a === 'sync') { this.cloudMsg = 'Syncing…'; this.refreshPanel(true); this.save().then(() => this.cloudPush(true)); }
       if (a === 'worlds') this.showStart();
       if (a === 'delete') {
@@ -1017,6 +1024,30 @@ export class App {
     await saveWorld(meta, state);
     await this.openWorld(meta.id);
     this.toast({ cat: 'world', text: 'This is a sandbox copy: race ahead to see a possible future. Your living world carries on untouched — open it again from ☰.', loc: -1, t: 0 }, true);
+  }
+
+  /** the whole history as a Markdown book: each age's story, then its major events */
+  async downloadBook() {
+    const st = this.sim.state;
+    const name = st.worldName || this.meta.name;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = worldHistoryHTML(this);
+    const ages = [...tmp.querySelectorAll('section.age')].reverse();
+    let md = `# The Chronicle of ${name}\n\n*From Year 1 to Year ${fmtInt(yearOf(st.tick))}. Written by the Living World.*\n\n`;
+    const eras = st.eraHistory;
+    ages.forEach((sec, i) => {
+      const h = sec.querySelector('h3');
+      md += `## ${h ? h.textContent.trim() : 'An age'}\n\n${sec.querySelector('p').textContent.trim()}\n\n`;
+      const t0 = eras[i] ? eras[i].tick : 0, t1 = eras[i + 1] ? eras[i + 1].tick : st.tick + 1;
+      const evs = st.events.filter((e) => e.imp >= 4 && e.t >= t0 && e.t < t1);
+      if (evs.length) md += evs.map((e) => `- **Year ${yearOf(e.t)}.** ${stripMarkup(e.text)}`).join('\n') + '\n\n';
+    });
+    const blob = new Blob([md], { type: 'text/markdown' });
+    const filename = `chronicle-of-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.md`;
+    let dl = null;
+    try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
+    if (dl) { try { await dl.save({ filename, data: blob }); } catch (e) { this.toast({ cat: 'world', text: 'The book was not saved.', loc: -1, t: 0 }, true); } return; }
+    downloadBlob(blob, filename);
   }
 
   async saveMapImage() {

@@ -7,7 +7,8 @@ import { TICKS_PER_YEAR } from '../../sim/core.js';
 import { cityPop } from '../../sim/demography.js';
 import { MAP_MODES, provinceColors } from './modes.js';
 
-const BASE_SCALE = 1.25; // base raster pixels per world unit
+// base raster pixels per world unit (lighter on small screens to save memory)
+const BASE_SCALE = typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 600 ? 0.95 : 1.25;
 
 export class MapView {
   constructor(canvas, world, rd, app) {

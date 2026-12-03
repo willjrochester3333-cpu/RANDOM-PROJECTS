@@ -110,11 +110,13 @@ export function seriesFrom(stats, fn, maxPts = 400) {
  * world's people; streams swell, shrink and vanish through time. Returns a hit-test function.
  */
 export function histomap(canvas, st, opts = {}) {
+  const field = opts.field || 'top';
+  const entity = opts.entity || ((id) => st.nations[id]);
   const { ctx, w, h } = setupCanvas(canvas);
   const ink = css('--ink-2', '#555');
   const bg = css('--surface-2', '#eee');
   ctx.clearRect(0, 0, w, h);
-  const stats = st.history.stats;
+  const stats = st.history.stats.filter((r) => Array.isArray(r[field]) && r[field].length);
   if (stats.length < 3) { ctx.fillStyle = ink; ctx.font = '12px Inter, sans-serif'; ctx.fillText('History is too young for this chart yet', 10, h / 2); return () => null; }
   const top = 16, bottom = h - 4, H = bottom - top;
   const cols = Math.min(stats.length, Math.max(40, Math.floor(w / 2)));
@@ -124,15 +126,15 @@ export function histomap(canvas, st, opts = {}) {
   const xOf = (i) => (i / (cols - 1)) * w;
   // stable vertical order: by when each nation first appears
   const firstSeen = new Map();
-  samples.forEach((s, i) => s.top.forEach(([id]) => { if (!firstSeen.has(id)) firstSeen.set(id, i); }));
+  samples.forEach((s, i) => s[field].forEach(([id]) => { if (!firstSeen.has(id)) firstSeen.set(id, i); }));
   const order = [...firstSeen.keys()].sort((a, b) => firstSeen.get(a) - firstSeen.get(b) || a - b);
   // per column: share of each nation (others = rest)
   const tops = order.map(() => new Float32Array(cols));
   const bots = order.map(() => new Float32Array(cols));
   const othersTop = new Float32Array(cols);
   samples.forEach((s, i) => {
-    const total = Math.max(1, s.top.reduce((a, t) => a + t[1], 0));
-    const share = new Map(s.top.map(([id, pop]) => [id, pop / total]));
+    const total = Math.max(1, s[field].reduce((a, t) => a + t[1], 0));
+    const share = new Map(s[field].map(([id, pop]) => [id, pop / total]));
     let yy = top;
     order.forEach((id, k) => {
       const t = (share.get(id) || 0) * H;
@@ -151,7 +153,7 @@ export function histomap(canvas, st, opts = {}) {
   ctx.globalAlpha = 1;
   // streams
   order.forEach((id, k) => {
-    const n = st.nations[id];
+    const n = entity(id);
     const col = n ? n.color : [150, 150, 150];
     ctx.beginPath();
     for (let i = 0; i < cols; i++) ctx.lineTo(xOf(i), tops[k][i]);
@@ -167,7 +169,7 @@ export function histomap(canvas, st, opts = {}) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const placed = [];
   order.forEach((id, k) => {
-    const n = st.nations[id];
+    const n = entity(id);
     if (!n) return;
     let best = -1, bt = 0;
     for (let i = 0; i < cols; i++) { const t = bots[k][i] - tops[k][i]; if (t > bt) { bt = t; best = i; } }
