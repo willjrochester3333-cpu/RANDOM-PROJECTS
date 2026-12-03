@@ -1,5 +1,6 @@
 // The application controller.
 import { generateWorld, WORLD_SIZES } from '../world/generate.js';
+import { Globe } from './map/globe.js';
 import { Simulation, createInitialState, worldFingerprint } from '../sim/sim.js';
 import { prepareRenderData } from './map/renderData.js';
 import { MapView, MAP_MODES } from './map/mapView.js';
@@ -108,6 +109,7 @@ export class App {
     $$('.zoom-ctrl [data-zoom]').forEach((b) => b.addEventListener('click', () => {
       if (!this.map) return;
       const z = b.dataset.zoom;
+      if (z === 'globe') { (this.globe = new Globe(this)).show(); return; }
       if (z === 'in') this.map.zoomBy(1.5); else if (z === 'out') this.map.zoomBy(1 / 1.5); else this.map.fitWorld();
     }));
     $('#btn-panel').addEventListener('click', () => $('#panel').classList.toggle('open'));

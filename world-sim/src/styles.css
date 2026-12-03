@@ -396,3 +396,14 @@ button { font: inherit; color: inherit; }
 .person-head .coin-wrap { float: right; margin: 0 0 6px 10px; filter: drop-shadow(0 2px 3px rgba(40, 25, 5, 0.3)); }
 .coin-inline { display: inline-block; vertical-align: middle; margin-right: 6px; line-height: 0; }
 .coin-inline .coin { filter: drop-shadow(0 1px 1px rgba(40, 25, 5, 0.3)); }
+
+/* globe view */
+.globe-modal { position: fixed; inset: 0; z-index: 60; background: rgba(2,5,12,0.86); display: flex; align-items: center; justify-content: center; }
+.globe-box { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.globe-canvas { border-radius: 14px; touch-action: none; cursor: grab; display: block; }
+.globe-canvas:active { cursor: grabbing; }
+.globe-cap { position: absolute; top: 12px; left: 0; right: 0; text-align: center; color: #e9e2d0; font: 600 15px Georgia, 'Times New Roman', serif; letter-spacing: .04em; pointer-events: none; text-shadow: 0 1px 3px #000; }
+.globe-hover { position: absolute; bottom: 34px; left: 0; right: 0; text-align: center; color: #fff6dc; font-size: 14px; min-height: 18px; pointer-events: none; text-shadow: 0 1px 3px #000; }
+.globe-hint { color: #9fb0c8; font-size: 12px; }
+.globe-close { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(10,16,30,.6); color: #fff; font-size: 20px; cursor: pointer; }
+.globe-close:hover { background: rgba(40,60,100,.8); }

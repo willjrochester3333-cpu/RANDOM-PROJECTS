@@ -59,3 +59,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 00:42 coin portraits for rulers and notable people; tribal lands labelled on the map
 - 00:55 the Fall: a rare far-future collapse; lost knowledge is rediscovered slowly over centuries
 - 01:10 what names mean: consistent per-language glosses for places, realms, people and the world
+- 01:35 globe view: orthographic projection of the live map, night-side city lights, pick to open
