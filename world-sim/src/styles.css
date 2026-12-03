@@ -594,3 +594,10 @@ table.games-table th { position: sticky; top: 0; background: var(--surface); fon
 /* travellers' accounts */
 .travel p { margin: 0 0 9px; line-height: 1.55; font-family: var(--serif, Georgia, serif); font-size: 15px; }
 .travel p:first-child::first-letter { font-size: 2.1em; float: left; line-height: 0.9; margin: 3px 6px 0 0; color: var(--accent); }
+/* their sky */
+.sky-wrap { display: flex; justify-content: center; margin: 6px 0 2px; }
+svg.sky { width: min(340px, 100%); height: auto; display: block; }
+svg.sky .sky-lab { font: 600 9.5px var(--sans, system-ui, sans-serif); fill: #f2dc9e; paint-order: stroke; stroke: #0b1128; stroke-width: 2.5px; letter-spacing: 0.02em; }
+svg.sky .sky-lab.old { fill: #bcd0f6; }
+.sky-note { font-size: 12.5px; margin: 4px 0; }
+.sky-list li { font-size: 13px; }

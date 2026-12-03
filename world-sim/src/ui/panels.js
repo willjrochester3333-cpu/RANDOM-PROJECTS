@@ -26,6 +26,7 @@ import { realmStory } from './realmstory.js';
 import { gamesSummaryHTML, nationGamesRow } from './gamesview.js';
 import { milestoneCount } from './milestones.js';
 import { legendsHTML } from './legends.js';
+import { skyHTML } from './sky.js';
 
 /** world era around a moment (people are drawn as they would have looked in their prime) */
 function eraAround(st, tick) {
@@ -471,6 +472,7 @@ function cultureView(app, c) {
   if (nats.length) html += row('Their states', nats.map((n) => nationLink(st, n.id)).join(', '));
   try { html += `<h3>Their writing</h3>${scriptHTML(st, c)}`; } catch (e) { console.error(e); }
   try { html += `<h3>Legends</h3>${legendsHTML(app, c)}`; } catch (e) { console.error(e); }
+  try { const sky = skyHTML(app, c); if (sky) html += `<h3>Their sky</h3>${sky}`; } catch (e) { console.error(e); }
   { const lin = lineage(st, c);
     const cols = lin.length > 1 ? (lin.length > 4 ? [lin[0], ...lin.slice(-3)] : lin) : kids.length ? [c, ...kids.slice(0, 4)] : null;
     if (cols) {

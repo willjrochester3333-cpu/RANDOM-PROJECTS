@@ -114,6 +114,10 @@ and retreats with the seasons.
   the capital beside their own, the ruler and the gods, the writing and the tongue (kin to theirs or
   not), houses and food, wealth and armies, and the wars, plagues, wonders and pirates of the day —
   warmly or with suspicion, depending on how the two realms get on.
+- **Their sky**: the same stars shine on every people, but each draws its own figures in them and
+  names them in its own tongue — the beasts and tools of the land it was born in, the throne of its
+  god, and great captains of its history set among the stars. Daughter peoples keep some of their
+  parents' star-figures, the old names worn down by the same sound changes as the rest of their speech.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

@@ -166,6 +166,7 @@ export function killPerson(sim, per, cause, opts = {}) {
   per.died = st.tick;
   per.cause = cause;
   sim.living.delete(per.id);
+  if ((per.wins || 0) >= 3 && !opts.silent) starHero(sim, per);
   const nation = st.nations[per.nation];
   if (per.spouse && st.people[per.spouse]) st.people[per.spouse].spouse = null;
   for (const t of per.titles) if (t.to == null) t.to = st.tick;
@@ -205,6 +206,20 @@ export function killPerson(sim, per, cause, opts = {}) {
   } else if (nation && nation.heir === per.id) {
     nation.heir = null;
   }
+}
+
+/** a people may set a great captain among the stars: a figure of its night sky is named after them */
+function starHero(sim, per) {
+  const st = sim.state;
+  const cul = st.cultures[per.culture];
+  if (!cul) return;
+  if (!cul.starHeroes) cul.starHeroes = [];
+  if (cul.starHeroes.length >= 2 || !sim.rng.chance(Math.min(0.8, 0.25 + per.wins * 0.06))) return;
+  cul.starHeroes.push({ id: per.id, name: per.name, y: yearOf(st.tick) });
+  per.fame += 3;
+  addDeed(sim, per, `Set among the stars: the ${L.c(cul)} named a figure of their night sky the Shield of ${per.name}.`);
+  const n = st.nations[per.nation];
+  logEvent(sim, 'culture', 2, `The ${L.c(cul)} set ${L.p(per)} among the stars: a figure of their night sky became the Shield of ${per.name}, in memory of ${per.wins} victories.`, { nations: n ? [n.id] : [], loc: n && n.alive ? n.capital : -1 });
 }
 
 /** pick the next ruler after the current one died or was removed */

@@ -94,6 +94,15 @@ function applyStep(word, step) {
   return w.length < 2 || !/[aeiouy]/.test(w) ? word : w;
 }
 
+/** a word of the parent people's speech as the daughter people came to say it */
+export function evolveWord(st, c, word) {
+  if (!word || c.parent == null || !st.cultures[c.parent]) return word;
+  const low = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (!low) return word;
+  const w = applyStep(low, stepOf(st, c));
+  return w.charAt(0).toUpperCase() + w.slice(1);
+}
+
 /** oldest ancestor first, ending with the people itself */
 export function lineage(st, c) {
   const out = [c];
