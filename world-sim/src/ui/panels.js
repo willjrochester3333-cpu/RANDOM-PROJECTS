@@ -227,7 +227,7 @@ function provinceView(app, pr) {
   let html = `<div class="ins-head"><div class="ins-kicker">${settlementClass(pr)}${owner && owner.capital === pr.id ? ' · capital' : ''}</div><h2>${esc(pr.name)}</h2>
     <div class="ins-sub">${owner ? nationLink(st, owner.id) : '<span class="muted">Tribal lands (no state)</span>'}</div></div>`;
   html += `<div class="stats">${stat('People', fmtPop(pr.pop))}${stat('City', fmtPop(cityPop(pr)))}${stat('Develop.', pr.dev.toFixed(1))}${stat('Unrest', Math.round(pr.unrest), pr.unrest > 55 ? 'hot' : '')}</div>`;
-  if (pr.pop >= 50) html += `<div class="ins-actions"><button class="btn small" data-cityview="${pr.id}">🏙 A view of ${esc(pr.name)}</button></div>`;
+  if (pr.pop >= 50) html += `<div class="ins-actions"><button class="btn small" data-cityview="${pr.id}">🏙 A view of ${esc(pr.name)}</button><button class="btn small" data-dig="${pr.id}">⛏ Dig here</button></div>`;
   if (pr.namedFor != null) html += row('Named after', personLink(st, pr.namedFor));
   else { const k0 = st.history.keyframes[0]; const oc = pr.nameCul != null ? pr.nameCul : k0 ? k0.culture[pr.id] : pr.culture; const c0 = st.cultures[oc]; html += meaningRow(c0 && glossName(pr.name, c0.lang, 'place'), tongueOf(st, oc)); }
   if (pr.oldNames && pr.oldNames.length) html += row('Formerly', pr.oldNames.slice().reverse().map((o) => `${esc(o.name)} <span class="muted">(until Year ${yearOf(o.until)})</span>`).join(', '));

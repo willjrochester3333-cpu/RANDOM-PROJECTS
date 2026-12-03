@@ -554,3 +554,18 @@ svg.script { color: var(--ink); vertical-align: middle; overflow: visible; }
 .cv-wrap { border-radius: 8px; overflow: hidden; border: 1px solid var(--rule); background: #cfd8dc; }
 svg.cv { display: block; width: 100%; height: auto; }
 .cv-text { margin: 10px 0 4px; line-height: 1.5; }
+
+/* excavations */
+.dig-wrap { border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+svg.dig { display: block; width: 100%; height: auto; }
+svg.dig .dig-lab { font: 600 12px var(--serif, Georgia, serif); fill: #2a2018; }
+svg.dig .dig-sub { font: italic 11px var(--serif, Georgia, serif); fill: #3a3026; }
+.dig-layers { margin-top: 10px; }
+.dig-layer { border-top: 1px solid var(--rule); padding: 8px 0 4px; }
+.dig-layer h4 { margin: 0 0 4px; font-size: 14px; }
+.dig-layer p { margin: 0 0 4px; }
+.dig-layer ul { margin: 0; padding-left: 18px; }
+.dig-layer li { margin: 3px 0; line-height: 1.45; }
+.dig-era { font-weight: 600; }
+.dig-coin svg { width: 26px; height: 26px; vertical-align: middle; margin-right: 6px; }
+.dig-ins svg { vertical-align: middle; max-width: 100%; }

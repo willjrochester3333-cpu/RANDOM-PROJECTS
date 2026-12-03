@@ -93,6 +93,11 @@ and retreats with the seasons.
   towers), the temple of its faith, the ruler's hall, keep or palace, walls or palisades, its wonders and
   their ruins, ships of the age in its harbour, at dawn, dusk or night, in rain or snow — and siege camps,
   plague pyres and riots when they come.
+- **Excavations**: dig a trench through any town's past. Each layer is a real stretch of its
+  history — the people who lived there, the realm that ruled it, the faith they kept, the name the
+  town had — with the finds it left: pottery in that people's style, a stone inscribed in their script,
+  coins of the rulers of the time, weapons from battles fought there, burnt layers from sacks and fires,
+  ash, flood silt, plague pits, and the foundations or fallen fragments of its wonders.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).
