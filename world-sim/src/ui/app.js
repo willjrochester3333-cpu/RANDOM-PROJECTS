@@ -1,6 +1,7 @@
 // The application controller.
 import { generateWorld, WORLD_SIZES } from '../world/generate.js';
 import { Globe } from './map/globe.js';
+import { openNewsSheet } from './news.js';
 import { Simulation, createInitialState, worldFingerprint } from '../sim/sim.js';
 import { prepareRenderData } from './map/renderData.js';
 import { MapView, MAP_MODES } from './map/mapView.js';
@@ -926,6 +927,7 @@ export class App {
   onPanelClick(e) {
     const t = e.target;
     if (t.closest('[data-back]')) { this.nav.pop(); const cur = this.nav[this.nav.length - 1]; if (cur) { this.nav.pop(); this.navigate(cur.kind, cur.id, { noCenter: true }); } else this.refreshPanel(true); return; }
+    if (t.closest('[data-news]')) { openNewsSheet(this, +t.closest('[data-news]').dataset.news); return; }
     if (t.closest('[data-close-away]')) { this.awaySummary = ''; this.refreshPanel(true); return; }
     const ns = t.closest('[data-nsort]');
     if (ns) { this.nationSort = ns.dataset.nsort; this.refreshPanel(true); return; }

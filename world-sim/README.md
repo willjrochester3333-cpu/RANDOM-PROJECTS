@@ -88,6 +88,10 @@ and retreats with the seasons.
 - **Globe**: the ◍ button shows the world as a turning globe in whatever map mode is on, lit
   by the sun, with the lights of the great cities glowing on the night side. Drag to turn it,
   scroll to zoom, click a land to open it.
+- **The news of the year**: a front page for any year (World tab, then ◀ ▶ to leaf through the
+  years), written from the chronicle and styled for its age: a scribe's chronicle, a printed
+  gazette, a daily paper or a news feed, with obituaries, the world in figures and adverts for
+  the newest inventions of the day.
 - **Trade traffic**: little ships and caravans travel the trade routes on the live map
   (sail before the Industrial Age, steamers after). Can be switched off in Settings.
 
