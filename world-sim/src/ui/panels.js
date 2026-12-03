@@ -102,6 +102,31 @@ export function worldPanel(app) {
 }
 
 // ---------------------------------------------------------------------------------------------
+/** Find anything by name: realms (incl. former names), places, people, faiths, peoples, houses, wars, plagues. */
+export function findResults(app, q) {
+  const st = app.sim.state;
+  q = (q || '').trim().toLowerCase();
+  if (q.length < 2) return '';
+  const out = [];
+  const sc = (name) => { const n = String(name || '').toLowerCase(); const i = n.indexOf(q); return i < 0 ? -1 : (i === 0 || n[i - 1] === ' ' ? 0 : 1) + n.length / 200; };
+  const kind = (t) => ` <span class="muted">· ${t}</span>`;
+  for (const n of Object.values(st.nations)) {
+    let s = sc(n.name), extra = '';
+    if (s < 0 && n.nameHistory) for (const h of n.nameHistory) if (sc(h.name) >= 0) { s = 1.5; extra = ` (once ${esc(h.name)})`; break; }
+    if (s >= 0) out.push([s - (n.alive ? 0.4 : 0), `${nationLink(st, n.id)}${extra}${kind(n.alive ? 'realm' : `fallen realm, ${yspan(n.founded, n.fell)}`)}`]);
+  }
+  st.provinces.forEach((p, i) => { const s = sc(p.name); if (s >= 0) out.push([s + 0.1, `${provLink(st, i)}${kind(`place${p.owner >= 0 && st.nations[p.owner] ? ' in ' + esc(st.nations[p.owner].name) : ''}`)}`]); });
+  for (const p of Object.values(st.people)) { const s = sc(fullName(p)); if (s >= 0) out.push([s + 0.3 - Math.min(0.25, (p.fame || 0) / 200), `${personLink(st, p.id, true)}${kind(p.died == null ? 'living' : yspan(p.born, p.died))}`]); }
+  for (const r of Object.values(st.religions)) { const s = sc(r.name); if (s >= 0) out.push([s + 0.2, `${link('r', r.id, r.name)}${kind(r.alive === false ? 'vanished faith' : 'faith')}`]); }
+  for (const c of Object.values(st.cultures)) { const s = sc(c.name); if (s >= 0) out.push([s + 0.2, `${link('c', c.id, c.name)}${kind('people')}`]); }
+  for (const d of Object.values(st.dynasties)) { const s = sc(d.name); if (s >= 0) out.push([s + 0.35, `${link('y', d.id, 'House ' + d.name)}${kind('dynasty')}`]); }
+  for (const w of Object.values(st.wars)) { const s = sc(w.name); if (s >= 0) out.push([s + 0.3, `${link('w', w.id, w.name)}${kind(w.active ? 'war, ongoing' : `war, ${yspan(w.start, w.end)}`)}`]); }
+  for (const d of Object.values(st.diseases)) { const s = sc(d.name); if (s >= 0) out.push([s + 0.3, `${link('d', d.id, d.name)}${kind(`epidemic, ${yr(d.start)}`)}`]); }
+  if (!out.length) return '<p class="muted">Nothing by that name.</p>';
+  out.sort((a, b) => a[0] - b[0]);
+  return `<ul class="list find-res">${out.slice(0, 40).map((x) => `<li>${x[1]}</li>`).join('')}</ul>${out.length > 40 ? `<p class="muted">…and ${out.length - 40} more. Type more letters to narrow it down.</p>` : ''}`;
+}
+
 export function nationsPanel(app, sortKey = 'pop', showDead = false) {
   const st = app.sim.state;
   const list = Object.values(st.nations).filter((n) => (showDead ? !n.alive : n.alive));
@@ -117,7 +142,8 @@ export function nationsPanel(app, sortKey = 'pop', showDead = false) {
     const ruler = st.people[n.ruler];
     return `<tr><td>${nationLink(st, n.id)}</td><td class="num">${n.alive ? n.provs.length : n.peakProvs}</td><td class="num">${fmtPop(n.alive ? n.pop : n.peakPop)}</td><td>${ERAS[n.era].short}</td><td class="muted">${n.alive ? (GOVS[n.gov] || {}).name || n.gov : `fell ${yr(n.fell)}`}</td></tr>`;
   }).join('');
-  return `<div class="seg">
+  return `<div class="find"><input type="search" id="find-q" placeholder="Find a realm, person, place, faith, people or war…" value="${esc(app.findQ || '')}" aria-label="Find by name"><div id="find-res">${findResults(app, app.findQ)}</div></div>
+    <div class="seg">
       <button data-nsort="pop" class="${sortKey === 'pop' ? 'on' : ''}">Population</button>
       <button data-nsort="provs" class="${sortKey === 'provs' ? 'on' : ''}">Size</button>
       <button data-nsort="age" class="${sortKey === 'age' ? 'on' : ''}">Oldest</button>

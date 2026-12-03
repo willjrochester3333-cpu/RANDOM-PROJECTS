@@ -6,7 +6,7 @@ import { MapView, MAP_MODES } from './map/mapView.js';
 import { listWorlds, saveWorld, saveMeta, loadWorld, deleteWorld, exportBlob, importFile, storageKind } from '../persist/store.js';
 import { makeClock, monthsAt, setRate, anchor, currentRate, RATE_PRESETS, SANDBOX_SPEEDS, describeSpan, describeReal } from '../clock.js';
 import { $, $$, esc, markup, link, downloadBlob } from './dom.js';
-import { worldPanel, nationsPanel, inspector, chroniclePanel, eventHTML, CATS, nationLink } from './panels.js';
+import { worldPanel, nationsPanel, inspector, chroniclePanel, eventHTML, CATS, nationLink, findResults } from './panels.js';
 import { lineChart, seriesFrom, histomap } from './charts.js';
 import { shortNationName } from './map/mapView.js';
 import { flagSVG } from './flags.js';
@@ -979,6 +979,11 @@ export class App {
   }
 
   onPanelInput(e) {
+    if (e.target.id === 'find-q') {
+      this.findQ = e.target.value;
+      $('#find-res').innerHTML = findResults(this, this.findQ);
+      return;
+    }
     if (e.target.id === 'chron-q') {
       this.chron.q = e.target.value;
       this.chron.limit = 150;
