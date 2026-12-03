@@ -61,3 +61,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 01:10 what names mean: consistent per-language glosses for places, realms, people and the world
 - 01:35 globe view: orthographic projection of the live map, night-side city lights, pick to open
 - 02:05 news sheet: era-styled front page for any year (headline, sections, obituaries, adverts)
+- 02:25 time-lapse film of the whole history (MediaRecorder, framed on the land, captioned)

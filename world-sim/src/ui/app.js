@@ -2,6 +2,7 @@
 import { generateWorld, WORLD_SIZES } from '../world/generate.js';
 import { Globe } from './map/globe.js';
 import { openNewsSheet } from './news.js';
+import { recordTimelapse, canRecord } from './timelapse.js';
 import { Simulation, createInitialState, worldFingerprint } from '../sim/sim.js';
 import { prepareRenderData } from './map/renderData.js';
 import { MapView, MAP_MODES } from './map/mapView.js';
@@ -906,7 +907,7 @@ export class App {
       <label class="chk"><input type="checkbox" data-pref="armies" ${p.armies ? 'checked' : ''}> Armies on the march</label>
       <label class="chk"><input type="checkbox" data-pref="seasons" ${p.seasons ? 'checked' : ''}> Seasons (winter snow)</label>
       <label class="chk"><input type="checkbox" data-pref="traffic" ${p.traffic ? 'checked' : ''}> Ships and caravans on trade routes</label>
-      <div style="margin:6px 0"><button class="btn small" data-act="image">🖼 Save the map as a picture</button></div>
+      <div style="margin:6px 0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="image">🖼 Save the map as a picture</button>${canRecord() ? '<button class="btn small" data-act="timelapse" title="A film of the whole history of the world on the map, about half a minute long">🎬 Record a time-lapse of history</button>' : ''}</div>
       <h3>Notifications</h3>
       <label class="chk"><input type="checkbox" data-pref="toasts" ${p.toasts ? 'checked' : ''}> Pop up news as it happens</label>
       <div class="field"><label for="set-toastimp">Which news</label><select id="set-toastimp"><option value="3" ${p.toastImp === 3 ? 'selected' : ''}>Notable and major</option><option value="4" ${p.toastImp === 4 ? 'selected' : ''}>Major only</option><option value="5" ${p.toastImp === 5 ? 'selected' : ''}>Only world-shaking</option></select></div>
@@ -996,6 +997,7 @@ export class App {
       if (a === 'save') { this.save().then(() => this.toast({ cat: 'world', text: 'Saved.', loc: -1, t: 0 }, true)); }
       if (a === 'export') this.exportSave();
       if (a === 'image') this.saveMapImage();
+      if (a === 'timelapse') recordTimelapse(this);
       if (a === 'fork') this.forkSandbox();
       if (a === 'book') this.downloadBook();
       if (a === 'sync') { this.cloudMsg = 'Syncing…'; this.refreshPanel(true); this.save().then(() => this.cloudPush(true)); }

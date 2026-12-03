@@ -457,3 +457,9 @@ button { font: inherit; color: inherit; }
 .news-feed .news-ad { border: 1px solid #d4ddea; border-radius: 8px; background: #f1f5fb; }
 .news-feed .news-ad::before { content: 'Sponsored'; display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: #7a8599; margin-bottom: 3px; }
 @media (max-width: 600px) { .news { padding: 14px 14px 10px; } .news-deck { font-size: 15px; } }
+
+/* time-lapse recording */
+.rec-pill { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 55; display: flex; align-items: center; gap: 10px; background: rgba(20,14,10,.9); color: #fff; padding: 6px 8px 6px 14px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,.4); font-size: 13px; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #e0392b; animation: rec-blink 1s infinite; }
+@keyframes rec-blink { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }

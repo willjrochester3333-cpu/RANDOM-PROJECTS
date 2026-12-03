@@ -92,6 +92,9 @@ and retreats with the seasons.
   years), written from the chronicle and styled for its age: a scribe's chronicle, a printed
   gazette, a daily paper or a news feed, with obituaries, the world in figures and adverts for
   the newest inventions of the day.
+- **Time-lapse film**: Settings → *Record a time-lapse of history* films the map from Year 1 to
+  today (about half a minute, 1280×720, with the year, age and period of history) and saves it
+  as a video file.
 - **Trade traffic**: little ships and caravans travel the trade routes on the live map
   (sail before the Industrial Age, steamers after). Can be switched off in Settings.
 
