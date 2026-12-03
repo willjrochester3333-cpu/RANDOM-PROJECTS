@@ -408,7 +408,8 @@ function religionView(app, r) {
   html += `<div class="stats">${stat('Followers', fmtPop(followers))}${stat('Share', fmtPct(followers / Math.max(1, total)))}${stat('Provinces', provs)}${stat('States', nats.length)}</div>`;
   if (r.deity) html += row('Worships', esc(r.type === 'philosophy' ? 'the Way' : r.deity));
   html += row('Teachings', r.tenets.map((t) => esc(TENET_TEXT[t] || t)).join('; '));
-  html += row('Holy site', provLink(st, r.holy));
+  { const hp = st.provinces[r.holy]; const h = hp && hp.owner >= 0 ? st.nations[hp.owner] : null;
+    html += row('Holy city', `${provLink(st, r.holy)}${h ? ` <span class="muted">held by</span> ${nationLink(st, h.id)}${h.religion !== r.id ? ` <span class="hot">(unbelievers${r.holyLost ? ` since Year ${yearOf(r.holyLost)}` : ''})</span>` : ''}` : ''}`); }
   if (r.parent && st.religions[r.parent]) html += row('Branch of', link('r', r.parent, st.religions[r.parent].name));
   const branches = Object.values(st.religions).filter((x) => x.parent === r.id);
   if (branches.length) html += row('Branches', branches.map((b) => link('r', b.id, b.name)).join(', '));

@@ -69,6 +69,9 @@ and retreats with the seasons.
 - **A family through the ages**: from any province, follow one ordinary family from parent to
   child since the first years of the world. Each life is shaped by what really happened there:
   battles fought nearby, the realm's wars, plagues, famines, conquests and conversions.
+- **Holy cities**: every founded faith reveres the place where it began. If unbelievers take it,
+  the faithful mourn, preachers call for holy wars, and the strongest realm of the faith that can
+  reach it may march to win it back.
 - **Places change their names**: centuries after a new people settles a province, their own name
   for it replaces the old one, and now and then a great conqueror rebuilds a city and names it
   after themselves. Former names are kept (and found by the search).
