@@ -601,3 +601,13 @@ svg.sky .sky-lab { font: 600 9.5px var(--sans, system-ui, sans-serif); fill: #f2
 svg.sky .sky-lab.old { fill: #bcd0f6; }
 .sky-note { font-size: 12.5px; margin: 4px 0; }
 .sky-list li { font-size: 13px; }
+/* their reckoning */
+.rk-wrap { display: flex; justify-content: center; margin: 6px 0 2px; }
+svg.rk-wheel { width: min(300px, 100%); height: auto; display: block; }
+svg.rk-wheel .rk-lab { fill: #2b2418; font-family: var(--sans, system-ui, sans-serif); font-weight: 600; }
+svg.rk-wheel .rk-now { stroke: var(--accent, #9b3b2a); stroke-width: 2.2; }
+svg.rk-wheel .rk-c1 { font: 600 15px var(--serif, Georgia, serif); fill: var(--ink, #2b2418); }
+svg.rk-wheel .rk-c2 { font: 12px var(--sans, system-ui, sans-serif); fill: var(--ink-2, #6b5d48); }
+.rk-today { font-size: 13.5px; margin: 6px 0 4px; }
+.rk-note { font-size: 12.5px; margin: 4px 0; }
+.rk-list li { font-size: 13px; }

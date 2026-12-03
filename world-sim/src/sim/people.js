@@ -177,6 +177,7 @@ export function killPerson(sim, per, cause, opts = {}) {
     per.fame += Math.min(20, reign / 3) + Math.min(10, nation.provs.length / 4);
     if (!per.epithet) per.epithet = epithetFor(sim, per, nation);
     const imp = nation.provs.length >= 12 ? 3 : 2;
+    if (reign >= 25 && nation.provs.length >= 15 && !opts.silent) monthHonour(sim, per, nation, reign);
     if (!opts.silent) {
       const causeText = {
         old_age: 'died of old age',
@@ -206,6 +207,20 @@ export function killPerson(sim, per, cause, opts = {}) {
   } else if (nation && nation.heir === per.id) {
     nation.heir = null;
   }
+}
+
+/** a great ruler may have a month of the people's year renamed in their honour */
+function monthHonour(sim, per, nation, reign) {
+  const st = sim.state;
+  const cul = st.cultures[nation.culture];
+  if (!cul) return;
+  if (!cul.monthHonours) cul.monthHonours = [];
+  const last = cul.monthHonours[cul.monthHonours.length - 1];
+  if (cul.monthHonours.length >= 2 || (last && (last.nation === nation.id || yearOf(st.tick) - last.y < 400))) return;
+  if (!sim.rng.chance(Math.min(0.3, reign / 300 + nation.provs.length / 400))) return;
+  cul.monthHonours.push({ id: per.id, name: per.name, y: yearOf(st.tick), nation: nation.id });
+  addDeed(sim, per, `A month of the ${L.c(cul)} year was renamed in their honour.`);
+  logEvent(sim, 'culture', 2, `The ${L.c(cul)} renamed a month of their year in honour of ${L.p(per)}, who had ruled ${L.nt(nation)} for ${Math.round(reign)} years.`, { nations: [nation.id], loc: nation.capital });
 }
 
 /** a people may set a great captain among the stars: a figure of its night sky is named after them */

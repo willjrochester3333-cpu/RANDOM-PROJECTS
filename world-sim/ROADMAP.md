@@ -82,3 +82,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 05:55 legends: each people's myths about its own real past, set against the chronicles
 - 05:58 travellers' accounts: a neighbour's visitor describes each realm from its real data, with opinions
 - 06:04 their sky: per-people constellations, inherited star names sound-shifted, heroes set among the stars
+- 06:11 their reckoning: each people's calendar (shape, new year, months, week, era), months renamed for great rulers, date in each realm

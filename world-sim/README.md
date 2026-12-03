@@ -118,6 +118,14 @@ and retreats with the seasons.
   names them in its own tongue — the beasts and tools of the land it was born in, the throne of its
   god, and great captains of its history set among the stars. Daughter peoples keep some of their
   parents' star-figures, the old names worn down by the same sound changes as the rest of their speech.
+- **Their reckoning**: every people keeps its own calendar — twelve months of thirty days, twelve
+  moons and six days of waiting, nine months of forty days, eighteen of twenty… — beginning at the
+  thaw, the rains or midwinter, with months named for the seasons of the land it was born in, its
+  star-figures, its god and its feasts, and a week of its own. It counts the years from the founding
+  of its first city, the creation of the world, a prophet's revelation, or the reign of the king.
+  Great rulers may have a month renamed for them (recorded in the chronicle), and daughter peoples
+  inherit the calendar with its month names sound-shifted. Each realm shows today's date as its own
+  people would write it, and a year-wheel shows where in their year the world now stands.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

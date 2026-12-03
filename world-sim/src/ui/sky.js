@@ -41,7 +41,7 @@ const FIGURES = ['Hunter', 'Weaver', 'Twins', 'Old Mother', 'Shepherd', 'Bride',
 const cap = (w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : '');
 
 /** where and what a people was when it first became a people (from the history keyframes) */
-function birthOf(st, world, c) {
+export function birthOf(st, world, c) {
   const kfs = st.history && st.history.keyframes ? st.history.keyframes : [];
   const by = c.born ? yearOf(c.born) : 0;
   let provs = [], rels = new Map();
@@ -60,6 +60,7 @@ function birthOf(st, world, c) {
     clim: !provs.length ? 'temperate' : t < 4 ? 'cold' : t > 22 ? 'tropic' : t > 16 ? 'dry' : 'temperate',
     sea: coast / n > 0.3 || !!c.seafaring, steppe: steppe / n > 0.3,
     rel: top ? st.religions[top[0]] : null,
+    provs,
   };
 }
 
@@ -107,6 +108,7 @@ function figuresFor(st, world, c, stars, depth = 0) {
   for (const f of own) {
     const k = nrng.int(0, Math.max(0, pool.length - 1));
     f.meaning = `the ${pool.splice(k, 1)[0] || 'Wanderer'}`;
+    f.base = f.meaning;
     f.special = nrng.next();
   }
   const special = [];

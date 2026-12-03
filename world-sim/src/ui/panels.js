@@ -27,6 +27,7 @@ import { gamesSummaryHTML, nationGamesRow } from './gamesview.js';
 import { milestoneCount } from './milestones.js';
 import { legendsHTML } from './legends.js';
 import { skyHTML } from './sky.js';
+import { reckoningHTML, theirDateShort } from './reckoning.js';
 
 /** world era around a moment (people are drawn as they would have looked in their prime) */
 function eraAround(st, tick) {
@@ -287,6 +288,7 @@ function nationView(app, n) {
     html += row('Capital', provLink(st, n.capital));
     html += row('People', cul ? `${swatch(cul.color)}${link('c', cul.id, cul.name)}` : '?');
     if (cul) html += meaningRow(glossName(n.root, cul.lang, 'root'), tongueOf(st, cul.id));
+    if (cul && n.alive) { try { html += row('Their date', `${esc(theirDateShort(app, cul))} <span class="muted">(${link('c', cul.id, 'their reckoning')})</span>`); } catch (e) { console.error(e); } }
     html += row('State faith', rel ? `${swatch(rel.color)}${link('r', rel.id, rel.name)}` : '?');
     html += row('Technology', `${ERAS[n.era].name} · ${n.techs.filter(Boolean).length}/${TECHS.length} known`);
     const needs = STRATEGIC.filter((r) => n.era >= r.from && n.era <= r.to);
@@ -473,6 +475,7 @@ function cultureView(app, c) {
   try { html += `<h3>Their writing</h3>${scriptHTML(st, c)}`; } catch (e) { console.error(e); }
   try { html += `<h3>Legends</h3>${legendsHTML(app, c)}`; } catch (e) { console.error(e); }
   try { const sky = skyHTML(app, c); if (sky) html += `<h3>Their sky</h3>${sky}`; } catch (e) { console.error(e); }
+  try { html += `<h3>Their reckoning</h3>${reckoningHTML(app, c)}`; } catch (e) { console.error(e); }
   { const lin = lineage(st, c);
     const cols = lin.length > 1 ? (lin.length > 4 ? [lin[0], ...lin.slice(-3)] : lin) : kids.length ? [c, ...kids.slice(0, 4)] : null;
     if (cols) {
