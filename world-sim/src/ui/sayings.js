@@ -12,11 +12,14 @@ import { fmtInt } from '../core/util.js';
 import { esc, link } from './dom.js';
 import { evolveWord } from './tongues.js';
 import { birthOf } from './sky.js';
+import { DISEASE_ADJ } from '../sim/data.js';
+// the plain words in plague names ("Fever", "Sweat") are said in the people's own words too
+const DISEASE_NOUN_WORDS = ['Sweat', 'Flux', 'Rot', 'Ague', 'Pestilence', 'Pox', 'Plague', 'Fever', 'Death', 'Cough', 'Blight', 'Sickness', 'Mortality'];
 
 const SMALL = new Set(['the', 'a', 'an', 'of', 'to', 'as', 'like', 'in', 'at', 'on', 'for', 'is', 'are', 'was', 'be', 'and', 'who', 'that', 'than', 'it', 'its', 'you', 'your']);
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 // common words inside names, said in the people's own words rather than kept as they are
-const COMMON = new Set(['War', 'Wars', 'Independence', 'Civil', 'Great', 'Plague', 'Pox', 'Fever', 'Death', 'Mortality', 'Sickness', 'Cough', 'Influenza', 'Grippe', 'Blight', 'Pestilence', 'Tomb', 'Colossus', 'Ziggurat', 'Temple', 'Gardens', 'Hanging', 'Pyramid', 'Lighthouse', 'Library', 'Palace', 'Wall', 'Tower', 'Kingdom', 'Empire', 'Republic', 'Federation', 'State', 'Union', 'Chiefdom', 'Tribes', 'Horde', 'City', 'Free', 'Holy', 'United', 'Commonwealth', 'Old', 'New', 'First', 'Second', 'Third', 'Fourth', 'Fifth']);
+const COMMON = new Set([...DISEASE_ADJ, ...DISEASE_NOUN_WORDS, 'War', 'Wars', 'Independence', 'Civil', 'Great', 'Plague', 'Pox', 'Fever', 'Death', 'Mortality', 'Sickness', 'Cough', 'Influenza', 'Grippe', 'Blight', 'Pestilence', 'Tomb', 'Colossus', 'Ziggurat', 'Temple', 'Gardens', 'Hanging', 'Pyramid', 'Lighthouse', 'Library', 'Palace', 'Wall', 'Tower', 'Kingdom', 'Empire', 'Republic', 'Federation', 'State', 'Union', 'Chiefdom', 'Tribes', 'Horde', 'City', 'Free', 'Holy', 'United', 'Commonwealth', 'Old', 'New', 'First', 'Second', 'Third', 'Fourth', 'Fifth']);
 const dz = (d) => (/^The /.test(d.name) ? `the ${d.name.slice(4)}` : `the ${d.name}`);
 const nm = (n) => `${needsArticle(n.name) ? 'the ' : ''}${n.name}`;
 
@@ -35,7 +38,7 @@ function lex(st, c, w, depth = 0) {
 }
 
 /** the saying in the people's own words: names kept, small words dropped, the rest from its vocabulary */
-function native(st, c, text, names) {
+export function native(st, c, text, names) {
   const keep = new Set();
   for (const n of names) for (const part of String(n).split(/\s+/)) keep.add(part);
   const words = text.replace(/[!?.,;:]/g, '').split(/\s+/).filter(Boolean);

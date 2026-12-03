@@ -4,13 +4,13 @@
 // the times set the mood: slow minor music in plague years, drums and darker modes in war, bright
 // major keys in golden ages and long peace. Off by default; switched on in Settings.
 
-const SCALES = {
+export const SCALES = {
   pentaMaj: [0, 2, 4, 7, 9], pentaMin: [0, 3, 5, 7, 10], dorian: [0, 2, 3, 5, 7, 9, 10], aeolian: [0, 2, 3, 5, 7, 8, 10],
   phrygian: [0, 1, 3, 5, 7, 8, 10], mixolydian: [0, 2, 4, 5, 7, 9, 10], major: [0, 2, 4, 5, 7, 9, 11], lydian: [0, 2, 4, 6, 7, 9, 11],
   harmMinor: [0, 2, 3, 5, 7, 8, 11],
 };
 // per age: [calm scale, tense scale, sad scale, melody voice, pad voice]
-const AGES = [
+export const AGES = [
   ['pentaMaj', 'pentaMin', 'pentaMin', 'lyre', 'drone'],
   ['pentaMaj', 'phrygian', 'aeolian', 'flute', 'drone'],
   ['dorian', 'phrygian', 'aeolian', 'harp', 'drone'],

@@ -156,6 +156,14 @@ and retreats with the seasons.
   knowledge runs out; from the Renaissance a sea chart with compass roses and rhumb lines; from the
   Industrial Age a printed atlas coloured by realm. Foreign realms carry the names this people gives
   them, said with its own sounds (a realm's page also lists what its neighbours call it).
+- **Songs**: every people has its own way with a tune — a mode, a metre, how far its melodies leap,
+  a drone or not, and an opening figure its singers keep returning to — inherited by daughter
+  peoples with small changes, so related peoples' songs sound related. From it and from their own
+  history come a folk song of their homeland, a hymn to their god, a lament for their worst plague
+  or a fallen realm, a war song for their greatest victory and, from the Age of Enlightenment, the
+  anthem of each realm. Each is written out on a staff, sung in their own words with a translation,
+  and plays in the browser with the instruments of its age (lyres and drones, organs, harpsichords,
+  brass bands), the notes lighting up as they sound.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).
