@@ -12,6 +12,7 @@ import { listWorlds, saveWorld, saveMeta, loadWorld, deleteWorld, exportBlob, im
 import { makeClock, monthsAt, setRate, anchor, currentRate, RATE_PRESETS, SANDBOX_SPEEDS, describeSpan, describeReal } from '../clock.js';
 import { $, $$, esc, markup, link, downloadBlob } from './dom.js';
 import { worldPanel, nationsPanel, inspector, chroniclePanel, eventHTML, CATS, nationLink, findResults } from './panels.js';
+import { treeSVG, families, wordTable } from './tongues.js';
 import { lineChart, seriesFrom, histomap } from './charts.js';
 import { shortNationName } from './map/mapView.js';
 import { flagSVG } from './flags.js';
@@ -947,6 +948,7 @@ export class App {
     if (t.closest('[data-ask]')) { const i = $('#ask-q'); askChronicler(this, i ? i.value : ''); return; }
     if (t.closest('[data-ask-s]')) { askChronicler(this, t.closest('[data-ask-s]').dataset.askS); return; }
     if (t.closest('[data-ask-stop]')) { stopChronicler(this); return; }
+    if (t.closest('[data-tongues]')) { const v = t.closest('[data-tongues]').dataset.tongues; this.showTongues(v === '' ? null : +v); return; }
     if (t.closest('[data-news]')) { openNewsSheet(this, +t.closest('[data-news]').dataset.news); return; }
     if (t.closest('[data-close-away]')) { this.awaySummary = ''; this.refreshPanel(true); return; }
     const ns = t.closest('[data-nsort]');
@@ -1094,6 +1096,47 @@ export class App {
     const hit = histomap(c, st, { shortName: shortNationName, big: true });
     c.onclick = (e) => { const r = c.getBoundingClientRect(); const res = hit(e.clientX - r.left, e.clientY - r.top); if (res) { this.hideOverlay(); this.showHistory(res.year); this.navigate('n', res.id, { noCenter: true }); } };
     $('#overlay-card').onclick = (e) => { if (e.target.closest('[data-close-overlay]')) { this.hideOverlay(); } };
+  }
+
+  showTongues(focus) {
+    const st = this.sim.state;
+    this.showOverlay(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 style="font-size:20px">The tree of peoples</h1><button class="btn small" data-close-overlay>Close</button></div>
+      <p class="muted" style="margin:0 0 8px">Every people of ${esc(st.worldName || this.meta.name)}. Each line runs from the year a people emerged to today, or to the last year it was seen (†); a branch shows which people it grew out of. Click a people to read about it.</p>
+      <div id="tt-axis" class="tt-axis"></div><div id="tt-tree" class="tt-tree"></div>
+      <h3 style="margin:14px 0 4px">Words across a family</h3>
+      <p class="muted" style="margin:0 0 6px;font-size:13px">Daughter tongues inherit their words and change them by regular sound laws, so the same word can be followed from the first tongue of a family into all its descendants. Forms that changed from the parent tongue are <i class="chg">marked</i>.</p>
+      <select id="tt-fam" aria-label="Family of tongues"></select><div id="tt-words" style="margin-top:8px"></div>`);
+    $('#overlay-card').style.width = 'min(1100px, 100%)';
+    const box = $('#tt-tree');
+    const tree = treeSVG(st, Math.max(300, box.clientWidth - 2), focus);
+    box.innerHTML = tree.svg;
+    $('#tt-axis').innerHTML = tree.axis;
+    const on = box.querySelector('.tt-row.on');
+    if (on) box.scrollTop = Math.max(0, +on.dataset.y - box.clientHeight / 2);
+    const fams = families(st).filter((f) => f.members.length > 1).sort((a, b) => b.members.length - a.members.length);
+    const sel = $('#tt-fam');
+    if (!fams.length) { sel.remove(); $('#tt-words').innerHTML = '<p class="muted">No people has yet split from another.</p>'; }
+    else {
+      sel.innerHTML = fams.map((f) => `<option value="${f.root.id}">The ${esc(f.root.name)} and their ${f.members.length - 1} descendant ${f.members.length === 2 ? 'people' : 'peoples'}</option>`).join('');
+      const mine = focus != null && fams.find((f) => f.members.some((m) => m.c.id === focus));
+      if (mine) sel.value = String(mine.root.id);
+      const render = () => {
+        const f = fams.find((x) => String(x.root.id) === sel.value) || fams[0];
+        const now = yearOf(st.tick);
+        const living = new Set(st.provinces.filter((p) => p.pop > 0).map((p) => p.culture));
+        let cols = f.members.map((m) => m.c).filter((c, i) => i === 0 || living.has(c.id));
+        if (cols.length < 3) cols = f.members.map((m) => m.c);
+        cols = cols.slice(0, 9);
+        $('#tt-words').innerHTML = wordTable(st, cols.map((c) => ({ c, label: c.born ? `Year ${yearOf(c.born)}–${living.has(c.id) ? now : '†'}` : 'the first tongue' })));
+      };
+      sel.onchange = render;
+      render();
+    }
+    $('#overlay-card').onclick = (e) => {
+      if (e.target.closest('[data-close-overlay]')) { this.hideOverlay(); return; }
+      const l = e.target.closest('[data-k][data-id]');
+      if (l) { e.preventDefault(); this.hideOverlay(); this.navigate(l.dataset.k, +l.dataset.id); }
+    };
   }
 
   /** copy the current world into a separate sandbox world that can be fast-forwarded freely */

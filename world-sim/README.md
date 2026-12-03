@@ -75,6 +75,9 @@ and retreats with the seasons.
 - **Places change their names**: centuries after a new people settles a province, their own name
   for it replaces the old one, and now and then a great conqueror rebuilds a city and names it
   after themselves. Former names are kept (and found by the search).
+- **The tree of peoples**: a family tree of every people from the first ones to today, and the
+  same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
+  changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).
 - **Realm stories**: every realm's page opens with its life in a few sentences — how it began,
   what it used to be called, how far it grew and under whom, its wars and the bloodiest of them,
   the rulers best remembered, and how it ended (or what it is today).

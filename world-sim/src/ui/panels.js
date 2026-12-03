@@ -11,6 +11,7 @@ import { ageOf } from '../sim/people.js';
 import { TENET_TEXT } from '../sim/society.js';
 import { STRATEGIC } from '../sim/resources.js';
 import { power } from '../sim/war.js';
+import { lineage, wordTable, soundChanges, sinceLabel } from './tongues.js';
 import { RNG } from '../core/rng.js';
 import { personName, placeName } from '../lang/language.js';
 import { dynastyTreeHTML } from './narrative.js';
@@ -105,7 +106,7 @@ export function worldPanel(app) {
   const periods = historyPeriods(st);
   const cur = periods[periods.length - 1];
   if (cur && periods.length > 1) html += `<p class="period-now pc-${cur.cls}">This is <b>${esc(cur.name)}</b> <span class="muted">(since Year ${cur.y0})</span>. ${markup(cur.desc)} <a href="#" data-tab-go="stats">All periods →</a></p>`;
-  html += `<div class="ins-actions"><button class="btn small" data-news="${app.history ? app.history.year : Math.max(1, yearOf(st.tick) - (st.tick % TICKS_PER_YEAR < 3 ? 1 : 0))}">📰 Read the news of the year</button></div>`;
+  html += `<div class="ins-actions"><button class="btn small" data-tongues="">🌳 Tree of peoples</button><button class="btn small" data-news="${app.history ? app.history.year : Math.max(1, yearOf(st.tick) - (st.tick % TICKS_PER_YEAR < 3 ? 1 : 0))}">📰 Read the news of the year</button></div>`;
   const follow = (app.meta.follow || []).map((id) => st.nations[id]).filter(Boolean);
   if (follow.length) {
     html += `<h3>Realms you follow</h3><ul class="list">${follow.map((n) => {
@@ -441,7 +442,14 @@ function cultureView(app, c) {
   const kids = Object.values(st.cultures).filter((x) => x.parent === c.id);
   if (kids.length) html += row('Daughter peoples', kids.map((k) => link('c', k.id, k.name)).join(', '));
   if (nats.length) html += row('Their states', nats.map((n) => nationLink(st, n.id)).join(', '));
-  html += `<div class="ins-actions"><button class="btn small" data-mapmode="culture">☺ Show peoples on map</button></div>`;
+  { const lin = lineage(st, c);
+    const cols = lin.length > 1 ? (lin.length > 4 ? [lin[0], ...lin.slice(-3)] : lin) : kids.length ? [c, ...kids.slice(0, 4)] : null;
+    if (cols) {
+      html += `<h3>${lin.length > 1 ? 'Words through time' : 'Its daughter tongues'}</h3>` + wordTable(st, cols.map((x) => ({ c: x, label: sinceLabel(x) })));
+      const ch = soundChanges(st, c);
+      if (ch.length) html += `<p class="muted tt-note">Since they parted from the ${esc(st.cultures[c.parent].name)}: ${ch.join('; ')}.</p>`;
+    } }
+  html += `<div class="ins-actions"><button class="btn small" data-mapmode="culture">☺ Show peoples on map</button><button class="btn small" data-tongues="${c.id}">🌳 Tree of peoples</button></div>`;
   return html;
 }
 

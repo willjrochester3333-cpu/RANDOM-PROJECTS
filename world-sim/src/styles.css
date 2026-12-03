@@ -480,3 +480,26 @@ button { font: inherit; color: inherit; }
 .ask-err { color: #b0412e; }
 
 .realm-story { line-height: 1.55; margin: 0 0 10px; }
+
+/* tree of peoples */
+.tt-tree { max-height: min(54vh, 520px); overflow: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+.tt-tree svg { display: block; }
+.tt-tree text { font-size: 11.5px; fill: var(--ink); }
+.tt-tree text.gone { fill: var(--ink-3); }
+.tt-tree .tick { stroke: var(--rule); stroke-width: 1; }
+.tt-axis { padding: 0 1px; }
+.tt-axis svg { display: block; }
+.tt-axis .tick-l { font-size: 10px; fill: var(--ink-3); }
+.tt-tree .tt-band { fill: var(--surface-2); opacity: 0.6; }
+.tt-tree .tt-row { cursor: pointer; }
+.tt-tree .tt-row .hit { fill: transparent; }
+.tt-tree .tt-row:hover .hit, .tt-tree .tt-row.on .hit { fill: var(--accent); fill-opacity: 0.12; }
+.tt-tree .tt-row.on text { font-weight: 700; }
+.tt-wrap { overflow-x: auto; margin: 4px 0 6px; }
+.tt-table { border-collapse: collapse; font-size: 13px; }
+.tt-table th, .tt-table td { padding: 3px 9px 3px 0; border-bottom: 1px solid var(--rule); text-align: left; white-space: nowrap; vertical-align: bottom; }
+.tt-table th { font-weight: 600; }
+.tt-table th span { display: block; font-weight: 400; color: var(--ink-3); font-size: 11px; }
+.tt-table td:first-child { color: var(--ink-3); padding-right: 12px; }
+.tt-table i.chg, i.chg { color: var(--accent); }
+.tt-note { font-size: 12.5px; margin: 2px 0 8px; }
