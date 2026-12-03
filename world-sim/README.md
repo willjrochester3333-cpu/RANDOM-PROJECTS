@@ -106,6 +106,10 @@ and retreats with the seasons.
   witnessed (the first world war, a realm that lasts a thousand years, a plague that kills a million,
   the Space Age) and things done (dig at a town, study a battle plan, use a divine power, answer a
   whole quiz). Milestones reached while you were away are announced when you come back.
+- **Legends**: generations later, each people retells its own history as myth — its founding, its
+  heroes, its bloodiest battle, earthquakes and eruptions, great plagues, wonders and lost kingdoms.
+  Numbers swell and generals become children of the people's own gods; every legend is set beside
+  what the chronicles actually record.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

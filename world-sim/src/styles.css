@@ -584,3 +584,9 @@ table.games-table th { position: sticky; top: 0; background: var(--surface); fon
 .ms-name { font-weight: 600; }
 .ms-desc { font-size: 12.5px; color: var(--ink-2); }
 .ms-when { font-size: 12px; color: var(--accent); margin-top: 2px; }
+
+/* legends */
+.lgd { border-left: 3px solid var(--gold); padding: 4px 0 4px 10px; margin: 8px 0 12px; }
+.lgd-title { font-family: var(--serif, Georgia, serif); font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+.lgd-myth { font-style: italic; margin: 0 0 4px; line-height: 1.5; }
+.lgd-truth { font-size: 12.5px; color: var(--ink-2); margin: 0; }

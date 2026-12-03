@@ -79,3 +79,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 05:42 excavations: a trench through any town's history, with coins, inscriptions, battle debris, burnt layers and plague pits
 - 05:48 the Games: four-yearly games with hosts, boycotts, wartime cancellations, champions and an all-time table
 - 05:51 milestones: 29 achievements for the watcher, witnessed or done, kept across worlds
+- 05:55 legends: each people's myths about its own real past, set against the chronicles
