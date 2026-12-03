@@ -24,6 +24,7 @@ import { openTravels } from './travels.js';
 import { openLetters } from './letters.js';
 import { openCensus } from './census.js';
 import { openElections } from './elections.js';
+import { openMappa } from './mappa.js';
 import { treeSVG, families, wordTable } from './tongues.js';
 import { lineChart, seriesFrom, histomap } from './charts.js';
 import { shortNationName } from './map/mapView.js';
@@ -970,6 +971,7 @@ export class App {
     if (t.closest('[data-letters]')) { openLetters(this, +t.closest('[data-letters]').dataset.letters); return; }
     if (t.closest('[data-census]')) { openCensus(this, +t.closest('[data-census]').dataset.census); return; }
     if (t.closest('[data-elections]')) { openElections(this, +t.closest('[data-elections]').dataset.elections); return; }
+    if (t.closest('[data-mappa]')) { openMappa(this, t.closest('[data-mappa]').dataset.mappa); return; }
     if (t.closest('[data-legends]')) { openLegends(this, +t.closest('[data-legends]').dataset.legends, openBattle); return; }
     if (t.closest('[data-ms]')) { openMilestones(this); return; }
     if (t.closest('[data-games]')) { e.preventDefault(); openGames(this); return; }

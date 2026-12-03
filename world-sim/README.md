@@ -150,6 +150,12 @@ and retreats with the seasons.
   a town under a volcano, a wonder that has stood for ages — and a few sayings of the land it was
   born in. Each is given in the people's own tongue, word by word from its own vocabulary, with a
   translation; daughter peoples keep their parents' older sayings, sound-shifted.
+- **Their map of the world**: the known world as a people's own map-makers would draw it — in the
+  early ages a round map centred on their holy city with East at the top, their own lands drawn
+  large and far shores squeezed against the encircling Ocean, with sea-serpents and marvels where
+  knowledge runs out; from the Renaissance a sea chart with compass roses and rhumb lines; from the
+  Industrial Age a printed atlas coloured by realm. Foreign realms carry the names this people gives
+  them, said with its own sounds (a realm's page also lists what its neighbours call it).
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

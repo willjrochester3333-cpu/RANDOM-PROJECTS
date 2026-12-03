@@ -661,3 +661,10 @@ svg.el-hemi .el-s { font: 11px var(--sans, system-ui, sans-serif); fill: var(--i
 .say-list li { font-size: 13px; margin: 4px 0 7px; line-height: 1.45; }
 .say-nat { font-family: var(--serif, Georgia, serif); font-style: italic; font-weight: 600; }
 .say-en { font-weight: 500; }
+
+/* Their map of the world */
+.mappa-wrap { margin: 4px 0 2px; }
+canvas.mappa { display: block; width: 100%; height: auto; max-width: 820px; margin: 0 auto; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.mappa-wrap.zoom { overflow: auto; max-height: 75vh; }
+.mappa-wrap.zoom canvas.mappa { width: 900px; max-width: none; cursor: zoom-out; }
+canvas.mappa { cursor: zoom-in; }

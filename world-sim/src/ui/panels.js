@@ -3,7 +3,7 @@ import { esc, markup, link, swatch } from './dom.js';
 import { flagSVG } from './flags.js';
 import { fmtPop, fmtInt, fmtPct, clamp, roman, plural } from '../core/util.js';
 import { ERAS, TECHS, GOVS, TRAITS, MONTHS } from '../sim/data.js';
-import { yearOf, TICKS_PER_YEAR, fullName, personTitleName } from '../sim/core.js';
+import { yearOf, TICKS_PER_YEAR, fullName, personTitleName, needsArticle } from '../sim/core.js';
 import { BIOMES } from '../world/biomes.js';
 import { RESOURCES } from '../world/provinces.js';
 import { cityPop, settlementClass } from '../sim/demography.js';
@@ -30,6 +30,7 @@ import { skyHTML } from './sky.js';
 import { reckoningHTML, theirDateShort } from './reckoning.js';
 import { ELECTIVE } from './elections.js';
 import { sayingsHTML } from './sayings.js';
+import { exonym } from './exonyms.js';
 
 /** world era around a moment (people are drawn as they would have looked in their prime) */
 function eraAround(st, tick) {
@@ -272,6 +273,30 @@ function provinceView(app, pr) {
   return html;
 }
 
+// what the neighbouring peoples call a realm, in their own sounds
+function knownAbroad(app, n) {
+  const st = app.sim.state, W = app.world.provinces;
+  const cnt = new Map();
+  for (const p of n.provs) for (const nb of W[p].nbrs) {
+    const o = st.provinces[nb].owner;
+    const on = o >= 0 && o !== n.id ? st.nations[o] : null;
+    if (on && on.alive && on.culture !== n.culture) cnt.set(on.culture, (cnt.get(on.culture) || 0) + 1);
+  }
+  const own = n.root || n.name;
+  const seen = new Set([own]);
+  const out = [];
+  for (const [cid] of [...cnt.entries()].sort((a, b) => b[1] - a[1])) {
+    const c = st.cultures[cid];
+    if (!c) continue;
+    const w = exonym(c, own);
+    if (seen.has(w)) continue;
+    seen.add(w);
+    out.push(`<i>${esc(w)}</i> to the ${link('c', c.id, c.name)}`);
+    if (out.length >= 3) break;
+  }
+  return out.join('; ');
+}
+
 function nationView(app, n) {
   if (!n) return lost();
   const sim = app.sim, st = sim.state;
@@ -291,6 +316,7 @@ function nationView(app, n) {
     html += row('People', cul ? `${swatch(cul.color)}${link('c', cul.id, cul.name)}` : '?');
     if (cul) html += meaningRow(glossName(n.root, cul.lang, 'root'), tongueOf(st, cul.id));
     if (cul && n.alive) { try { html += row('Their date', `${esc(theirDateShort(app, cul))} <span class="muted">(${link('c', cul.id, 'their reckoning')})</span>`); } catch (e) { console.error(e); } }
+    if (n.alive) { try { const ab = knownAbroad(app, n); if (ab) html += row('Known abroad as', ab); } catch (e) { console.error(e); } }
     html += row('State faith', rel ? `${swatch(rel.color)}${link('r', rel.id, rel.name)}` : '?');
     html += row('Technology', `${ERAS[n.era].name} · ${n.techs.filter(Boolean).length}/${TECHS.length} known`);
     const needs = STRATEGIC.filter((r) => n.era >= r.from && n.era <= r.to);
@@ -312,7 +338,7 @@ function nationView(app, n) {
     if (cul) html += row('People', `${swatch(cul.color)}${link('c', cul.id, cul.name)}`);
   }
   html += `<h3>Its story</h3><p class="realm-story">${markup(realmStory(st, n))}</p>`;
-  if (n.alive) html += `<div class="ins-actions"><button class="btn small" data-travel="${n.id}">🧳 A traveller's account of ${esc(n.name)}</button><button class="btn small" data-letters="${n.id}">✉ Letters</button><button class="btn small" data-census="${n.id}">📊 Census</button>${ELECTIVE.has(n.gov) ? `<button class="btn small" data-elections="${n.id}">🗳 Elections</button>` : ''}</div>`;
+  if (n.alive) html += `<div class="ins-actions"><button class="btn small" data-travel="${n.id}">🧳 A traveller's account of ${needsArticle(n.name) ? 'the ' : ''}${esc(n.name)}</button><button class="btn small" data-letters="${n.id}">✉ Letters</button><button class="btn small" data-census="${n.id}">📊 Census</button>${ELECTIVE.has(n.gov) ? `<button class="btn small" data-elections="${n.id}">🗳 Elections</button>` : ''}</div>`;
   if (n.series && n.series.length >= 3) {
     const peakY = n.peakTick != null ? yearOf(n.peakTick) : null;
     html += `<h3>Rise and fall</h3><canvas class="chart" id="ch-nation" data-nid="${n.id}"></canvas><div class="chart-legend"><span><span class="sw" style="background:#9c3d1f"></span>people</span><span><span class="sw" style="background:#3f6c8f"></span>provinces</span></div>`;
@@ -328,7 +354,7 @@ function nationView(app, n) {
     html += `<h3>Rulers</h3><ol class="list rulers">${rulers.map((p) => { const t = p.titles.filter((x) => x.nation === n.id).pop(); return `<li><span class="coin-inline">${personCoin(st, p, 22)}</span>${personLink(st, p.id, true)} <span class="muted">${yspan(t.from, t.to)}</span></li>`; }).join('')}</ol>`;
   }
   const hist = n.hist.map((id) => st.events.find((e) => e.id === id)).filter(Boolean).slice(-25).reverse();
-  if (hist.length) html += `<h3>Chronicle of ${esc(n.name)}</h3><ul class="chron">${hist.map((e) => eventHTML(st, e)).join('')}</ul>`;
+  if (hist.length) html += `<h3>Chronicle of ${needsArticle(n.name) ? 'the ' : ''}${esc(n.name)}</h3><ul class="chron">${hist.map((e) => eventHTML(st, e)).join('')}</ul>`;
   const followed = (app.meta.follow || []).includes(n.id);
   html += `<div class="ins-actions">${n.alive ? `<button class="btn small ${followed ? 'primary' : ''}" data-follow="${n.id}">${followed ? '★ Following' : '☆ Follow this realm'}</button>` : ''}<button class="btn small" data-chron-nation="${n.id}">📜 Full chronicle of this realm</button>${n.alive ? `<button class="btn small" data-mapmode="diplomacy">⚭ Relations on the map</button>` : ''}${n.alive && app.powersEnabled ? `<button class="btn small" data-power-nation="${n.id}">✦ Divine powers</button>` : ''}</div>`;
   return html;
@@ -474,6 +500,7 @@ function cultureView(app, c) {
   const kids = Object.values(st.cultures).filter((x) => x.parent === c.id);
   if (kids.length) html += row('Daughter peoples', kids.map((k) => link('c', k.id, k.name)).join(', '));
   if (nats.length) html += row('Their states', nats.map((n) => nationLink(st, n.id)).join(', '));
+  html += `<div class="ins-actions"><button class="btn small" data-mappa="${c.id}">🗺 Their map of the world</button></div>`;
   try { html += `<h3>Their writing</h3>${scriptHTML(st, c)}`; } catch (e) { console.error(e); }
   try { html += `<h3>Legends</h3>${legendsHTML(app, c)}`; } catch (e) { console.error(e); }
   try { const sky = skyHTML(app, c); if (sky) html += `<h3>Their sky</h3>${sky}`; } catch (e) { console.error(e); }
