@@ -38,6 +38,7 @@ const DEEDS = [
   { id: 'history', icon: '🕰', name: 'Time Traveller', desc: 'Look at the map as it was in a past year.' },
   { id: 'quiz', icon: '🎓', name: 'Loremaster', desc: 'Answer every question of a history quiz correctly.' },
   { id: 'letters', icon: '✉', name: 'Archivist', desc: 'Read the letters of a realm.' },
+  { id: 'census', icon: '📊', name: 'Census-taker', desc: 'Count the people of a realm.' },
   { id: 'away', icon: '🌙', name: 'The World Moved On', desc: 'Come back after a century has passed without you.' },
 ];
 export const MILESTONES = [...WORLD, ...DEEDS];

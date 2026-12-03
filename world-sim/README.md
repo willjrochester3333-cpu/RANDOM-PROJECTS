@@ -133,6 +133,11 @@ and retreats with the seasons.
   clay tablets that greet a "brother" king or fall at an overlord's feet seven times and seven times,
   sealed charters dated in the sender's own calendar, courtly letters, notes verbales and wartime
   telegrams, and finally the confidential cables a foreign ministry sends its ambassadors.
+- **Census**: any realm's people by age and sex as a population pyramid — shaped by the age (many
+  children and few old people while most children die young, a bulge of young adults once medicine
+  arrives, an ageing column in the last ages) and dented by the realm's own history: cohorts thinned
+  by each plague that reached it, the young men lost in its wars, the children not born in plague,
+  war and famine years, and the boom of births when the soldiers came home — each dent labelled.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

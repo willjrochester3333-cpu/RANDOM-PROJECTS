@@ -310,7 +310,7 @@ function nationView(app, n) {
     if (cul) html += row('People', `${swatch(cul.color)}${link('c', cul.id, cul.name)}`);
   }
   html += `<h3>Its story</h3><p class="realm-story">${markup(realmStory(st, n))}</p>`;
-  if (n.alive) html += `<div class="ins-actions"><button class="btn small" data-travel="${n.id}">🧳 A traveller's account of ${esc(n.name)}</button><button class="btn small" data-letters="${n.id}">✉ Letters</button></div>`;
+  if (n.alive) html += `<div class="ins-actions"><button class="btn small" data-travel="${n.id}">🧳 A traveller's account of ${esc(n.name)}</button><button class="btn small" data-letters="${n.id}">✉ Letters</button><button class="btn small" data-census="${n.id}">📊 Census</button></div>`;
   if (n.series && n.series.length >= 3) {
     const peakY = n.peakTick != null ? yearOf(n.peakTick) : null;
     html += `<h3>Rise and fall</h3><canvas class="chart" id="ch-nation" data-nid="${n.id}"></canvas><div class="chart-legend"><span><span class="sw" style="background:#9c3d1f"></span>people</span><span><span class="sw" style="background:#3f6c8f"></span>provinces</span></div>`;
