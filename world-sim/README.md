@@ -138,6 +138,12 @@ and retreats with the seasons.
   arrives, an ageing column in the last ages) and dented by the realm's own history: cohorts thinned
   by each plague that reached it, the young men lost in its wars, the children not born in plague,
   war and famine years, and the boom of births when the soldiers came home — each dent labelled.
+- **Elections**: every leader the simulation elected in a republic, city-state, merchant republic or
+  democracy stood for a faction or party of the age (the Few and the Many; the Court and Country
+  parties; conservatives, liberals and labour; faith democrats and communists; greens and populists;
+  technocrats and the Party of the Stars). Each election has votes, seats in a hemicycle, coalitions,
+  turnout and who could vote at all — and the voters judge each government on its term: a lost war,
+  a plague or a famine turns it out, a victory or a golden age keeps it in.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).
