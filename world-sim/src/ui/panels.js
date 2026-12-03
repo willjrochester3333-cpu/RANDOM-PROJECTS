@@ -106,7 +106,7 @@ export function worldPanel(app) {
   const periods = historyPeriods(st);
   const cur = periods[periods.length - 1];
   if (cur && periods.length > 1) html += `<p class="period-now pc-${cur.cls}">This is <b>${esc(cur.name)}</b> <span class="muted">(since Year ${cur.y0})</span>. ${markup(cur.desc)} <a href="#" data-tab-go="stats">All periods →</a></p>`;
-  html += `<div class="ins-actions"><button class="btn small" data-tongues="">🌳 Tree of peoples</button><button class="btn small" data-news="${app.history ? app.history.year : Math.max(1, yearOf(st.tick) - (st.tick % TICKS_PER_YEAR < 3 ? 1 : 0))}">📰 Read the news of the year</button></div>`;
+  html += `<div class="ins-actions"><button class="btn small" data-atlas>🗺 Atlas page</button><button class="btn small" data-tongues="">🌳 Tree of peoples</button><button class="btn small" data-news="${app.history ? app.history.year : Math.max(1, yearOf(st.tick) - (st.tick % TICKS_PER_YEAR < 3 ? 1 : 0))}">📰 Read the news of the year</button></div>`;
   const follow = (app.meta.follow || []).map((id) => st.nations[id]).filter(Boolean);
   if (follow.length) {
     html += `<h3>Realms you follow</h3><ul class="list">${follow.map((n) => {

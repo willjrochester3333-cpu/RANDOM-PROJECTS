@@ -12,6 +12,7 @@ import { listWorlds, saveWorld, saveMeta, loadWorld, deleteWorld, exportBlob, im
 import { makeClock, monthsAt, setRate, anchor, currentRate, RATE_PRESETS, SANDBOX_SPEEDS, describeSpan, describeReal } from '../clock.js';
 import { $, $$, esc, markup, link, downloadBlob } from './dom.js';
 import { worldPanel, nationsPanel, inspector, chroniclePanel, eventHTML, CATS, nationLink, findResults } from './panels.js';
+import { openAtlasPage } from './atlas.js';
 import { treeSVG, families, wordTable } from './tongues.js';
 import { lineChart, seriesFrom, histomap } from './charts.js';
 import { shortNationName } from './map/mapView.js';
@@ -924,7 +925,7 @@ export class App {
       <label class="chk"><input type="checkbox" data-pref="traffic" ${p.traffic ? 'checked' : ''}> Ships and caravans on trade routes</label>
       <label class="chk"><input type="checkbox" data-pref="music" ${p.music ? 'checked' : ''}> ♪ Music, composed as you listen: it changes with the age and the times</label>
       <label class="chk" style="padding-left:24px">Volume <input type="range" id="set-musicvol" min="0" max="1" step="0.05" value="${p.musicVol}" style="width:120px;vertical-align:middle" aria-label="Music volume"></label>
-      <div style="margin:6px 0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="image">🖼 Save the map as a picture</button>${canRecord() ? '<button class="btn small" data-act="timelapse" title="A film of the whole history of the world on the map, about half a minute long">🎬 Record a time-lapse of history</button>' : ''}</div>
+      <div style="margin:6px 0;display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="image">🖼 Save the map as a picture</button><button class="btn small" data-atlas title="The map as you are viewing it, engraved on a decorated atlas page">🗺 Engrave an atlas page</button>${canRecord() ? '<button class="btn small" data-act="timelapse" title="A film of the whole history of the world on the map, about half a minute long">🎬 Record a time-lapse of history</button>' : ''}</div>
       <h3>Notifications</h3>
       <label class="chk"><input type="checkbox" data-pref="toasts" ${p.toasts ? 'checked' : ''}> Pop up news as it happens</label>
       <div class="field"><label for="set-toastimp">Which news</label><select id="set-toastimp"><option value="3" ${p.toastImp === 3 ? 'selected' : ''}>Notable and major</option><option value="4" ${p.toastImp === 4 ? 'selected' : ''}>Major only</option><option value="5" ${p.toastImp === 5 ? 'selected' : ''}>Only world-shaking</option></select></div>
@@ -948,6 +949,7 @@ export class App {
     if (t.closest('[data-ask]')) { const i = $('#ask-q'); askChronicler(this, i ? i.value : ''); return; }
     if (t.closest('[data-ask-s]')) { askChronicler(this, t.closest('[data-ask-s]').dataset.askS); return; }
     if (t.closest('[data-ask-stop]')) { stopChronicler(this); return; }
+    if (t.closest('[data-atlas]')) { openAtlasPage(this); return; }
     if (t.closest('[data-tongues]')) { const v = t.closest('[data-tongues]').dataset.tongues; this.showTongues(v === '' ? null : +v); return; }
     if (t.closest('[data-news]')) { openNewsSheet(this, +t.closest('[data-news]').dataset.news); return; }
     if (t.closest('[data-close-away]')) { this.awaySummary = ''; this.refreshPanel(true); return; }

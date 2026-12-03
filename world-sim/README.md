@@ -104,6 +104,9 @@ and retreats with the seasons.
   years), written from the chronicle and styled for its age: a scribe's chronicle, a printed
   gazette, a daily paper or a news feed, with obituaries, the world in figures and adverts for
   the newest inventions of the day.
+- **Atlas page**: the map as you are viewing it (any year, any map mode) engraved on a sheet of
+  parchment at 3000×2100 pixels, with a title cartouche, a compass rose and a legend of the great
+  realms, peoples or faiths set in open sea, and a dedication to the greatest ruler of the age.
 - **Time-lapse film**: Settings → *Record a time-lapse of history* films the map from Year 1 to
   today (about half a minute, 1280×720, with the year, age and period of history) and saves it
   as a video file.

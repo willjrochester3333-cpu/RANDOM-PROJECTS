@@ -68,3 +68,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 01:16 holy cities: their loss and recovery, and holy wars called to win them back
 - 01:19 realm stories: each realm's life in a few sentences on its page
 - 01:31 tree of peoples: family tree of peoples + words drifting by sound laws
+- 01:34 atlas page: decorated high-resolution map poster of any year and map mode
