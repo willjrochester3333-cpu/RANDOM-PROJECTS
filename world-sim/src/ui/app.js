@@ -132,6 +132,9 @@ export class App {
     window.addEventListener('resize', () => { if (this.map) { this.map.resize(); } });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.save(); });
     window.addEventListener('pagehide', () => this.save());
+    // remember when the viewer last touched anything (ambient map animation pauses when idle)
+    this.lastInput = performance.now();
+    for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) window.addEventListener(ev, () => { this.lastInput = performance.now(); }, { passive: true });
     window.addEventListener('keydown', (e) => {
       if (e.target.closest('input, select, textarea')) return;
       const k = e.key;
@@ -457,7 +460,7 @@ export class App {
     }
     const animate = !this.catchup && !this.history && (moving || (map.mode === 'trade' && map.showRoutes && sim.state.routes.length > 0) || (map.mode === 'plague' && sim.activeDiseases.size > 0));
     // ships and caravans: gentle ambient motion at a lower frame rate
-    const traffic = !animate && !this.catchup && !this.history && map.showRoutes && map.showTraffic && sim.state.routes.length > 0 && map.routesVisible();
+    const traffic = !animate && !this.catchup && !this.history && map.showRoutes && map.showTraffic && sim.state.routes.length > 0 && now - (this.lastInput || 0) < 180000 && map.routesVisible();
     map.frame(now, (animate && now - (this._lastAnim || 0) > 50) || (traffic && now - (this._lastAnim || 0) > 90) ? (this._lastAnim = now, true) : false);
   }
 
