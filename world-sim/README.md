@@ -109,6 +109,10 @@ and retreats with the seasons.
   years), written from the chronicle and styled for its age: a scribe's chronicle, a printed
   gazette, a daily paper or a news feed, with obituaries, the world in figures and adverts for
   the newest inventions of the day.
+- **History quiz**: ten questions drawn from your own world's record — who founded a faith, who won a
+  war, when a realm fell, what a city used to be called, what a word means in some people's tongue
+  or what a place name means — with a score, a title from Wandering Bard to Keeper of the Chronicle,
+  links to read more, and your best score remembered.
 - **Atlas page**: the map as you are viewing it (any year, any map mode) engraved on a sheet of
   parchment at 3000×2100 pixels, with a title cartouche, a compass rose and a legend of the great
   realms, peoples or faiths set in open sea, and a dedication to the greatest ruler of the age.

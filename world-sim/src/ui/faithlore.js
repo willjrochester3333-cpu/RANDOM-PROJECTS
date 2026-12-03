@@ -6,7 +6,7 @@
 import { RNG } from '../core/rng.js';
 import { makeWord, personName } from '../lang/language.js';
 import { BIOMES } from '../world/biomes.js';
-import { yearOf, TICKS_PER_YEAR } from '../sim/core.js';
+import { yearOf, TICKS_PER_YEAR, faithArticle } from '../sim/core.js';
 import { esc, link } from './dom.js';
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -287,7 +287,7 @@ export function faithLoreHTML(app, rel) {
     const r2 = new RNG(`split:${rel.id}:${rel.name}`);
     const why = type === 'philosophy' ? r2.pick(SPLITS_SCHOOL) : r2.pick(SPLITS);
     const keeps = type === 'polytheist' || type === 'folk' ? 'the gods, rites and stories of the old faith' : type === 'philosophy' ? 'the books and sayings of the old school' : 'the holy books and stories of the old faith';
-    p('Why it broke away', `It parted from ${link('r', rel.parent, st.religions[rel.parent].name)} in the Year ${yearOf(rel.founded)}${rel.founder != null && st.people[rel.founder] ? ` under ${link('p', rel.founder, st.people[rel.founder].name)}` : ''}, because ${why}. It keeps ${keeps}.`);
+    p('Why it broke away', `It parted from ${faithArticle(st.religions[rel.parent].name) ? 'the ' : ''}${link('r', rel.parent, st.religions[rel.parent].name)} in the Year ${yearOf(rel.founded)}${rel.founder != null && st.people[rel.founder] ? ` under ${link('p', rel.founder, st.people[rel.founder].name)}` : ''}, because ${why}. It keeps ${keeps}.`);
   }
   return `<h3>Beliefs and customs</h3>${out.join('')}`;
 }

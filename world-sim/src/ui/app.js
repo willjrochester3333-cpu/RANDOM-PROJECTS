@@ -13,6 +13,7 @@ import { makeClock, monthsAt, setRate, anchor, currentRate, RATE_PRESETS, SANDBO
 import { $, $$, esc, markup, link, downloadBlob } from './dom.js';
 import { worldPanel, nationsPanel, inspector, chroniclePanel, eventHTML, CATS, nationLink, findResults } from './panels.js';
 import { openAtlasPage } from './atlas.js';
+import { openQuiz } from './quiz.js';
 import { treeSVG, families, wordTable } from './tongues.js';
 import { lineChart, seriesFrom, histomap } from './charts.js';
 import { shortNationName } from './map/mapView.js';
@@ -950,6 +951,7 @@ export class App {
     if (t.closest('[data-ask-s]')) { askChronicler(this, t.closest('[data-ask-s]').dataset.askS); return; }
     if (t.closest('[data-ask-stop]')) { stopChronicler(this); return; }
     if (t.closest('[data-atlas]')) { openAtlasPage(this); return; }
+    if (t.closest('[data-quiz]')) { openQuiz(this); return; }
     if (t.closest('[data-tongues]')) { const v = t.closest('[data-tongues]').dataset.tongues; this.showTongues(v === '' ? null : +v); return; }
     if (t.closest('[data-news]')) { openNewsSheet(this, +t.closest('[data-news]').dataset.news); return; }
     if (t.closest('[data-close-away]')) { this.awaySummary = ''; this.refreshPanel(true); return; }
