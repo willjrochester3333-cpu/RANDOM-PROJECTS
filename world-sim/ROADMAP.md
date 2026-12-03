@@ -53,3 +53,6 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 00:20 "A family through the ages": follow an ordinary family of any province generation by
   generation, shaped by the real battles, plagues, famines, conquests and conversions there
 - 00:25 ships and caravans travel the trade routes; sea lanes follow the water; grammar fixes
+- 00:30 find anything by name, wonders of the world (Seven Wonders), ambient motion pauses when idle
+- 00:36 named periods of history (hegemony, rivalry/three powers, plague years, dark age,
+  warring states, long peace, era names) on a timeline in the History tab

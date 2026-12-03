@@ -69,6 +69,13 @@ and retreats with the seasons.
 - **A family through the ages**: from any province, follow one ordinary family from parent to
   child since the first years of the world. Each life is shaped by what really happened there:
   battles fought nearby, the realm's wars, plagues, famines, conquests and conversions.
+- **Periods of history**: the History tab names the ages of your world from what actually
+  happened (a hegemony, a rivalry of great powers, plague years, a dark age, warring states, a
+  long peace) on a coloured timeline; click a period to see the map at that time.
+- **Wonders of the world**: every wonder ever built, with the Seven Wonders (the oldest still
+  standing) starred, and the lost wonders.
+- **Find**: the search box in the Realms tab finds any realm (also by former names), place,
+  person, faith, people, dynasty, war or epidemic.
 - **Trade traffic**: little ships and caravans travel the trade routes on the live map
   (sail before the Industrial Age, steamers after). Can be switched off in Settings.
 
