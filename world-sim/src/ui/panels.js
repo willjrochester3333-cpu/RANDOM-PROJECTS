@@ -12,6 +12,7 @@ import { TENET_TEXT } from '../sim/society.js';
 import { STRATEGIC } from '../sim/resources.js';
 import { power } from '../sim/war.js';
 import { lineage, wordTable, soundChanges, sinceLabel } from './tongues.js';
+import { faithLoreHTML } from './faithlore.js';
 import { RNG } from '../core/rng.js';
 import { personName, placeName } from '../lang/language.js';
 import { dynastyTreeHTML } from './narrative.js';
@@ -417,6 +418,7 @@ function religionView(app, r) {
   const branches = Object.values(st.religions).filter((x) => x.parent === r.id);
   if (branches.length) html += row('Branches', branches.map((b) => link('r', b.id, b.name)).join(', '));
   if (nats.length) html += row('State faith of', nats.slice(0, 15).map((n) => nationLink(st, n.id)).join(', '));
+  try { html += faithLoreHTML(app, r); } catch (e) { console.error(e); }
   html += `<div class="ins-actions"><button class="btn small" data-mapmode="religion">☀ Show faiths on map</button></div>`;
   return html;
 }

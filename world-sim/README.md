@@ -69,6 +69,11 @@ and retreats with the seasons.
 - **A family through the ages**: from any province, follow one ordinary family from parent to
   child since the first years of the world. Each life is shaped by what really happened there:
   battles fought nearby, the realm's wars, plagues, famines, conquests and conversions.
+- **Beliefs and customs**: every faith has its own lore, written from its record and the land around
+  its holy city: a pantheon of gods with their domains, epithets and sacred animals (or one god, or
+  Light against Darkness, or no gods at all), how the world began (from the real seas, mountains
+  and forests of the map), its founder's calling, holy book and sayings, rites, feasts, burial
+  customs and afterlife, and why a branch broke away.
 - **Holy cities**: every founded faith reveres the place where it began. If unbelievers take it,
   the faithful mourn, preachers call for holy wars, and the strongest realm of the faith that can
   reach it may march to win it back.

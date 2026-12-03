@@ -69,3 +69,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 01:19 realm stories: each realm's life in a few sentences on its page
 - 01:31 tree of peoples: family tree of peoples + words drifting by sound laws
 - 01:34 atlas page: decorated high-resolution map poster of any year and map mode
+- 05:07 beliefs and customs: gods, creation myths, rites, feasts and burial for every faith
