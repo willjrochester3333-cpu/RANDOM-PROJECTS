@@ -478,3 +478,5 @@ button { font: inherit; color: inherit; }
 .ask-a p { margin: 0 0 7px; line-height: 1.5; }
 .ask-status { color: var(--muted, #888); font-style: italic; }
 .ask-err { color: #b0412e; }
+
+.realm-story { line-height: 1.55; margin: 0 0 10px; }

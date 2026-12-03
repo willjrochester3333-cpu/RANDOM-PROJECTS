@@ -19,6 +19,7 @@ import { familySaga } from './saga.js';
 import { historyPeriods } from './periods.js';
 import { coinSVG } from './coins.js';
 import { glossName, glossParts, wordList } from '../lang/etymology.js';
+import { realmStory } from './realmstory.js';
 
 /** world era around a moment (people are drawn as they would have looked in their prime) */
 function eraAround(st, tick) {
@@ -288,6 +289,7 @@ function nationView(app, n) {
     html += row('Fate', esc({ conquest: 'Conquered', collapse: 'Collapsed', union: 'United with another realm', rebellion: 'Overthrown', extinct: 'Faded away' }[n.fellReason] || 'Fell'));
     if (cul) html += row('People', `${swatch(cul.color)}${link('c', cul.id, cul.name)}`);
   }
+  html += `<h3>Its story</h3><p class="realm-story">${markup(realmStory(st, n))}</p>`;
   if (n.series && n.series.length >= 3) {
     const peakY = n.peakTick != null ? yearOf(n.peakTick) : null;
     html += `<h3>Rise and fall</h3><canvas class="chart" id="ch-nation" data-nid="${n.id}"></canvas><div class="chart-legend"><span><span class="sw" style="background:#9c3d1f"></span>people</span><span><span class="sw" style="background:#3f6c8f"></span>provinces</span></div>`;

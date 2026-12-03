@@ -75,6 +75,9 @@ and retreats with the seasons.
 - **Places change their names**: centuries after a new people settles a province, their own name
   for it replaces the old one, and now and then a great conqueror rebuilds a city and names it
   after themselves. Former names are kept (and found by the search).
+- **Realm stories**: every realm's page opens with its life in a few sentences — how it began,
+  what it used to be called, how far it grew and under whom, its wars and the bloodiest of them,
+  the rulers best remembered, and how it ended (or what it is today).
 - **Coin portraits**: every ruler and notable person has a profile struck on a coin (gold for
   empires, silver for kingdoms, bronze otherwise) with a crown, laurel, helmet, mitre or feather
   that fits their role, realm and age.

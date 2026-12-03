@@ -66,3 +66,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 01:11 ask the chronicler (hosted): Claude answers questions from a dossier + lookup tools
 - 01:14 places are renamed by new peoples after centuries; conquerors' cities named after them
 - 01:16 holy cities: their loss and recovery, and holy wars called to win them back
+- 01:19 realm stories: each realm's life in a few sentences on its page
