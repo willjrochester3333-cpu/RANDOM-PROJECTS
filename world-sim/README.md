@@ -85,6 +85,9 @@ and retreats with the seasons.
   right or right to left. Daughter peoples inherit their parents' letters and slowly change them.
   A people's page shows its name and a letter chart in its script; each realm's name is written
   under its title in its people's script.
+- **Pirates**: from the Classical age sea raiders gather in weak coastal havens near busy trade
+  routes, raid shores, pass the ship to new captains, and are hunted by navies — until the age of steam.
+  Their black sails show on the map; havens, captains and bands appear in the pages.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).

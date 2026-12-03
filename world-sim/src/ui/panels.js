@@ -125,6 +125,8 @@ export function worldPanel(app) {
   if (dis.length) {
     html += `<h3>Epidemics</h3><ul class="list">${dis.map((d) => `<li>${link('d', d.id, d.name)} <span class="muted">${fmtPop(d.deaths)} dead · ${d.provsHit} provinces</span></li>`).join('')}</ul>`;
   }
+  { const bands = st.pirates ? Object.values(st.pirates).filter((b) => b.active) : [];
+    if (bands.length) html += `<h3>Pirates</h3><ul class="list">${bands.map((b) => `<li>${esc(b.name.charAt(0).toUpperCase() + b.name.slice(1))} <span class="muted">under</span> ${st.people[b.captain] ? personLink(st, b.captain) : '?'} <span class="muted">· ${b.ships} ships · ${b.raids} raids · haven</span> ${provLink(st, b.haven)}</li>`).join('')}</ul>`; }
   { const all = [];
     for (const w of Object.values(st.wars)) w.battles.forEach((b, i) => all.push({ w, b, i, dead: b.attLoss + b.defLoss }));
     const top5 = all.sort((a, b) => b.dead - a.dead).slice(0, 5);
@@ -228,6 +230,8 @@ function provinceView(app, pr) {
   if (pr.namedFor != null) html += row('Named after', personLink(st, pr.namedFor));
   else { const k0 = st.history.keyframes[0]; const oc = pr.nameCul != null ? pr.nameCul : k0 ? k0.culture[pr.id] : pr.culture; const c0 = st.cultures[oc]; html += meaningRow(c0 && glossName(pr.name, c0.lang, 'place'), tongueOf(st, oc)); }
   if (pr.oldNames && pr.oldNames.length) html += row('Formerly', pr.oldNames.slice().reverse().map((o) => `${esc(o.name)} <span class="muted">(until Year ${yearOf(o.until)})</span>`).join(', '));
+  { const band = st.pirates && Object.values(st.pirates).find((b) => b.active && b.haven === pr.id);
+    if (band) html += row('Pirate haven', `<span class="hot">${esc(band.name.charAt(0).toUpperCase() + band.name.slice(1))}</span> under ${st.people[band.captain] ? personLink(st, band.captain) : '?'} · ${band.ships} ships`); }
   html += row('People', cul ? `${swatch(cul.color)}${link('c', cul.id, cul.name)}` : '?');
   html += row('Faith', rel ? `${swatch(rel.color)}${link('r', rel.id, rel.name)}` : '?');
   html += row('Land', esc(biomeCounts.join(', ')));
@@ -323,7 +327,7 @@ function personView(app, p) {
   const sim = app.sim, st = sim.state;
   const alive = p.died == null;
   const age = alive ? ageOf(sim, p) : Math.floor((p.died - p.born) / TICKS_PER_YEAR);
-  const role = p.great ? { prophet: 'Prophet', scholar: 'Scholar', inventor: 'Inventor', artist: 'Artist', architect: 'Architect', explorer: 'Explorer', philosopher: 'Philosopher', reformer: 'Reformer' }[p.great] || 'Great figure' : { ruler: 'Ruler', heir: 'Heir', consort: 'Consort', child: 'Royal child', general: 'General', veteran: 'General (retired)', noble: 'Noble', deposed: 'Deposed ruler', former: 'Former leader' }[p.role] || 'Notable';
+  const role = p.great ? { prophet: 'Prophet', scholar: 'Scholar', inventor: 'Inventor', artist: 'Artist', architect: 'Architect', explorer: 'Explorer', philosopher: 'Philosopher', reformer: 'Reformer' }[p.great] || 'Great figure' : { ruler: 'Ruler', heir: 'Heir', consort: 'Consort', child: 'Royal child', general: 'General', veteran: 'General (retired)', pirate: 'Pirate captain', noble: 'Noble', deposed: 'Deposed ruler', former: 'Former leader' }[p.role] || 'Notable';
   const cause = { old_age: 'old age', illness: 'illness', plague: 'plague', battle: 'killed in battle', assassinated: 'assassinated', executed: 'executed', accident: 'an accident', childbirth: 'childbirth', disaster: 'a disaster', deposed: 'in exile' }[p.cause] || p.cause;
   let html = `<div class="ins-head person-head"><div class="coin-wrap">${personCoin(st, p, 78)}</div><div class="ins-kicker">${role}${p.gender === 'f' ? ' · woman' : ' · man'}</div><h2>${esc(personTitleName(p))}</h2>
     <div class="ins-sub">${alive ? `Age ${age}, born Year ${yearOf(p.born)}` : `Year ${yearOf(p.born)} – ${yearOf(p.died)} (aged ${age}), died of ${esc(cause)}`}</div></div>`;
@@ -336,6 +340,10 @@ function personView(app, p) {
   if (rel) html += row('Faith', link('r', rel.id, rel.name));
   html += row('Traits', p.traits.map((t) => `<span class="tag">${esc(TRAITS[t] ? TRAITS[t].name : t)}</span>`).join(' ') || '—');
   html += row('Skills', `War ${p.mil} · Diplomacy ${p.dip} · Rule ${p.adm} · Learning ${p.lrn}`);
+  if (p.band != null && st.pirates && st.pirates[p.band]) {
+    const b = st.pirates[p.band];
+    html += row('Pirate band', `${esc(b.name.charAt(0).toUpperCase() + b.name.slice(1))} · haven ${provLink(st, b.haven)} · ${b.raids} raids${b.active ? ` · ${b.ships} ships` : { destroyed: ' · destroyed', scattered: ' · scattered', pardoned: ' · disbanded', steam: ' · hunted down' }[b.endReason] || ''}`);
+  }
   if (p.wins || p.losses) {
     html += row('Battles', `${p.wins} won · ${p.losses} lost`);
     const fought = [];

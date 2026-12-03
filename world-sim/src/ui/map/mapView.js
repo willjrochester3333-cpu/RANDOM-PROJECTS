@@ -862,6 +862,28 @@ export class MapView {
       ctx.fillRect(-s * 0.08, -s * 0.45, s * 0.16, s * 0.65); ctx.fillRect(-s * 0.08, s * 0.33, s * 0.16, s * 0.16);
       ctx.restore();
     }
+    // pirates: a black-sailed ship off each haven
+    if (st.pirates) for (const band of Object.values(st.pirates)) {
+      if (!band.active) continue;
+      const wp = W[band.haven];
+      const sl = wp.seaLinks && wp.seaLinks[0];
+      let dx = 1, dy = 0.4;
+      if (sl) { const t = W[sl.to]; dx = t.sx - wp.sx; dy = t.sy - wp.sy; }
+      const dl = Math.hypot(dx, dy) || 1;
+      const s = clamp(7 + band.ships / 10, 7, 12) * px1 * clamp(Math.sqrt(z), 0.8, 1.4);
+      const x = wp.sx + (dx / dl) * 16 * px1 * clamp(Math.sqrt(z), 0.8, 1.6), y = wp.sy + (dy / dl) * 16 * px1 * clamp(Math.sqrt(z), 0.8, 1.6) + Math.sin(now / 500 + band.id) * 0.8 * px1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath(); ctx.moveTo(-s, 0); ctx.lineTo(s, 0); ctx.lineTo(s * 0.7, s * 0.4); ctx.lineTo(-s * 0.7, s * 0.4); ctx.closePath();
+      ctx.fillStyle = '#4a2e1a'; ctx.fill();
+      ctx.strokeStyle = 'rgba(20,10,5,.9)'; ctx.lineWidth = 0.8 * px1; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s * 1.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s * 0.06, -s * 1.3); ctx.lineTo(s * 0.85, -s * 0.2); ctx.lineTo(s * 0.06, -s * 0.15); ctx.closePath();
+      ctx.fillStyle = '#141414'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-s * 0.06, -s * 1.15); ctx.lineTo(-s * 0.7, -s * 0.25); ctx.lineTo(-s * 0.06, -s * 0.2); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.32, -s * 0.6, s * 0.12, 0, Math.PI * 2); ctx.fillStyle = '#f2efe6'; ctx.fill();
+      ctx.restore();
+    }
     // plague hotspots
     for (const did of this.app.sim.activeDiseases) {
       const d = st.diseases[did];

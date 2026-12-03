@@ -16,6 +16,7 @@ import { yearlyReligion, yearlyCulture, maybeFoundReligion, maybeSchism, yearlyG
 import { updateTrade, tradePartners } from './trade.js';
 import { yearlyPlaceNames } from './placenames.js';
 import { yearlyHolyCities } from './holy.js';
+import { yearlyPirates } from './pirates.js';
 import { initHistory, takeKeyframe, yearlyHistory } from './history.js';
 import { yearlySteppe, yearlySpace, techMilestone, maybeGreatWar, monthlyNuclear, yearlyCrisis, yearlyFall, yearlyOmens } from './modern.js';
 import { computeContinents, yearlyFirstContact, yearlyMigrations } from './peoples.js';
@@ -263,6 +264,7 @@ export class Simulation {
       yearlyCulture(this);
       yearlyPlaceNames(this);
       yearlyHolyCities(this);
+      yearlyPirates(this);
       maybeFoundReligion(this);
       maybeSchism(this);
       formNewStates(this);
