@@ -569,3 +569,9 @@ svg.dig .dig-sub { font: italic 11px var(--serif, Georgia, serif); fill: #3a3026
 .dig-era { font-weight: 600; }
 .dig-coin svg { width: 26px; height: 26px; vertical-align: middle; margin-right: 6px; }
 .dig-ins svg { vertical-align: middle; max-width: 100%; }
+
+/* the Games */
+.games-scroll { max-height: 46vh; overflow: auto; border: 1px solid var(--rule); border-radius: 8px; }
+table.games-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.games-table th, table.games-table td { text-align: left; padding: 4px 6px; overflow-wrap: anywhere; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.games-table th { position: sticky; top: 0; background: var(--surface); font-weight: 600; }

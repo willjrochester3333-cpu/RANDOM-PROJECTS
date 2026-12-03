@@ -17,6 +17,7 @@ import { openQuiz } from './quiz.js';
 import { openBattle } from './battle.js';
 import { openCityView } from './cityview.js';
 import { openDig } from './dig.js';
+import { openGames } from './gamesview.js';
 import { treeSVG, families, wordTable } from './tongues.js';
 import { lineChart, seriesFrom, histomap } from './charts.js';
 import { shortNationName } from './map/mapView.js';
@@ -955,6 +956,7 @@ export class App {
     if (t.closest('[data-ask-stop]')) { stopChronicler(this); return; }
     if (t.closest('[data-atlas]')) { openAtlasPage(this); return; }
     if (t.closest('[data-quiz]')) { openQuiz(this); return; }
+    if (t.closest('[data-games]')) { e.preventDefault(); openGames(this); return; }
     if (t.closest('[data-dig]')) { openDig(this, +t.closest('[data-dig]').dataset.dig); return; }
     if (t.closest('[data-cityview]')) { openCityView(this, +t.closest('[data-cityview]').dataset.cityview); return; }
     if (t.closest('[data-battle]')) { e.preventDefault(); const [w, i] = t.closest('[data-battle]').dataset.battle.split(':'); openBattle(this, +w, +i); return; }

@@ -23,6 +23,7 @@ import { historyPeriods } from './periods.js';
 import { coinSVG } from './coins.js';
 import { glossName, glossParts, wordList } from '../lang/etymology.js';
 import { realmStory } from './realmstory.js';
+import { gamesSummaryHTML, nationGamesRow } from './gamesview.js';
 
 /** world era around a moment (people are drawn as they would have looked in their prime) */
 function eraAround(st, tick) {
@@ -127,6 +128,7 @@ export function worldPanel(app) {
   }
   { const bands = st.pirates ? Object.values(st.pirates).filter((b) => b.active) : [];
     if (bands.length) html += `<h3>Pirates</h3><ul class="list">${bands.map((b) => `<li>${esc(b.name.charAt(0).toUpperCase() + b.name.slice(1))} <span class="muted">under</span> ${st.people[b.captain] ? personLink(st, b.captain) : '?'} <span class="muted">· ${b.ships} ships · ${b.raids} raids · haven</span> ${provLink(st, b.haven)}</li>`).join('')}</ul>`; }
+  html += gamesSummaryHTML(app);
   { const all = [];
     for (const w of Object.values(st.wars)) w.battles.forEach((b, i) => all.push({ w, b, i, dead: b.attLoss + b.defLoss }));
     const top5 = all.sort((a, b) => b.dead - a.dead).slice(0, 5);
@@ -289,6 +291,7 @@ function nationView(app, n) {
     html += row('Treasury', `${fmtInt(n.treasury)} talents <span class="muted">(+${n.income ? n.income.toFixed(0) : 0}/yr)</span>`);
     html += row('Military power', fmtPop(power(sim, n)));
     if (n.golden > st.tick) html += row('Golden age', `until Year ${yearOf(n.golden)}`);
+    { const gr = nationGamesRow(app, n); if (gr) html += row('At the Games', gr); }
     if (n.overlord >= 0) html += row('Overlord', nationLink(st, n.overlord));
     if (n.vassals.length) html += row('Vassals', n.vassals.map((v) => nationLink(st, v)).join(', '));
     if (n.allies.length) html += row('Allies', n.allies.map((v) => nationLink(st, v)).join(', '));
@@ -328,7 +331,7 @@ function personView(app, p) {
   const sim = app.sim, st = sim.state;
   const alive = p.died == null;
   const age = alive ? ageOf(sim, p) : Math.floor((p.died - p.born) / TICKS_PER_YEAR);
-  const role = p.great ? { prophet: 'Prophet', scholar: 'Scholar', inventor: 'Inventor', artist: 'Artist', architect: 'Architect', explorer: 'Explorer', philosopher: 'Philosopher', reformer: 'Reformer' }[p.great] || 'Great figure' : { ruler: 'Ruler', heir: 'Heir', consort: 'Consort', child: 'Royal child', general: 'General', veteran: 'General (retired)', pirate: 'Pirate captain', noble: 'Noble', deposed: 'Deposed ruler', former: 'Former leader' }[p.role] || 'Notable';
+  const role = p.great ? { prophet: 'Prophet', scholar: 'Scholar', inventor: 'Inventor', artist: 'Artist', architect: 'Architect', explorer: 'Explorer', philosopher: 'Philosopher', reformer: 'Reformer' }[p.great] || 'Great figure' : { ruler: 'Ruler', heir: 'Heir', consort: 'Consort', child: 'Royal child', general: 'General', veteran: 'General (retired)', pirate: 'Pirate captain', athlete: 'Champion of the Games', noble: 'Noble', deposed: 'Deposed ruler', former: 'Former leader' }[p.role] || 'Notable';
   const cause = { old_age: 'old age', illness: 'illness', plague: 'plague', battle: 'killed in battle', assassinated: 'assassinated', executed: 'executed', accident: 'an accident', childbirth: 'childbirth', disaster: 'a disaster', deposed: 'in exile' }[p.cause] || p.cause;
   let html = `<div class="ins-head person-head"><div class="coin-wrap">${personCoin(st, p, 78)}</div><div class="ins-kicker">${role}${p.gender === 'f' ? ' · woman' : ' · man'}</div><h2>${esc(personTitleName(p))}</h2>
     <div class="ins-sub">${alive ? `Age ${age}, born Year ${yearOf(p.born)}` : `Year ${yearOf(p.born)} – ${yearOf(p.died)} (aged ${age}), died of ${esc(cause)}`}</div></div>`;

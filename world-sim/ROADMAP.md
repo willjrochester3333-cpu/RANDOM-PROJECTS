@@ -77,3 +77,4 @@ User choices (asked at start): browser app · deadline 4 PM UK Thu · watch + op
 - 05:25 pirates: raiding bands with captains and havens, hunted by navies, on the map and in the pages
 - 05:37 city views: every town drawn in the style of its climate, faith and age, with its wonders, ships, weather and troubles
 - 05:42 excavations: a trench through any town's history, with coins, inscriptions, battle debris, burnt layers and plague pits
+- 05:48 the Games: four-yearly games with hosts, boycotts, wartime cancellations, champions and an all-time table

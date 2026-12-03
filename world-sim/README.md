@@ -98,6 +98,10 @@ and retreats with the seasons.
   town had — with the finds it left: pottery in that people's style, a stone inscribed in their script,
   coins of the rulers of the time, weapons from battles fought there, burnt layers from sacks and fires,
   ash, flood silt, plague pits, and the foundations or fallen fragments of its wonders.
+- **The Games**: once the Classical age comes, a great realm may found games at its capital, held
+  every four years by a host at peace. Realms at war with the host stay away, and a world war cancels
+  them. The contests change with the age (footraces, wrestling and chariots; jousts and archery; fencing
+  and rowing; marathons and football), each Games has a star champion, and an all-time table is kept.
 - **The tree of peoples**: a family tree of every people from the first ones to today, and the
   same twelve everyday words (one, two, three, eye, tooth…) followed through each family of tongues,
   changing by regular sound laws as peoples split apart (*p* became *f*; final vowels fell silent…).
