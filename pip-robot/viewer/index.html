@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIP robot viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a maker's robot, playful but exact
+   IDEA the box of a robot kit: a big display window, a spec side panel, an inventory sheet
+   PICTURE the live 3D model in the window, posable, its eye lit by its mood
+   COLOUR eye-yellow box #FFC10E, graphite window, shell cream, bill orange #F78701 as the accent
+   TYPE Fredoka 600 display + Inter text
+   LAYOUT laptop: title row, window 2/3 beside the controls; phone: title, window, controls */
+:root{color-scheme:light dark;--box:light-dark(#FFC10E,#1b1c20);--ink:light-dark(#1d1e21,#f3f0e9);--sub:light-dark(#3f3d36,#bdb9b0);--paper:light-dark(#ffffff,#131417);--soft:light-dark(#f6f3ec,#1d1f23);--line:light-dark(#e4dfd3,#2e3035);--panel:light-dark(#fff6d6,#23252a);--orange:#F78701;--win:#202227}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(44px,7vw,64px)}
+h2{font-size:clamp(28px,3.4vw,38px);text-wrap:balance;margin-bottom:10px}
+h3{font-size:20px}
+p{margin:0}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.box{background:var(--box)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:20px}
+.top p{max-width:34em;color:var(--sub);margin-top:8px}
+.figs{display:grid;grid-template-columns:repeat(4,auto);gap:4px 28px;margin:0}
+.figs div{display:flex;flex-direction:column}
+.figs dt{font-size:13px;color:var(--sub)}
+.figs dd{margin:0;font:600 26px/1.1 Fredoka,Inter,sans-serif;white-space:nowrap}
+.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.win{position:relative;border-radius:18px;overflow:hidden;min-height:540px;background:radial-gradient(120% 90% at 50% 38%,#4a4e57 0%,#2a2d33 55%,#18191c 100%);box-shadow:inset 0 0 0 6px rgba(0,0,0,.18)}
+.win canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.win canvas:active{cursor:grabbing}
+.cap{position:absolute;left:18px;bottom:16px;right:18px;color:#f3f0e9;pointer-events:none}
+.cap b{font:600 22px/1.1 Fredoka,Inter,sans-serif;display:block}
+.cap span{font-size:14px;color:#cfcac0}
+.hint{position:absolute;right:16px;top:14px;font-size:13px;color:#cfcac0;pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-content:center;gap:10px;color:#f3f0e9;text-align:center;background:rgba(24,25,28,.55)}
+.load .bar{width:min(260px,60vw);height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
+.load .bar i{display:block;height:100%;width:0;background:#FFC10E}
+.laser{position:absolute;right:16px;bottom:16px;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.45);color:#ffb4ab;font-size:14px;display:none}
+.panel{background:var(--panel);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.panel h3{margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--orange)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip:focus-visible,.sw:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.sw{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.sw i{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.12)}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:500}
+.tog input{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .2s}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.tog input:checked{background:var(--orange)}
+.tog input:checked::after{left:21px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.joints{display:grid;gap:6px;margin-top:10px;max-height:340px;overflow:auto;padding-right:4px}
+.joints h4{margin:8px 0 0;font-size:13px;color:var(--sub);font-weight:600}
+.j{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;align-items:center;gap:8px;font-size:14px}
+.j output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--orange);height:28px}
+.warn{font-size:14px;color:var(--sub)}
+.warn.bad{color:light-dark(#b3261e,#ff8a80);font-weight:500}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.lede{color:var(--sub);max-width:40em;margin-bottom:18px}
+.verdicts{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.verdicts li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.verdicts b{font:600 19px/1.2 Fredoka,Inter,sans-serif}
+.verdicts em{font-style:normal;display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:10px;margin-bottom:4px}
+.yes{background:light-dark(#d9f2e0,#173523);color:light-dark(#11512a,#9fe0b4)}
+.part{background:light-dark(#fff0c2,#3a3112);color:light-dark(#6b4d00,#ffd970)}
+.no{background:light-dark(#fde0dc,#3d1915);color:light-dark(#8c1d13,#ffb4ab)}
+.chart{background:var(--soft);border-radius:16px;padding:18px}
+.chart h3{margin-bottom:4px}
+.chart p{color:var(--sub);font-size:14px;margin-bottom:12px}
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;font-size:14px}
+.br .t{height:22px;border-radius:5px;background:var(--line);overflow:hidden}
+.br .t i{display:block;height:100%;border-radius:5px;background:var(--sub)}
+.br .t i.hi{background:var(--orange)}
+.br span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gal{--h:clamp(200px,40vw,460px)}
+.gal figure{flex:0 0 auto;width:min(92%,calc(var(--ar) * var(--h)));margin:0;scroll-snap-align:start}
+.gal img{width:100%;height:auto;display:block;border-radius:12px;background:var(--soft);aspect-ratio:var(--ar)}
+.gal figcaption{font-size:14px;color:var(--sub);margin-top:8px}
+.galbar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;margin-top:18px}
+.tot div{background:var(--soft);border-radius:14px;padding:14px 16px}
+.tot b{display:block;font:600 28px/1.1 Fredoka,Inter,sans-serif;white-space:nowrap}
+.tot span{font-size:14px;color:var(--sub)}
+footer{font-size:14px;color:var(--sub);border-top:1px solid var(--line)}
+footer p{max-width:62em;margin-bottom:8px}
+@media(max-width:900px){.stage,.two{grid-template-columns:minmax(0,1fr)}.win{min-height:min(72svh,560px)}.figs{grid-template-columns:repeat(2,auto)}}
+@media(max-width:600px){.verdicts li{grid-template-columns:minmax(0,1fr);gap:4px}.br{grid-template-columns:7em minmax(0,1fr) 4.8em}.figs dd{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.tog input,.tog input::after{transition:none}}
+</style>
+</head>
+<body>
+<section class="band box">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>PIP</h1>
+        <p>A Microduck-style companion robot you can build without soldering. Drag to turn it, scroll or pinch to zoom, and try a pose or a mood.</p>
+      </div>
+      <dl class="figs">
+        <div><dt>Height</dt><dd>42 cm</dd></div>
+        <div><dt>Weight</dt><dd>2.2 kg</dd></div>
+        <div><dt>Smart servos</dt><dd>17</dd></div>
+        <div><dt>Parts</dt><dd>$1,968</dd></div>
+      </dl>
+    </div>
+    <div class="stage">
+      <div class="win" id="win">
+        <canvas id="c" aria-label="3D model of PIP"></canvas>
+        <div class="hint">drag to turn</div>
+        <div class="cap" id="cap"><b>Stand</b><span>the rest pose</span></div>
+        <div class="laser" id="laser"></div>
+        <div class="load" id="load"><span id="loadt">Loading the 3D model…</span><div class="bar"><i id="loadb"></i></div></div>
+      </div>
+      <div class="panel">
+        <div><h3>Pose</h3><div class="chips" id="poses"></div></div>
+        <div><h3>Mood</h3><div class="moods" id="moods"></div></div>
+        <div class="row">
+          <label class="tog"><input type="checkbox" id="xray"> X-ray</label>
+          <label class="tog"><input type="checkbox" id="spin"> Turntable</label>
+          <button class="btn" id="reset" type="button">Reset view</button>
+        </div>
+        <details id="jd">
+          <summary>Move each joint</summary>
+          <div class="joints" id="joints"></div>
+          <p class="warn" id="warn">Inside the measured clearance limits.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Walks easily, hops a little, and the somersault is still a goal</h2>
+      <p class="lede">From a MuJoCo model built with PIP's real geometry, masses and servo limits.</p>
+      <ul class="verdicts">
+        <li><b>Walk</b><div><em class="yes">Yes</em><p>Knee servos use 13 % of their rated torque standing and 28 % in a deep crouch. The gait is learned in simulation, as Microduck's is.</p></div></li>
+        <li><b>Hop</b><div><em class="part">Small</em><p>The feet clear the floor by about 7 mm for about 30 ms. Strong servos are geared for torque, not speed.</p></div></li>
+        <li><b>Aerial flip</b><div><em class="no">No</em><p>It needs a 25–50 cm jump. That takes brushless leg motors, not bus servos.</p></div></li>
+        <li><b>Forward roll</b><div><em class="part">Not yet</em><p>The best scripted roll turns PIP 133° and falls back. The plan is to learn it in 3-D simulation; a deeper chin tuck, a lighter head or longer arms would help.</p></div></li>
+      </ul>
+    </div>
+    <div style="display:grid;gap:14px">
+      <div class="chart">
+        <h3>Take-off speed for a flip is out of reach</h3>
+        <p>Speed the hips must leave the ground at, m/s</p>
+        <div class="bars" id="speed"></div>
+      </div>
+      <div class="chart">
+        <h3>Plenty of strength for walking</h3>
+        <p>Knee servo load on two feet, % of the STS3250's rated torque</p>
+        <div class="bars" id="load2"></div>
+      </div>
+      <div class="chart">
+        <h3>Forward roll: 133° of the 360°</h3>
+        <p>Body rotation reached by the best scripted attempt</p>
+        <div class="bars" id="roll"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+  <div class="wrap">
+    <div class="galbar">
+      <div><h2>Every picture</h2><p class="lede" style="margin:0">Rendered from the same Blender model you can turn above.</p></div>
+      <div class="row"><button class="btn" id="prev" type="button" aria-label="Previous picture">←</button><button class="btn" id="next" type="button" aria-label="Next picture">→</button></div>
+    </div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Render gallery"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Most of the money goes on the servos</h2>
+      <p class="lede">Typical single-unit US prices, December 2026. Every part connects with plugs, screw terminals or WAGO lever connectors.</p>
+      <div class="bars" id="cost"></div>
+    </div>
+    <div>
+      <div class="tot" id="tot"></div>
+      <p class="lede" style="margin-top:14px">The budget legs swap the eight STS3250s for STS3215s of the same size: walking still works, hops shrink from 7 mm to 4 mm.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>PIP is a fan design inspired by Pollen Robotics' <a href="https://pollen-robotics.com/microduck/">Microduck</a> and is not affiliated with Pollen Robotics. Some of its outlines were traced from Microduck's model files (<a href="https://github.com/pollen-robotics/microduck_rl">pollen-robotics/microduck_rl</a>), so the PIP 3D design is shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: non-commercial, with credit.</p>
+    <p>Design files, docs and the physics check: the <code>pip-robot</code> folder of the RANDOM-PROJECTS repository, branch <code>claude/funny-tesla-vlfkab</code>. 3D viewer built with three.js (MIT).</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js" integrity="sha384-FassWWYNEPQsuRQm+59KIMcDetEc30bNyE9yfx16Ok8lvoowyH81LtrPmLWltJMh" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js" integrity="sha384-NG9Vjao8FDKsRPhzsQGvMRSCrkgzJlysZlYZ69P52mH1tEpkurCHq0M8jbSP7/gl" crossorigin="anonymous"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const PICS = [
+  ["hero", "PIP standing, with its eye ring lit", 1],
+  ["design_sheet", "General arrangement: front, side and back, with dimensions", 2.503],
+  ["xray", "Inside: Pi 5 and AI HAT+ 2, 17 servos, the power bay and the spare bay (green)", 1.5],
+  ["poses", "Six poses: walk, wave, curious, look down, nap, hop", 1.353],
+  ["moods", "Moods on the eye ring and the OLED", 1.827],
+  ["depth", "Depth from the AI Camera and the Hack Pack laser", 1.846],
+  ["somersault", "The forward-roll motion study (a goal, not yet proven)", 2.182],
+  ["squad", "Colour options", 1.846]];
+$("gal").innerHTML = PICS.map(([f, t, ar]) => `<figure style="--ar:${ar}"><img src="img/${f}.jpg" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("");
+const step = d => { const g = $("gal"), w = g.querySelector("figure").offsetWidth + 14; g.scrollBy({left: d * w, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); };
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("gal").addEventListener("keydown", e => { if (e.key === "ArrowRight") { step(1); e.preventDefault(); } if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); } });
+
+const bars = (el, rows, max, fmt) => { $(el).innerHTML = rows.map(([l, v, hi]) => `<div class="br"><span>${l}</span><span class="t"><i class="${hi ? "hi" : ""}" style="width:${(100 * v / max).toFixed(1)}%"></i></span><span>${fmt(v)}</span></div>`).join(""); };
+bars("speed", [["PIP's legs", 0.38, 1], ["25 cm jump", 2.2], ["48 cm jump", 3.1]], 3.1, v => v.toFixed(1) + " m/s");
+bars("roll", [["Best scripted try", 133, 1], ["Full roll", 360]], 360, v => v + "°");
+bars("load2", [["Standing", 13], ["40 mm crouch", 25], ["75 mm crouch", 28, 1]], 100, v => v + " %");
+const COST = [["Motion (17 servos)", 1194.97], ["Brain", 392.00], ["Senses", 143.40], ["Power", 130.95], ["Cables", 38.50], ["Printed parts", 36.00], ["Lights and face", 31.90]];
+const usd = v => "$" + v.toLocaleString("en-US", {minimumFractionDigits: 0, maximumFractionDigits: 0});
+bars("cost", COST.map((r, i) => [r[0], r[1], i === 0]), COST[0][1], usd);
+$("tot").innerHTML = [["$1,968", "full PIP, as designed"], ["$1,288", "budget leg servos"], ["$1,088", "budget legs, AI HAT+ 2 later"]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
+
+if (!window.THREE || !THREE.GLTFLoader) { $("loadt").textContent = "The 3D viewer could not start in this browser."; }
+else {
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cv = $("c"), win = $("win");
+const renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const LT = {pc: true, key: 1.5, exp: 0.95, env: 0.7, tm: "Linear", glow: 0.4};
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.physicallyCorrectLights = LT.pc;
+renderer.toneMapping = THREE[LT.tm + "ToneMapping"];
+renderer.toneMappingExposure = LT.exp;
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+const key = new THREE.DirectionalLight(0xffffff, LT.key);
+key.position.set(-1, 2, 1.5);
+scene.add(key);
+const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
+const ctl = new THREE.OrbitControls(cam, cv);
+ctl.enableDamping = true;
+ctl.minDistance = 0.35;
+ctl.maxDistance = 3;
+ctl.maxPolarAngle = Math.PI * 0.62;
+ctl.autoRotateSpeed = 1.2;
+const HOME = {t: new THREE.Vector3(0, 0.215, 0), d: new THREE.Vector3(-0.42, 0.24, 0.87).normalize()};
+let dist = 1.2;
+const home = () => { ctl.target.copy(HOME.t); cam.position.copy(HOME.t).addScaledVector(HOME.d, dist); ctl.update(); };
+const fit = () => {
+  const w = win.clientWidth, h = win.clientHeight;
+  renderer.setSize(w, h, false);
+  cam.aspect = w / h;
+  cam.updateProjectionMatrix();
+  const t = Math.tan(THREE.MathUtils.degToRad(15));
+  dist = Math.max(0.27 / t, 0.2 / (t * cam.aspect));
+  dirty = true;
+};
+let dirty = true;
+const ro = new ResizeObserver(fit);
+ro.observe(win);
+const blob = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.3), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false}));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.0005; scene.add(m); return m;
+})();
+
+const toLin = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map(c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); };
+const sane = n => n.replace(/\s/g, "_").replace(/[\[\]\.:\/]/g, "");
+const B2G = v => new THREE.Vector3(v[0], v[2], -v[1]);
+let D, root, J = {}, cur = {}, from = {}, to = {}, t0 = 0, anim = false, lift = 0, liftFrom = 0, liftTo = 0, mats = {}, feet = [], tex = {}, beam, dot, curMood = "neutral";
+const LIM = {hip_yaw: [-25, 25], hip_roll: [-20, 20], hip_pitch: [-95, 70], knee: [-100, 40], ankle: [-40, 60], arm: [-40, 180], neck_pitch: [-40, 110], head_pitch: [-40, 65], head_yaw: [-80, 80], head_roll: [-30, 30], jaw: [0, 25]};
+const NICE = {hip_yaw: "Hip yaw", hip_roll: "Hip roll", hip_pitch: "Hip pitch", knee: "Knee", ankle: "Ankle", arm: "Arm", neck_pitch: "Neck pitch", head_pitch: "Head pitch", head_yaw: "Head yaw", head_roll: "Head roll", jaw: "Jaw"};
+const base = n => n.replace(/\.[LR]$/, "");
+const label = n => NICE[base(n)] + (n.endsWith(".L") ? " L" : n.endsWith(".R") ? " R" : "");
+
+const ground = () => {
+  root.position.y = 0; root.updateMatrixWorld(true);
+  const b = new THREE.Box3(); feet.forEach(f => b.expandByObject(f, true));
+  root.position.y = -b.min.y + lift / 1000;
+  blob.material.opacity = Math.max(0.25, 1 - lift / 30);
+};
+const applyAngles = () => {
+  for (const n in J) { const j = J[n]; j.node.quaternion.copy(j.q0).multiply(new THREE.Quaternion().setFromAxisAngle(j.ax, THREE.MathUtils.degToRad(cur[n] || 0))); }
+  ground(); updateLaser(); dirty = true;
+};
+const clearance = p => {
+  const nh = (p.neck_pitch || 0) + (p.head_pitch || 0);
+  if (nh > 155) return "Chin tuck past 155°: the eye ring or the jaw would hit the chest.";
+  for (const s of ["L", "R"]) {
+    const h = p["hip_pitch." + s] || 0, k = p["knee." + s] || 0;
+    if (h < -95) return "Leg folded past hip −95°: the foot would hit the chest.";
+    if (h < -40 && k < -65) return "Folded leg with the knee past −65°: the foot would hit the chest.";
+    if (nh > 95 && h < -25) return "Chin tucked past 95° with the legs folded: the feet would hit the hood.";
+  }
+  return "";
+};
+const syncSliders = () => {
+  for (const n in J) { const s = $("j_" + sane(n)); if (s) { s.value = Math.round(cur[n]); s.nextElementSibling.textContent = Math.round(cur[n]) + "°"; } }
+  const w = clearance(cur); $("warn").textContent = w || "Inside the measured clearance limits."; $("warn").className = "warn" + (w ? " bad" : "");
+};
+const setPose = (name, instant) => {
+  const P = D.poses[name]; if (!P) return;
+  from = {...cur}; to = {...P.pose}; liftFrom = lift; liftTo = P.lift || 0; t0 = performance.now(); anim = !instant && !reduce;
+  if (!anim) { cur = {...to}; lift = liftTo; applyAngles(); syncSliders(); }
+  document.querySelectorAll("#poses .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === name));
+  $("cap").innerHTML = ""; const b = document.createElement("b"), s = document.createElement("span");
+  b.textContent = name; s.textContent = P.note || "the rest pose"; $("cap").append(b, s);
+  setMood(P.mood);
+};
+const setMood = m => {
+  const M = D.moods[m]; if (!M || !mats.eye) return; curMood = m;
+  const col = toLin(M.eye), bs = toLin(D.eye_base), k = Math.min(1, Math.max(0, M.glow / 2));
+  const mix = bs.map((c, i) => c * (1 - 0.75 * k) + (0.92 * col[i] + 0.04) * 0.75 * k);
+  mats.eye.color.setRGB(...mix); mats.eye.emissive.setRGB(...col); mats.eye.emissiveIntensity = M.glow * LT.glow;
+  if (mats.led) { mats.led.emissive.setRGB(...col); mats.led.emissiveIntensity = 4 * k * LT.glow; }
+  if (mats.oled && tex[m]) { mats.oled.emissiveMap = tex[m]; mats.oled.needsUpdate = true; }
+  document.querySelectorAll("#moods .sw").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m));
+  updateLaser(); dirty = true;
+};
+const updateLaser = () => {
+  if (!beam) return;
+  const on = curMood === "scanning";
+  beam.visible = dot.visible = false; $("laser").style.display = "none";
+  if (!on) return;
+  root.updateMatrixWorld(true);
+  const o = J.head_roll.lens.getWorldPosition(new THREE.Vector3());
+  const q = J.head_roll.node.getWorldQuaternion(new THREE.Quaternion()).multiply(J.head_roll.qw0inv);
+  const d = new THREE.Vector3(0, 0, 1).applyQuaternion(q).normalize();
+  let L = 0.9;
+  if (d.y < -1e-3) L = Math.min(L, -o.y / d.y);
+  const e = o.clone().addScaledVector(d, L);
+  beam.geometry.setFromPoints([o, e]); beam.visible = true;
+  if (L < 0.9) { dot.position.copy(e).setY(0.001); dot.visible = true; $("laser").textContent = `laser: ${Math.round(L * 100)} cm to the dot`; $("laser").style.display = "block"; }
+};
+
+$("poses").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) setPose(b.dataset.p); });
+$("moods").addEventListener("click", e => { const b = e.target.closest(".sw"); if (b) setMood(b.dataset.m); });
+$("xray").onchange = e => { const on = e.target.checked; ["shell", "hood", "face", "door"].forEach(k => { const m = mats[k]; if (!m) return; m.transparent = on; m.opacity = on ? 0.18 : 1; m.depthWrite = !on; m.needsUpdate = true; }); if (mats.spare) mats.spare.visible = on; dirty = true; };
+$("spin").onchange = e => { ctl.autoRotate = e.target.checked; };
+$("reset").onclick = () => { home(); dirty = true; };
+ctl.addEventListener("change", () => { dirty = true; });
+ctl.addEventListener("start", () => { if (ctl.autoRotate) { ctl.autoRotate = false; $("spin").checked = false; } });
+
+const ldr = new THREE.GLTFLoader();
+fetch("pip_data.json").then(r => r.json()).then(data => {
+  D = data;
+  $("poses").innerHTML = Object.keys(D.poses).map(n => `<button class="chip" type="button" data-p="${n}" aria-pressed="false">${n}</button>`).join("");
+  $("moods").innerHTML = Object.entries(D.moods).map(([m, v]) => `<button class="sw" type="button" data-m="${m}" aria-pressed="false"><i style="background:${v.eye}"></i>${m[0].toUpperCase() + m.slice(1)}</button>`).join("");
+  const tl = new THREE.TextureLoader();
+  for (const m in D.screens) { const t = tl.load(D.screens[m], () => { dirty = true; }); t.flipY = false; t.encoding = THREE.sRGBEncoding; tex[m] = t; }
+  const MODELS = ["/_blob/f6912aa96b201df5c1caf9441c842174", "../blender/pip.glb"];   // the published page's asset, else the repo's copy
+  const loadModel = (i, onLoad, onProg) => ldr.load(MODELS[i], onLoad, onProg, () => {
+    if (i + 1 < MODELS.length) loadModel(i + 1, onLoad, onProg); else $("loadt").textContent = "The 3D model could not be loaded."; });
+  loadModel(0, g => {
+    root = g.scene; scene.add(root); root.updateMatrixWorld(true);
+    root.traverse(o => { if (o.isMesh) { o.material.envMapIntensity = LT.env; const n = o.material.name.replace(/^PIP_/, ""); if (["eye", "led", "oled", "shell", "hood", "face", "door"].includes(n)) mats[n] = o.material; } });
+    for (const n in D.joints) {
+      const node = root.getObjectByName(sane(n)); if (!node) continue;
+      const wq = node.getWorldQuaternion(new THREE.Quaternion());
+      J[n] = {node, q0: node.quaternion.clone(), ax: B2G(D.joints[n]).applyQuaternion(wq.clone().invert()).normalize()};
+      cur[n] = 0;
+    }
+    if (J.head_roll) { J.head_roll.qw0inv = J.head_roll.node.getWorldQuaternion(new THREE.Quaternion()).invert(); J.head_roll.lens = root.getObjectByName("PIP_laser_lens") || J.head_roll.node; }
+    ["PIP_sole_L", "PIP_sole_R", "PIP_foot_base_L", "PIP_foot_base_R"].forEach(n => { const o = root.getObjectByName(n); if (o) feet.push(o); });
+    if (!feet.length) feet.push(root);
+    const lo = B2G(D.spare.lo), hi = B2G(D.spare.hi), size = hi.clone().sub(lo).set(Math.abs(hi.x - lo.x), Math.abs(hi.y - lo.y), Math.abs(hi.z - lo.z));
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), new THREE.MeshBasicMaterial({color: 0x38d27a, transparent: true, opacity: 0.45, depthWrite: false}));
+    sp.position.copy(lo.clone().add(hi).multiplyScalar(0.5)); sp.visible = false; root.add(sp); mats.spare = sp;
+    beam = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: 0xff3b2f, transparent: true, opacity: 0.85}));
+    dot = new THREE.Mesh(new THREE.CircleGeometry(0.006, 24), new THREE.MeshBasicMaterial({color: 0xff2a1f}));
+    dot.rotation.x = -Math.PI / 2; beam.visible = dot.visible = false; scene.add(beam, dot);
+    $("joints").innerHTML = [["Head and neck", ["neck_pitch", "head_pitch", "head_yaw", "head_roll", "jaw"]], ["Arms", ["arm.L", "arm.R"]],
+      ["Left leg", ["hip_yaw.L", "hip_roll.L", "hip_pitch.L", "knee.L", "ankle.L"]], ["Right leg", ["hip_yaw.R", "hip_roll.R", "hip_pitch.R", "knee.R", "ankle.R"]]]
+      .map(([h, ns]) => `<h4>${h}</h4>` + ns.filter(n => J[n]).map(n => { const [a, b] = LIM[base(n)]; return `<label class="j"><span>${label(n)}</span><input type="range" id="j_${sane(n)}" data-j="${n}" min="${a}" max="${b}" step="1" value="0"><output>0°</output></label>`; }).join("")).join("");
+    $("joints").addEventListener("input", e => { const n = e.target.dataset.j; if (!n) return; anim = false; cur[n] = +e.target.value; applyAngles(); syncSliders(); });
+    home(); setPose("Stand", true); setMood("happy");
+    document.querySelector('#poses .chip[data-p="Stand"]').setAttribute("aria-pressed", "true");
+    $("load").remove();
+    if (!reduce) { ctl.autoRotate = true; $("spin").checked = true; }
+    window.PIP = {setPose, setMood, J, cur, root, applyAngles};
+  }, p => {
+    const tot = p.total || 4842220;
+    $("loadb").style.width = Math.min(100, 100 * p.loaded / tot).toFixed(0) + "%";
+    $("loadt").textContent = `Loading the 3D model: ${(p.loaded / 1e6).toFixed(1)} of ${(tot / 1e6).toFixed(1)} MB`;
+  });
+}).catch(() => { $("loadt").textContent = "The model data could not be loaded."; });
+
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+const loop = now => {
+  requestAnimationFrame(loop);
+  if (anim) {
+    const t = Math.min(1, (now - t0) / 700), k = ease(t);
+    for (const n in J) cur[n] = (from[n] || 0) + ((to[n] || 0) - (from[n] || 0)) * k;
+    lift = liftFrom + (liftTo - liftFrom) * k;
+    applyAngles();
+    if (t >= 1) { anim = false; syncSliders(); }
+  }
+  const moved = ctl.update();
+  if (dirty || moved || ctl.autoRotate) { renderer.render(scene, cam); dirty = false; }
+};
+requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>

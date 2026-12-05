@@ -50,12 +50,29 @@ face built around a Raspberry Pi AI Camera and a depth laser.
 | [`blender/render_pip.py`](blender/render_pip.py) | makes every image in `renders/` |
 | [`blender/check_clearance.py`](blender/check_clearance.py) | measures how far each joint can move before parts collide |
 | [`sim/`](sim/) | MuJoCo physics check: holding torques, hopping, flips, the forward roll |
+| [`viewer/`](viewer/) | a 3D viewer page: turn PIP, try its poses and moods, move each joint, X-ray it |
 | `blender/legacy/`, `renders/legacy/` | the first PIP design, before the Microduck style |
+
+## Turn PIP around in 3D
+
+`viewer/index.html` shows the model in a web browser: drag to turn it, pick a pose or a mood,
+move each joint (it warns before parts collide), and switch on the X-ray to see the spare bay.
+It loads three.js from the jsDelivr CDN, so it needs internet.  From `pip-robot/`, serve the
+folder:
+
+```bash
+python -m http.server 8000
+```
+
+Then open <http://localhost:8000/viewer/>.  Opening `index.html` straight from disk won't load
+the model.
 
 ## Rebuild the model and the pictures
 
-Tested with Blender's `bpy` 5.3 Python module (`pip install bpy`); with the module, use
-`python build_pip.py --save pip.blend` instead of the `blender` commands.  Run these from `blender/`.
+Tested with Blender's `bpy` 5.3 Python module on Python 3.13 (`pip install bpy pillow`); with
+the module, use `python build_pip.py --save pip.blend` instead of the `blender` commands.  With
+the Blender app, Blender's own Python needs Pillow too (it draws the OLED screens and the
+sheets).  Run these from `blender/`.
 
 Build the model and save it:
 
@@ -86,6 +103,12 @@ Then run the physics check from `sim/`:
 ```bash
 pip install mujoco numpy
 python pip_sim.py
+```
+
+After `render_pip.py`, update the 3D viewer's data and pictures from `viewer/`:
+
+```bash
+python make_viewer_data.py
 ```
 
 ## Still open

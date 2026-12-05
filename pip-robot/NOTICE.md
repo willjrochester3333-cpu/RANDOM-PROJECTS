@@ -29,7 +29,8 @@ Because it is an adaptation of those model files, the **PIP 3D design is license
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**.  That covers:
 - the shape data and geometry code in `blender/build_pip.py`;
 - `blender/pip.blend` and `blender/pip.glb`;
-- every image in `renders/` except `renders/legacy/`.
+- every image in `renders/` except `renders/legacy/`;
+- the viewer's copies of those images and its model data (`viewer/img/`, `viewer/pip_data.json`).
 
 If you share it or a change of it:
 - credit Pollen Robotics (with the link above) and PIP;
@@ -44,4 +45,6 @@ is what applies.
 The Microduck model files themselves are **not** included in this repository.  Two parts of the
 folder do not come from Microduck:
 - the first PIP design, in `blender/legacy/` and `renders/legacy/`;
-- the simulation, docs and helper scripts, which only describe PIP.
+- the simulation, docs, helper scripts and the viewer page's code, which only describe PIP.
+
+The viewer page loads [three.js](https://threejs.org/) r147 (MIT License) from the jsDelivr CDN.
