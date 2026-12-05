@@ -1,0 +1,5 @@
+# render intermediates and caches
+renders/_work/
+__pycache__/
+*.pyc
+*.blend1

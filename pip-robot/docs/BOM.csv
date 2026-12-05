@@ -1,0 +1,38 @@
+id,group,part,qty,unit_usd,price_note,where_it_goes,connection_no_solder,source
+1,Brain,Raspberry Pi 5 8 GB,1,175.00,list price Dec 2026,chest Pi bay,USB-C power from the 5 V buck; camera FFC; stacking header,https://hwbusters.com/news/raspberry-pi-5-16gb-price-jumps-to-385-and-the-extra-8gb-now-costs-more-than-a-whole-8gb-board/
+2,Brain,Raspberry Pi Active Cooler,1,5.00,estimate,on the Pi SoC under the HAT,push pins + fan plug,
+3,Brain,Raspberry Pi AI HAT+ 2 (Hailo-10H; 40 TOPS INT4; 8 GB RAM),1,200.00,official price (launched at $130),on top of the Pi,PCIe FFC + 16 mm stacking header (both included),https://www.raspberrypi.com/products/ai-hat-plus-2/
+4,Senses,Raspberry Pi AI Camera (Sony IMX500),1,70.00,typical,centre of the face behind the eye ring,camera FFC to the Pi,https://www.mouser.com/new/raspberry-pi/raspberry-pi-ai-camera/
+5,Senses,Camera cable 22-pin to 15-pin (standard-mini) 500 mm,1,4.00,estimate,up the neck with a service loop,FFC latches,
+6,Brain,microSD card 64 GB A2,1,12.00,estimate,Pi,slot,
+7,Senses,Seeed ReSpeaker Lite USB 2-mic array (XMOS XU316),1,29.00,typical,under the hood,USB to the Pi; speaker on its JST 2-pin output,https://www.robotshop.com/products/respeaker-lite-usb-2-mic-array-with-onboard-ai-audio-processing-algorithms
+8,Senses,Hack Pack speaker (you already have it),1,0.00,owned,under the top grille,ReSpeaker Lite JST speaker port (pigtail + WAGO 221 if the plug differs),
+9,Senses,Hack Pack laser module (you already have it),1,0.00,owned,face; 38 mm beside the camera,wires into the MOSFET driver terminal block,
+10,Senses,Adafruit MOSFET Driver (product 5648),1,3.95,DigiKey,head behind the face,JST PH 3-pin signal from a Pi GPIO; terminal blocks for power and laser,https://www.digikey.com/en/products/detail/adafruit-industries-llc/5648/17282414
+11,Senses,SparkFun Ultrasonic Distance Sensor TCT40 Qwiic (SEN-24805),1,11.50,SparkFun,chest front (cans poke through),Qwiic I2C,https://www.sparkfun.com/sparkfun-ultrasonic-distance-sensor-tct40-qwiic.html
+12,Senses,Adafruit BNO085 9-DoF IMU (product 4754),1,24.95,Mouser / DigiKey,chest centre near the hips,STEMMA QT I2C,https://www.adafruit.com/product/4754
+13,Lights,Adafruit 0.96in 128x64 OLED STEMMA QT (product 326),1,17.50,Adafruit,face; left of the eye,STEMMA QT I2C,https://www.adafruit.com/products/326
+14,Lights,DFRobot WS2812-12 RGB LED ring 47 mm (DFR0888-12),1,6.90,DFRobot,behind the yellow eye light-guide,PH2.0-3P cable (included) into the NeoDriver terminal block,https://wiki.dfrobot.com/dfr0888-12/
+15,Lights,Adafruit NeoDriver I2C to NeoPixel (product 5766),1,7.50,Adafruit,head,STEMMA QT I2C; terminal block 5Vin / 5Vo / Sig,https://www.adafruit.com/products/5766
+16,Wiring,STEMMA QT / Qwiic cables (100-300 mm) + 1 x Qwiic-to-female-socket,7,1.00,estimate,I2C chain chest to head,plug-in,
+17,Wiring,JST PH 3-pin to female-socket cable,1,1.50,estimate,Pi GPIO to MOSFET driver,plug-in,
+18,Motion,Feetech STS3250 12 V 50 kg.cm bus servo (magnetic encoder),8,110.00,$97-125 at resellers,hip roll; hip pitch; knee; ankle (x2 legs),daisy-chained 3-pin bus cables (included),https://openelab.io/products/feetech-sts3250-c001-ttl-servo
+19,Motion,Feetech STS3215 12 V 30 kg.cm bus servo,4,25.00,$17-31 at resellers,hip yaw x2; neck pitch; head pitch,daisy-chained 3-pin bus cables,https://www.robotshop.com/products/feetech-12v-30kgcm-magnetic-encoding-servo-sts3215
+20,Motion,Feetech STS3032 6 V 4.5 kg.cm micro bus servo,5,40.00,RobotShop,head yaw; head roll; jaw; arm x2,daisy-chained 3-pin bus cables,https://www.robotshop.com/products/feetech-6v-45-kg-serial-bus-servo
+21,Motion,Waveshare Bus Servo Adapter (A),3,4.99,Waveshare,chest (A and B: 12 V; C: 6 V),USB-C to the Pi; screw terminal for servo power,https://www.waveshare.com/product/robotics/bus-servo-adapter-a.htm
+22,Wiring,Extra servo bus cables (assorted lengths),8,1.00,estimate,legs and neck,plug-in,
+23,Wiring,USB-A to USB-C cables (3 short + 1 thin 50 cm),4,3.00,estimate,Pi to bus adapters A/B/C (short) and to the ReSpeaker Lite in the head (50 cm; up the neck),plug-in,
+24,Power,3S LiPo 2200 mAh XT60 (max 105 x 34 x 24 mm),2,25.00,estimate (one spare),battery backpack under the grey door,XT60,
+25,Power,LiPo balance charger with adjustable end-of-charge voltage,1,30.00,estimate,off the robot (charge PIP's pack to 4.00 V per cell = 12.0 V),,
+26,Power,XT60 pigtail with inline power switch (or rocker switch with spade crimps),1,6.00,estimate,back of the chest (red rocker),XT60 + spade crimps,
+27,Power,Inline ATO blade fuse holder + 10 A fuse,1,4.00,estimate,power bay,lever connector,
+28,Power,WAGO 221-415 lever connector (5-way),3,1.00,estimate (one spare),power bay: 12 V + and - bus,lever clamps,
+29,Power,Adafruit INA228 85 V 20-bit power monitor (product 5832),1,14.95,reference retail,power bay,terminal block + STEMMA QT,https://learn.adafruit.com/adafruit-ina228-i2c-power-monitor
+30,Power,12 V to 5 V 5 A buck converter with USB-C output,1,15.00,estimate,power bay,input wires into the WAGO; USB-C into the Pi,
+31,Power,6 V 3 A UBEC,1,8.00,estimate,power bay,input wires into the WAGO; output into bus adapter C terminal,
+32,Wiring,18 AWG silicone wire red + black (2 m each),1,8.00,estimate,power bay,stripped ends into WAGO / screw terminals,
+33,Mechanical,PETG filament (shell; brackets; feet) about 600 g,1,15.00,estimate,whole robot,,
+34,Mechanical,TPU 95A filament (soles; jaw pads) about 60 g,1,5.00,estimate,feet and jaw,,
+35,Mechanical,Screw kit M2 / M2.5 / M3 (self-tapping for plastic + machine screws + nuts),1,12.00,estimate,whole robot,no heat-set inserts (they need a soldering iron),
+36,Mechanical,604ZZ bearings 4 x 12 x 4 mm (idlers for the neck joints),4,1.00,estimate,neck,press fit,
+37,Wiring,Jumper wires 40-50 cm (female socket to bare end),4,0.50,estimate,Pi 5 V and GND pins to the NeoDriver and the MOSFET driver (up the neck),push onto header pins; bare ends into screw terminals,
