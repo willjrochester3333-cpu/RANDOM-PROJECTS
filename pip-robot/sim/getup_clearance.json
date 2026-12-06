@@ -1,0 +1,72 @@
+{
+ "back kick": {},
+ "side roll": {
+  "chest x knee_servo_R": [
+   0.42,
+   0.7,
+   6
+  ]
+ },
+ "face down": {
+  "chest x neck_link_1": [
+   0.08,
+   1.18,
+   56
+  ],
+  "chest x neck_link_0": [
+   0.08,
+   1.18,
+   56
+  ],
+  "bill_tray x chest": [
+   0.26,
+   1.06,
+   37
+  ],
+  "bill_tray x chest_vents": [
+   0.26,
+   0.28,
+   2
+  ],
+  "chest x jaw": [
+   3.538,
+   3.558,
+   2
+  ],
+  "chest x shin_plate_R": [
+   3.598,
+   3.918,
+   5
+  ],
+  "chest x knee_servo_L_horn": [
+   3.598,
+   3.618,
+   2
+  ],
+  "chest x knee_servo_R_horn": [
+   3.598,
+   3.618,
+   2
+  ],
+  "chest x shin_plate_L": [
+   3.598,
+   3.918,
+   5
+  ],
+  "jaw x us_mesh_0": [
+   3.898,
+   3.918,
+   2
+  ],
+  "jaw x us_can_0": [
+   3.898,
+   3.898,
+   1
+  ],
+  "jaw x us_can_1": [
+   3.898,
+   3.898,
+   1
+  ]
+ }
+}

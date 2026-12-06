@@ -23,7 +23,8 @@ depth and shows its moods.
 | Build | 275 g of 3D prints (white and orange PLA, yellow TPU soles); plugs, screw terminals, WAGO levers and jumpers.  No soldering. |
 | Cost | **The build: £53** of filament from one shop with free delivery, plus up to £5.99 of screws and cable ties.  The electronics count as yours for now; bought new they would add **£82.72** before postage ([BOM](docs/BOM.md)). |
 
-**Honest abilities** (from the [physics check](sim/sim_report.md)):
+**Honest abilities** (from the physics checks: [walking, jumping, rolling](sim/sim_report.md) and
+[falls](sim/getup_report.md)):
 - **Walking:** yes, slowly.  Expect short, careful steps.  On one foot the hip-roll servo works
   hardest, at up to 52 % of its stall torque.
 - **Jumping:** a bounce.  The feet lift about 2 mm, because 9 g servos are too weak for real
@@ -31,6 +32,10 @@ depth and shows its moods.
 - **Aerial flips:** impossible.
 - **Forward roll (somersault):** a stretch goal, not proven.  The best scripted roll gets 98°
   round and falls back.
+- **Getting up after a fall:** no, not by itself.  It can kick itself off its back onto a side,
+  and from face down push up onto its knees and head, but its hip servos are too weak and its
+  legs too short to stand up from there.  So when it falls, the plan is for it to ask to be
+  picked up.
 
 ## Pictures
 
@@ -43,6 +48,12 @@ depth and shows its moods.
 | ![depth](renders/pip_depth.png) | ![somersault](renders/pip_somersault.png) |
 | depth from the camera and your laser | the forward-roll motion study |
 
+![getting up](renders/pip_getup.png)
+
+Trying to get up after a fall, replayed from the 3-D physics model: it kicks off its back onto a
+side, rolls from a side onto its back, and from face down gets onto its knees and head, but not
+its feet.
+
 ![colour options](renders/pip_squad.png)
 
 ## What's here
@@ -54,9 +65,9 @@ depth and shows its moods.
 | [`docs/BOM.md`](docs/BOM.md) / [`BOM.csv`](docs/BOM.csv) | every part with its UK price, link, place in the robot and how it connects |
 | [`blender/build_pip.py`](blender/build_pip.py) | builds the rigged robot in Blender at true scale (one bone per servo) and checks that everything fits |
 | [`blender/pip.blend`](blender/pip.blend), [`blender/pip.glb`](blender/pip.glb) | the 3D model (the GLB opens in any 3D viewer) |
-| [`blender/render_pip.py`](blender/render_pip.py) | makes every image in `renders/` |
+| [`blender/render_pip.py`](blender/render_pip.py) | makes the images in `renders/` (the get-up strip comes from `sim/replay_getup.py`) |
 | [`blender/check_clearance.py`](blender/check_clearance.py) | measures how far each joint can move before parts collide |
-| [`sim/`](sim/) | MuJoCo physics check: holding torques, hopping, flips, the forward roll |
+| [`sim/`](sim/) | MuJoCo physics checks: holding torques, hopping, flips and the forward roll (2-D); falls and getting up (3-D, all 16 joints) |
 | [`viewer/`](viewer/) | a 3D viewer page: turn PIP Mini, try its poses and moods, move each joint, X-ray it |
 | `blender/legacy/`, `renders/legacy/` | the first PIP design, from before the Microduck style |
 
@@ -95,7 +106,7 @@ check:
 blender --background --python build_pip.py -- --save pip.blend --masses ../sim/pip_masses.json
 ```
 
-Render every picture and export `pip.blend` and `pip.glb` (about 20 min on 4 CPU cores):
+Render the pictures and export `pip.blend` and `pip.glb` (about 20 min on 4 CPU cores):
 
 ```bash
 blender --background --python render_pip.py
@@ -121,6 +132,21 @@ pip install mujoco numpy
 
 ```bash
 python pip_sim.py
+```
+
+For the 3-D falls and get-ups, export the 3-D model with Blender's Python, run the check, then
+replay the moves on the Blender model (clearance, and the get-up picture):
+
+```bash
+python make_pip3d.py
+```
+
+```bash
+python pip3d.py
+```
+
+```bash
+python replay_getup.py --render
 ```
 
 After `render_pip.py`, update the 3D viewer's data and pictures from `viewer/`:

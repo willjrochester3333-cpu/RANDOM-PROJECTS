@@ -31,7 +31,8 @@ Because it is an adaptation of those model files, the **PIP 3D design is license
 - the shape data and geometry code in `blender/build_pip.py`;
 - `blender/pip.blend` and `blender/pip.glb`;
 - every image in `renders/` except `renders/legacy/`;
-- the viewer's copies of those images and its model data (`viewer/img/`, `viewer/pip_data.json`).
+- the viewer's copies of those images and its model data (`viewer/img/`, `viewer/pip_data.json`);
+- the 3-D physics model `sim/pip3d.xml`, whose collision shapes are traced from the 3D model.
 
 If you share it or a change of it:
 - credit Pollen Robotics (with the link above) and PIP;

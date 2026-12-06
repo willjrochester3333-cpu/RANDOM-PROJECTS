@@ -193,6 +193,10 @@ flowchart TB
   actions (`walk`, `wave`, `look_at`, `dance`, `say`).  Piper speaks the answer, and the jaw
   follows the speech volume.  A Pi 5 with 8 GB runs this comfortably; with 4 GB, use the
   smallest models.
+- **Falls:** PIP Mini can't stand back up by itself (section 7), so the motion process plans for
+  it.  When the IMU sees it tipping past saving, PIP tucks its chin and relaxes its leg servos,
+  which spares their plastic gears.  Once it is down it says so and asks to be picked up.  On its
+  front it can push up onto its knees first, to show it is trying.
 - **Moods:** neutral, happy, curious, listening, scanning, sleepy and love.  They are shown with
   the eye LEDs (each mood has its own colour if your LEDs are RGB) and with the head and arms.
   Voices, faces, being picked up, falls and the battery level change the mood.
@@ -246,6 +250,28 @@ masses and SG90 torque and speed limits:
 
 ![somersault](../renders/pip_somersault.png)
 
+From [`sim/getup_report.md`](../sim/getup_report.md), a full 3-D MuJoCo model of all 16 joints
+exported from the Blender model, with real part shapes for floor and self-contact:
+- **Getting up after a fall:** no, not by itself.  Shoved while standing, PIP Mini lands face
+  down, on a side or flat on its back.
+  - On its back, a fast 0.4 s kick of one leg rolls it onto a side (8 of 8 falls).
+  - On a side, a half-second roll puts it on its back (6 of 6).  It can't roll onto its front:
+    that means lifting its centre of mass 21 mm to get over its big head.
+  - Face down, it folds its legs, tucks its chin and pushes up onto its knees and head, then
+    stops, leaning 33° from upright.
+- **Why:** its legs are short for its height, so with the soles flat its centre of mass is over
+  its feet only when the body is within about 20° of upright.  Propped on its head the closest
+  it gets is 48°, and as soon as the head lifts it tips forward again.  Swinging the body up
+  faster than it tips needs more than the hips have: everything above them weighs 606 g, and two
+  SG90s can hold that only within 36° of upright (55° with the chin tucked).  Servos twice as
+  strong at the hips, neck and head didn't get it up either.
+- **What it would take:** probably both limits moved at once: a lighter head and chest (or a
+  lower centre of mass) and longer legs.  Stronger hip servos alone weren't enough in the sim,
+  and these changes weren't tested; they would make a different robot.  For PIP Mini as it is,
+  design for falls instead (section 5): fall slowly, protect the gears and ask for help.
+
+![getting up](../renders/pip_getup.png)
+
 ## 8. Build phases
 
 1. **Print and fit:** print the parts; fit each servo with its horn centred (WIRING section 2).
@@ -283,6 +309,8 @@ still in the git history (commit `db8f123`).  PIP Mini keeps its look and layout
 | [`blender/build_pip.py`](../blender/build_pip.py) | builds the rigged 3D model, checks the packaging, writes the masses |
 | [`blender/render_pip.py`](../blender/render_pip.py) | makes every picture in `renders/` and exports `pip.blend` / `pip.glb` |
 | [`blender/check_clearance.py`](../blender/check_clearance.py) | measures how far each joint can move before parts touch |
-| [`sim/pip_sim.py`](../sim/pip_sim.py) | the physics check |
+| [`sim/pip_sim.py`](../sim/pip_sim.py) | the physics check: standing, walking, jumping, rolling (2-D) |
+| [`sim/make_pip3d.py`](../sim/make_pip3d.py), [`sim/pip3d.py`](../sim/pip3d.py) | the 3-D physics model, falls and get-ups |
+| [`sim/replay_getup.py`](../sim/replay_getup.py) | replays the get-ups on the 3D model to check clearance |
 | [`viewer/`](../viewer/) | the 3D viewer page |
 | [`docs/BOM.md`](BOM.md), [`docs/WIRING.md`](WIRING.md) | parts and wiring |

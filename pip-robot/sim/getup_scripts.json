@@ -1,0 +1,199 @@
+{
+ "note": "get-up scripts for pip3d.py: (seconds, pose[, flat-foot blend]) keys, then the stand phase settings",
+ "back_kick": {
+  "found_by": "one-move sweep (540 tries), then checked on eight falls",
+  "script": [
+   [
+    0.4,
+    {
+     "hip_pitch.R": 70,
+     "knee.R": 0,
+     "neck_pitch": 110
+    }
+   ],
+   [
+    0.6,
+    {
+     "hip_pitch.R": 70,
+     "knee.R": 0,
+     "neck_pitch": 110
+    }
+   ],
+   [
+    0.3,
+    {}
+   ],
+   [
+    0.8,
+    {}
+   ]
+  ]
+ },
+ "side_roll": {
+  "found_by": "hand, then checked on six falls",
+  "script": [
+   [
+    0.5,
+    {
+     "arm.R": -30,
+     "head_yaw": -80,
+     "hip_pitch.R": 70,
+     "hip_roll.R": 20
+    }
+   ],
+   [
+    1.0,
+    {}
+   ]
+  ]
+ },
+ "face_down": {
+  "found_by": "CMA-ES (pip3d.py --search), best of five runs",
+  "script": [
+   [
+    0.341,
+    {
+     "hip_pitch": -71.3,
+     "knee": -40.0,
+     "ankle": 57.1,
+     "arm": 75.6,
+     "hip_roll": 11.0,
+     "neck_pitch": 4.0,
+     "head_pitch": 14.8
+    }
+   ],
+   [
+    0.881,
+    {
+     "hip_pitch": -95.0,
+     "knee": -40.0,
+     "ankle": -66.0,
+     "arm": 106.4,
+     "hip_roll": -13.3,
+     "neck_pitch": 25.8,
+     "head_pitch": 42.9
+    }
+   ],
+   [
+    0.66,
+    {
+     "hip_pitch": 0.5,
+     "knee": 9.9,
+     "ankle": 47.3,
+     "arm": 143.7,
+     "hip_roll": 13.7,
+     "neck_pitch": 94.0,
+     "head_pitch": 56.0
+    }
+   ],
+   [
+    0.878,
+    {
+     "hip_pitch": -73.5,
+     "knee": -40.0,
+     "ankle": 15.1,
+     "arm": 17.8,
+     "hip_roll": 10.4,
+     "neck_pitch": 101.9,
+     "head_pitch": 1.1
+    }
+   ],
+   [
+    0.758,
+    {
+     "hip_pitch": 45.2,
+     "knee": 6.3,
+     "ankle": -60.4,
+     "arm": 92.3,
+     "hip_roll": 14.0,
+     "neck_pitch": 95.5,
+     "head_pitch": -35.5
+    }
+   ]
+  ],
+  "final": {
+   "stand_secs": 0.808,
+   "k_hip": 1.445,
+   "k_ankle": 1.322,
+   "k_roll": -0.853
+  }
+ },
+ "face_down_strong": {
+  "found_by": "CMA-ES with hip, neck and head servos twice an SG90's torque (what-if)",
+  "servo": "SG90+2xSG90@hip_pitch,neck_pitch,head_pitch",
+  "script": [
+   [
+    0.12,
+    {
+     "hip_pitch": 34.5,
+     "knee": 24.5,
+     "ankle": -40.3,
+     "arm": 59.1,
+     "hip_roll": 1.4,
+     "neck_pitch": 14.4,
+     "head_pitch": 24.3
+    },
+    0.14
+   ],
+   [
+    0.715,
+    {
+     "hip_pitch": -78.2,
+     "knee": -40.0,
+     "ankle": -46.4,
+     "arm": 142.4,
+     "hip_roll": 17.2,
+     "neck_pitch": 110.0,
+     "head_pitch": -18.0
+    },
+    0.38
+   ],
+   [
+    1.0,
+    {
+     "hip_pitch": -72.8,
+     "knee": -40.0,
+     "ankle": 90.0,
+     "arm": 125.7,
+     "hip_roll": 15.5,
+     "neck_pitch": 80.6,
+     "head_pitch": 31.0
+    },
+    0.79
+   ],
+   [
+    0.965,
+    {
+     "hip_pitch": 58.7,
+     "knee": -128.8,
+     "ankle": -27.5,
+     "arm": 129.0,
+     "hip_roll": -15.2,
+     "neck_pitch": 98.6,
+     "head_pitch": 19.9
+    },
+    0.74
+   ],
+   [
+    0.396,
+    {
+     "hip_pitch": 65.5,
+     "knee": -40.7,
+     "ankle": 71.2,
+     "arm": -20.0,
+     "hip_roll": -18.3,
+     "neck_pitch": -3.6,
+     "head_pitch": 60.2
+    },
+    0.86
+   ]
+  ],
+  "final": {
+   "stand_secs": 0.937,
+   "k_hip": 0.072,
+   "k_ankle": -0.287,
+   "k_roll": -0.454,
+   "stand_flat": 0.897
+  }
+ }
+}
