@@ -3,7 +3,6 @@
 Writes, next to this script (or into --out DIR):
   pip_data.json     joint axes, pose presets, mood colours, the spare-bay box, and test positions
                     of one part per joint for three poses (to check the viewer's posing)
-  oled/<mood>.png   the OLED screen of each mood
   img/<name>.jpg    the gallery pictures, made from ../renders/
 
 The viewer loads ../blender/pip.glb, which render_pip.py exports.  Run render_pip.py first if
@@ -22,7 +21,6 @@ RENDERS = os.path.normpath(os.path.join(HERE, "..", "renders"))
 sys.path.insert(0, BL)
 
 import bpy
-import numpy as np
 from mathutils import Vector
 from PIL import Image
 import build_pip as B
@@ -88,17 +86,8 @@ corners = [sb.matrix_world @ Vector(c) for c in sb.bound_box]
 lo = [min(c[i] for c in corners) for i in range(3)]
 hi = [max(c[i] for c in corners) for i in range(3)]
 
-# the OLED screen of each mood (oled_array gives rows bottom-up)
-os.makedirs(os.path.join(OUT, "oled"), exist_ok=True)
-screens = {}
-for mood, (eye, glow, scr) in B.MOODS.items():
-    arr = B.oled_array("scan:43cm" if scr == "scan" else scr)
-    img = (np.clip(np.flipud(arr), 0, 1) * 255).astype(np.uint8)
-    Image.fromarray(img, "RGBA").convert("RGB").save(os.path.join(OUT, "oled", f"{mood}.png"), optimize=True)
-    screens[mood] = f"oled/{mood}.png"
-
-data = dict(joints=joints, poses=poses, moods={k: dict(eye=v[0], glow=v[1]) for k, v in B.MOODS.items()},
-            eye_base=B.COMMON["eye"], screens=screens, spare=dict(lo=lo, hi=hi), refs=refs)
+data = dict(joints=joints, poses=poses, moods={k: dict(eye=e, glow=g) for k, (e, g) in B.MOODS.items()},
+            eye_base=B.COMMON["eye"], spare=dict(lo=lo, hi=hi), refs=refs)
 with open(os.path.join(OUT, "pip_data.json"), "w") as f:
     json.dump(data, f, separators=(",", ":"))
 

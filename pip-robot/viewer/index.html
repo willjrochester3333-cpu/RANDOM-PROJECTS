@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PIP robot viewer</title>
+<title>PIP Mini robot viewer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -114,19 +114,19 @@ footer p{max-width:62em;margin-bottom:8px}
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>PIP</h1>
-        <p>A Microduck-style companion robot you can build without soldering. Drag to turn it, scroll or pinch to zoom, and try a pose or a mood.</p>
+        <h1>PIP Mini</h1>
+        <p>A Microduck-style companion robot built round a Raspberry Pi 5 and 9 g servos, for under £100 of new parts and without soldering. Drag to turn it, scroll or pinch to zoom, and try a pose or a mood.</p>
       </div>
       <dl class="figs">
-        <div><dt>Height</dt><dd>42 cm</dd></div>
-        <div><dt>Weight</dt><dd>2.2 kg</dd></div>
-        <div><dt>Smart servos</dt><dd>17</dd></div>
-        <div><dt>Parts</dt><dd>$1,968</dd></div>
+        <div><dt>Height</dt><dd>30 cm</dd></div>
+        <div><dt>Weight</dt><dd>709 g</dd></div>
+        <div><dt>9 g servos</dt><dd>16</dd></div>
+        <div><dt>New parts</dt><dd>£74</dd></div>
       </dl>
     </div>
     <div class="stage">
       <div class="win" id="win">
-        <canvas id="c" aria-label="3D model of PIP"></canvas>
+        <canvas id="c" aria-label="3D model of PIP Mini"></canvas>
         <div class="hint">drag to turn</div>
         <div class="cap" id="cap"><b>Stand</b><span>the rest pose</span></div>
         <div class="laser" id="laser"></div>
@@ -153,13 +153,13 @@ footer p{max-width:62em;margin-bottom:8px}
 <section class="band">
   <div class="wrap two">
     <div>
-      <h2>Walks easily, hops a little, and the somersault is still a goal</h2>
-      <p class="lede">From a MuJoCo model built with PIP's real geometry, masses and servo limits.</p>
+      <h2>Walks slowly, bounces a little, and the somersault is still a goal</h2>
+      <p class="lede">From a MuJoCo model built with PIP Mini's real geometry, masses and 9 g servo limits.</p>
       <ul class="verdicts">
-        <li><b>Walk</b><div><em class="yes">Yes</em><p>Knee servos use 13 % of their rated torque standing and 28 % in a deep crouch. The gait is learned in simulation, as Microduck's is.</p></div></li>
-        <li><b>Hop</b><div><em class="part">Small</em><p>The feet clear the floor by about 7 mm for about 30 ms. Strong servos are geared for torque, not speed.</p></div></li>
-        <li><b>Aerial flip</b><div><em class="no">No</em><p>It needs a 25–50 cm jump. That takes brushless leg motors, not bus servos.</p></div></li>
-        <li><b>Forward roll</b><div><em class="part">Not yet</em><p>The best scripted roll turns PIP 133° and falls back. The plan is to learn it in 3-D simulation; a deeper chin tuck, a lighter head or longer arms would help.</p></div></li>
+        <li><b>Walk</b><div><em class="yes">Yes, slowly</em><p>Standing takes 12–20 % of an SG90's stall torque. On one foot the knee needs 24 % and the hip-roll servo up to 52 %, so the steps are short and careful.</p></div></li>
+        <li><b>Hop</b><div><em class="part">A bounce</em><p>The feet lift about 2 mm for about 13 ms. Cheap clone servos don't leave the floor at all.</p></div></li>
+        <li><b>Aerial flip</b><div><em class="no">No</em><p>It needs a 19–34 cm jump, far beyond 9 g servos.</p></div></li>
+        <li><b>Forward roll</b><div><em class="part">Not yet</em><p>The best scripted roll turns PIP Mini 98° and falls back. A roll over the shoulder learned in 3-D simulation, or a lighter head, is the way forward.</p></div></li>
       </ul>
     </div>
     <div style="display:grid;gap:14px">
@@ -169,12 +169,12 @@ footer p{max-width:62em;margin-bottom:8px}
         <div class="bars" id="speed"></div>
       </div>
       <div class="chart">
-        <h3>Plenty of strength for walking</h3>
-        <p>Knee servo load on two feet, % of the STS3250's rated torque</p>
+        <h3>Enough strength to walk, carefully</h3>
+        <p>Servo load, % of an SG90's stall torque. Under about half is comfortable for a hobby servo.</p>
         <div class="bars" id="load2"></div>
       </div>
       <div class="chart">
-        <h3>Forward roll: 133° of the 360°</h3>
+        <h3>Forward roll: 98° of the 360°</h3>
         <p>Body rotation reached by the best scripted attempt</p>
         <div class="bars" id="roll"></div>
       </div>
@@ -195,20 +195,20 @@ footer p{max-width:62em;margin-bottom:8px}
 <section class="band">
   <div class="wrap two">
     <div>
-      <h2>Most of the money goes on the servos</h2>
-      <p class="lede">Typical single-unit US prices, December 2026. Every part connects with plugs, screw terminals or WAGO lever connectors.</p>
+      <h2>Under £100, because you already have the expensive parts</h2>
+      <p class="lede">New parts by group: single-unit UK prices including VAT, December 2026, before postage. Your Raspberry Pi 5, 9 g servos, microphone, speaker, laser and LEDs count as £0. Every part connects with plugs, screw terminals, WAGO levers or jumpers.</p>
       <div class="bars" id="cost"></div>
     </div>
     <div>
       <div class="tot" id="tot"></div>
-      <p class="lede" style="margin-top:14px">The budget legs swap the eight STS3250s for STS3215s of the same size: walking still works, hops shrink from 7 mm to 4 mm.</p>
+      <p class="lede" style="margin-top:14px">Skip any workshop basic you already have: filament, the LiPo charger, M2 screws, jumper wires. Postage is extra, so group the order; the parts list says where.</p>
     </div>
   </div>
 </section>
 
 <footer class="band">
   <div class="wrap">
-    <p>PIP is a fan design inspired by Pollen Robotics' <a href="https://pollen-robotics.com/microduck/">Microduck</a> and is not affiliated with Pollen Robotics. Some of its outlines were traced from Microduck's model files (<a href="https://github.com/pollen-robotics/microduck_rl">pollen-robotics/microduck_rl</a>), so the PIP 3D design is shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: non-commercial, with credit.</p>
+    <p>PIP Mini is a fan design inspired by Pollen Robotics' <a href="https://pollen-robotics.com/microduck/">Microduck</a> and is not affiliated with Pollen Robotics. Some of its outlines were traced from Microduck's model files (<a href="https://github.com/pollen-robotics/microduck_rl">pollen-robotics/microduck_rl</a>), so the PIP 3D design is shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: non-commercial, with credit.</p>
     <p>Design files, docs and the physics check: the <code>pip-robot</code> folder of the RANDOM-PROJECTS repository, branch <code>claude/funny-tesla-vlfkab</code>. 3D viewer built with three.js (MIT).</p>
   </div>
 </footer>
@@ -221,12 +221,12 @@ footer p{max-width:62em;margin-bottom:8px}
 {
 const $ = id => document.getElementById(id);
 const PICS = [
-  ["hero", "PIP standing, with its eye ring lit", 1],
-  ["design_sheet", "General arrangement: front, side and back, with dimensions", 2.503],
-  ["xray", "Inside: Pi 5 and AI HAT+ 2, 17 servos, the power bay and the spare bay (green)", 1.5],
-  ["poses", "Six poses: walk, wave, curious, look down, nap, hop", 1.353],
-  ["moods", "Moods on the eye ring and the OLED", 1.827],
-  ["depth", "Depth from the AI Camera and the Hack Pack laser", 1.846],
+  ["hero", "PIP Mini standing, with its eye ring lit", 1],
+  ["design_sheet", "General arrangement: front, side and back, with dimensions", 2.504],
+  ["xray", "Inside: your Pi 5, 16 servos on one PCA9685, the 2S battery and the spare bay (green)", 1.5],
+  ["poses", "Six poses: walk, wave, curious, look down, nap, sing", 1.354],
+  ["moods", "Moods on the LED eye ring", 1.827],
+  ["depth", "Depth from the OV5647 camera and your laser", 1.846],
   ["somersault", "The forward-roll motion study (a goal, not yet proven)", 2.182],
   ["squad", "Colour options", 1.846]];
 $("gal").innerHTML = PICS.map(([f, t, ar]) => `<figure style="--ar:${ar}"><img src="img/${f}.jpg" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("");
@@ -236,13 +236,13 @@ $("next").onclick = () => step(1);
 $("gal").addEventListener("keydown", e => { if (e.key === "ArrowRight") { step(1); e.preventDefault(); } if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); } });
 
 const bars = (el, rows, max, fmt) => { $(el).innerHTML = rows.map(([l, v, hi]) => `<div class="br"><span>${l}</span><span class="t"><i class="${hi ? "hi" : ""}" style="width:${(100 * v / max).toFixed(1)}%"></i></span><span>${fmt(v)}</span></div>`).join(""); };
-bars("speed", [["PIP's legs", 0.38, 1], ["25 cm jump", 2.2], ["48 cm jump", 3.1]], 3.1, v => v.toFixed(1) + " m/s");
-bars("roll", [["Best scripted try", 133, 1], ["Full roll", 360]], 360, v => v + "°");
-bars("load2", [["Standing", 13], ["40 mm crouch", 25], ["75 mm crouch", 28, 1]], 100, v => v + " %");
-const COST = [["Motion (17 servos)", 1194.97], ["Brain", 392.00], ["Senses", 143.40], ["Power", 130.95], ["Cables", 38.50], ["Printed parts", 36.00], ["Lights and face", 31.90]];
-const usd = v => "$" + v.toLocaleString("en-US", {minimumFractionDigits: 0, maximumFractionDigits: 0});
-bars("cost", COST.map((r, i) => [r[0], r[1], i === 0]), COST[0][1], usd);
-$("tot").innerHTML = [["$1,968", "full PIP, as designed"], ["$1,288", "budget leg servos"], ["$1,088", "budget legs, AI HAT+ 2 later"]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
+bars("speed", [["PIP Mini, flat out", 0.3, 1], ["19 cm jump", 1.9], ["34 cm jump", 2.6]], 2.6, v => v.toFixed(1) + " m/s");
+bars("roll", [["Best scripted try", 98, 1], ["Full roll", 360]], 360, v => v + "°");
+bars("load2", [["Standing: knee", 12], ["Standing: hip", 20], ["One foot: knee", 24], ["Deep crouch: knee", 43], ["One foot: hip roll", 52, 1]], 100, v => v + " %");
+const COST = [["Power and battery", 30.24], ["Senses", 25.12], ["Wiring", 8.47], ["Servo board", 6.80], ["Laser switch", 3.52], ["Workshop basics", 22.51]];
+const gbp = v => "£" + v.toFixed(2);
+bars("cost", COST.map((r, i) => [r[0], r[1], i === 0]), COST[0][1], gbp);
+$("tot").innerHTML = [["£74.15", "must buy"], ["£96.66", "with every workshop basic"], ["£0", "your Pi 5, servos, mic, speaker, laser and LEDs"]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
 
 if (!window.THREE || !THREE.GLTFLoader) { $("loadt").textContent = "The 3D viewer could not start in this browser."; }
 else {
@@ -264,11 +264,11 @@ scene.add(key);
 const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
 const ctl = new THREE.OrbitControls(cam, cv);
 ctl.enableDamping = true;
-ctl.minDistance = 0.35;
-ctl.maxDistance = 3;
+ctl.minDistance = 0.25;
+ctl.maxDistance = 2.2;
 ctl.maxPolarAngle = Math.PI * 0.62;
 ctl.autoRotateSpeed = 1.2;
-const HOME = {t: new THREE.Vector3(0, 0.215, 0), d: new THREE.Vector3(-0.42, 0.24, 0.87).normalize()};
+const HOME = {t: new THREE.Vector3(0, 0.152, 0), d: new THREE.Vector3(-0.42, 0.24, 0.87).normalize()};
 let dist = 1.2;
 const home = () => { ctl.target.copy(HOME.t); cam.position.copy(HOME.t).addScaledVector(HOME.d, dist); ctl.update(); };
 const fit = () => {
@@ -277,7 +277,7 @@ const fit = () => {
   cam.aspect = w / h;
   cam.updateProjectionMatrix();
   const t = Math.tan(THREE.MathUtils.degToRad(15));
-  dist = Math.max(0.27 / t, 0.2 / (t * cam.aspect));
+  dist = Math.max(0.195 / t, 0.15 / (t * cam.aspect));
   dirty = true;
 };
 let dirty = true;
@@ -288,16 +288,18 @@ const blob = (() => {
   const g = c.getContext("2d"), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
   gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(1, "rgba(0,0,0,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.3), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false}));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.22), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false}));
   m.rotation.x = -Math.PI / 2; m.position.y = 0.0005; scene.add(m); return m;
 })();
 
 const toLin = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map(c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); };
 const sane = n => n.replace(/\s/g, "_").replace(/[\[\]\.:\/]/g, "");
 const B2G = v => new THREE.Vector3(v[0], v[2], -v[1]);
-let D, root, J = {}, cur = {}, from = {}, to = {}, t0 = 0, anim = false, lift = 0, liftFrom = 0, liftTo = 0, mats = {}, feet = [], tex = {}, beam, dot, curMood = "neutral";
-const LIM = {hip_yaw: [-25, 25], hip_roll: [-20, 20], hip_pitch: [-95, 70], knee: [-100, 40], ankle: [-40, 60], arm: [-40, 180], neck_pitch: [-40, 110], head_pitch: [-40, 65], head_yaw: [-80, 80], head_roll: [-30, 30], jaw: [0, 25]};
-const NICE = {hip_yaw: "Hip yaw", hip_roll: "Hip roll", hip_pitch: "Hip pitch", knee: "Knee", ankle: "Ankle", arm: "Arm", neck_pitch: "Neck pitch", head_pitch: "Head pitch", head_yaw: "Head yaw", head_roll: "Head roll", jaw: "Jaw"};
+let D, root, J = {}, cur = {}, from = {}, to = {}, t0 = 0, anim = false, lift = 0, liftFrom = 0, liftTo = 0, mats = {}, feet = [], head = null, beam, dot, curMood = "neutral";
+// each slider spans the joint's servo travel (180 deg round the horn angle in WIRING.md); the
+// shell stops hip yaw and roll sooner.  clearance() warns where the Blender check found parts touching.
+const LIM = {hip_yaw: [-25, 25], hip_roll: [-20, 20], hip_pitch: [-100, 80], knee: [-130, 50], ankle: [-70, 110], arm: [-30, 150], neck_pitch: [-40, 140], head_pitch: [-50, 130], head_yaw: [-80, 80], jaw: [0, 25]};
+const NICE = {hip_yaw: "Hip yaw", hip_roll: "Hip roll", hip_pitch: "Hip pitch", knee: "Knee", ankle: "Ankle", arm: "Arm", neck_pitch: "Neck pitch", head_pitch: "Head pitch", head_yaw: "Head turn", jaw: "Jaw"};
 const base = n => n.replace(/\.[LR]$/, "");
 const label = n => NICE[base(n)] + (n.endsWith(".L") ? " L" : n.endsWith(".R") ? " R" : "");
 
@@ -313,12 +315,12 @@ const applyAngles = () => {
 };
 const clearance = p => {
   const nh = (p.neck_pitch || 0) + (p.head_pitch || 0);
-  if (nh > 155) return "Chin tuck past 155°: the eye ring or the jaw would hit the chest.";
+  if (nh > 150) return "Chin tuck past 150°: the eye ring or the jaw would hit the ultrasonic sensor.";
   for (const s of ["L", "R"]) {
     const h = p["hip_pitch." + s] || 0, k = p["knee." + s] || 0;
-    if (h < -95) return "Leg folded past hip −95°: the foot would hit the chest.";
-    if (h < -40 && k < -65) return "Folded leg with the knee past −65°: the foot would hit the chest.";
-    if (nh > 95 && h < -25) return "Chin tucked past 95° with the legs folded: the feet would hit the hood.";
+    if (h < -95) return "Leg folded past hip −95°: the leg would hit the chest.";
+    if (h < -70 && k < -40) return "Hip past −70° with the knee past −40°: the foot would hit the chest.";
+    if (h < -40 && k < -70) return "Hip past −40° with the knee past −70°: the foot would hit the chest.";
   }
   return "";
 };
@@ -341,18 +343,17 @@ const setMood = m => {
   const mix = bs.map((c, i) => c * (1 - 0.75 * k) + (0.92 * col[i] + 0.04) * 0.75 * k);
   mats.eye.color.setRGB(...mix); mats.eye.emissive.setRGB(...col); mats.eye.emissiveIntensity = M.glow * LT.glow;
   if (mats.led) { mats.led.emissive.setRGB(...col); mats.led.emissiveIntensity = 4 * k * LT.glow; }
-  if (mats.oled && tex[m]) { mats.oled.emissiveMap = tex[m]; mats.oled.needsUpdate = true; }
   document.querySelectorAll("#moods .sw").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m));
   updateLaser(); dirty = true;
 };
 const updateLaser = () => {
-  if (!beam) return;
+  if (!beam || !head) return;
   const on = curMood === "scanning";
   beam.visible = dot.visible = false; $("laser").style.display = "none";
   if (!on) return;
   root.updateMatrixWorld(true);
-  const o = J.head_roll.lens.getWorldPosition(new THREE.Vector3());
-  const q = J.head_roll.node.getWorldQuaternion(new THREE.Quaternion()).multiply(J.head_roll.qw0inv);
+  const o = head.lens.getWorldPosition(new THREE.Vector3());
+  const q = head.node.getWorldQuaternion(new THREE.Quaternion()).multiply(head.qw0inv);
   const d = new THREE.Vector3(0, 0, 1).applyQuaternion(q).normalize();
   let L = 0.9;
   if (d.y < -1e-3) L = Math.min(L, -o.y / d.y);
@@ -374,21 +375,19 @@ fetch("pip_data.json").then(r => r.json()).then(data => {
   D = data;
   $("poses").innerHTML = Object.keys(D.poses).map(n => `<button class="chip" type="button" data-p="${n}" aria-pressed="false">${n}</button>`).join("");
   $("moods").innerHTML = Object.entries(D.moods).map(([m, v]) => `<button class="sw" type="button" data-m="${m}" aria-pressed="false"><i style="background:${v.eye}"></i>${m[0].toUpperCase() + m.slice(1)}</button>`).join("");
-  const tl = new THREE.TextureLoader();
-  for (const m in D.screens) { const t = tl.load(D.screens[m], () => { dirty = true; }); t.flipY = false; t.encoding = THREE.sRGBEncoding; tex[m] = t; }
-  const MODELS = ["/_blob/f6912aa96b201df5c1caf9441c842174", "../blender/pip.glb"];   // the published page's asset, else the repo's copy
+  const MODELS = ["/_blob/9ae54fd9070f91113abcfaab05bcf974", "../blender/pip.glb"];   // the published page's asset, else the repo's copy
   const loadModel = (i, onLoad, onProg) => ldr.load(MODELS[i], onLoad, onProg, () => {
     if (i + 1 < MODELS.length) loadModel(i + 1, onLoad, onProg); else $("loadt").textContent = "The 3D model could not be loaded."; });
   loadModel(0, g => {
     root = g.scene; scene.add(root); root.updateMatrixWorld(true);
-    root.traverse(o => { if (o.isMesh) { o.material.envMapIntensity = LT.env; const n = o.material.name.replace(/^PIP_/, ""); if (["eye", "led", "oled", "shell", "hood", "face", "door"].includes(n)) mats[n] = o.material; } });
+    root.traverse(o => { if (o.isMesh) { o.material.envMapIntensity = LT.env; const n = o.material.name.replace(/^PIP_/, ""); if (["eye", "led", "shell", "hood", "face", "door"].includes(n)) mats[n] = o.material; } });
     for (const n in D.joints) {
       const node = root.getObjectByName(sane(n)); if (!node) continue;
       const wq = node.getWorldQuaternion(new THREE.Quaternion());
       J[n] = {node, q0: node.quaternion.clone(), ax: B2G(D.joints[n]).applyQuaternion(wq.clone().invert()).normalize()};
       cur[n] = 0;
     }
-    if (J.head_roll) { J.head_roll.qw0inv = J.head_roll.node.getWorldQuaternion(new THREE.Quaternion()).invert(); J.head_roll.lens = root.getObjectByName("PIP_laser_lens") || J.head_roll.node; }
+    if (J.head_yaw) { const hn = J.head_yaw.node; head = {node: hn, qw0inv: hn.getWorldQuaternion(new THREE.Quaternion()).invert(), lens: root.getObjectByName("PIP_laser_lens") || hn}; }
     ["PIP_sole_L", "PIP_sole_R", "PIP_foot_base_L", "PIP_foot_base_R"].forEach(n => { const o = root.getObjectByName(n); if (o) feet.push(o); });
     if (!feet.length) feet.push(root);
     const lo = B2G(D.spare.lo), hi = B2G(D.spare.hi), size = hi.clone().sub(lo).set(Math.abs(hi.x - lo.x), Math.abs(hi.y - lo.y), Math.abs(hi.z - lo.z));
@@ -397,7 +396,7 @@ fetch("pip_data.json").then(r => r.json()).then(data => {
     beam = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: 0xff3b2f, transparent: true, opacity: 0.85}));
     dot = new THREE.Mesh(new THREE.CircleGeometry(0.006, 24), new THREE.MeshBasicMaterial({color: 0xff2a1f}));
     dot.rotation.x = -Math.PI / 2; beam.visible = dot.visible = false; scene.add(beam, dot);
-    $("joints").innerHTML = [["Head and neck", ["neck_pitch", "head_pitch", "head_yaw", "head_roll", "jaw"]], ["Arms", ["arm.L", "arm.R"]],
+    $("joints").innerHTML = [["Head and neck", ["neck_pitch", "head_pitch", "head_yaw", "jaw"]], ["Arms", ["arm.L", "arm.R"]],
       ["Left leg", ["hip_yaw.L", "hip_roll.L", "hip_pitch.L", "knee.L", "ankle.L"]], ["Right leg", ["hip_yaw.R", "hip_roll.R", "hip_pitch.R", "knee.R", "ankle.R"]]]
       .map(([h, ns]) => `<h4>${h}</h4>` + ns.filter(n => J[n]).map(n => { const [a, b] = LIM[base(n)]; return `<label class="j"><span>${label(n)}</span><input type="range" id="j_${sane(n)}" data-j="${n}" min="${a}" max="${b}" step="1" value="0"><output>0°</output></label>`; }).join("")).join("");
     $("joints").addEventListener("input", e => { const n = e.target.dataset.j; if (!n) return; anim = false; cur[n] = +e.target.value; applyAngles(); syncSliders(); });
@@ -405,9 +404,9 @@ fetch("pip_data.json").then(r => r.json()).then(data => {
     document.querySelector('#poses .chip[data-p="Stand"]').setAttribute("aria-pressed", "true");
     $("load").remove();
     if (!reduce) { ctl.autoRotate = true; $("spin").checked = true; }
-    window.PIP = {setPose, setMood, J, cur, root, applyAngles};
+    window.PIP = {setPose, setMood, J, cur, root, applyAngles, mats};
   }, p => {
-    const tot = p.total || 4842220;
+    const tot = p.total || 3744948;
     $("loadb").style.width = Math.min(100, 100 * p.loaded / tot).toFixed(0) + "%";
     $("loadt").textContent = `Loading the 3D model: ${(p.loaded / 1e6).toFixed(1)} of ${(tot / 1e6).toFixed(1)} MB`;
   });

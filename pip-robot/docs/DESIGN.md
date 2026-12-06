@@ -87,7 +87,8 @@ against every other part:
 - **Leg folds:** clear to **hip −95° with knee −40°**, or **hip −70° with knee −70°**.  Deeper
   folds put the ankle servos or the feet into the chest.
 
-The physics check and the 3D viewer use the same limits.
+The physics check keeps its motions inside these limits, and the 3D viewer warns when a pose
+goes past them.
 
 ## 4. Electronics layout
 
@@ -122,8 +123,9 @@ board this small the connectors take more room than the boards.
   Hobbywing's 3 A UBECs run from the 2S pack, give 5 A for a few seconds, and come with wires
   already on.
 - **OV5647 camera:** £6.45 against about £70 for the AI Camera.  The Pi 5 does the vision
-  itself.  (If you do have a Raspberry Pi AI Camera, it has the same 25 × 24 mm mounting holes
-  and fits the same face: use it.)
+  itself.  (If you already have a Raspberry Pi AI Camera, it has the same 25 × 24 mm board and
+  four mounting holes, but it is deeper and its lens is wider.  The face's camera mount and lens
+  hole would need changing to suit it.)
 - **USB sound card:** the Pi 5 has no audio jack.  This card has an amplifier for your speaker
   and a microphone, and needs no driver.
 - **DFR0457 MOSFET board:** a Pi pin can't safely power a laser module.  This board switches it

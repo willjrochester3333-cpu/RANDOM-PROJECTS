@@ -1,27 +1,28 @@
 # Credits and license
 
-PIP is a fan design inspired by **Microduck** by **Pollen Robotics**.  PIP is not affiliated
+PIP Mini is a fan design inspired by **Microduck** by **Pollen Robotics**.  PIP is not affiliated
 with or endorsed by Pollen Robotics.  Keep PIP builds non-commercial, and don't put Pollen
 Robotics' names or logos on them.
 
 ## What comes from Microduck
 
-- **Shape.** The outlines of PIP's head hood, bill, thigh pods and ankle gussets (`HOOD_TOP`,
-  `HOOD_W`, `BILL_W`, `THIGH` and `GUSSET` in [`blender/build_pip.py`](blender/build_pip.py)) were
-  traced from the Microduck 3D model files by Pollen Robotics,
+- **Shape.** These outlines were traced from the Microduck 3D model files by Pollen Robotics,
   <https://github.com/pollen-robotics/microduck_rl>, licensed
-  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-- **Proportions.** PIP's overall proportions and joint layout were measured from the same
-  Microduck files and scaled by 1.4.
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/):
+  - PIP Mini's head hood and bill (`HOOD_TOP`, `HOOD_W` and `BILL_W` in
+    [`blender/build_pip.py`](blender/build_pip.py));
+  - its thigh pods and ankle gussets (`THIGH` and `GUSSET` in the same file).
+- **Proportions.** The head and the legs keep the Microduck's proportions and joint layout,
+  measured from the same files: the head is scaled by 0.924 and the legs by 0.84.
 
-## What PIP changed
+## What PIP Mini changed
 
-PIP scales Microduck by 1.4 and changes the following:
-- a chest 40 mm taller, to fit the electronics;
+- a new chest, 104 mm tall, sized round an upright Raspberry Pi 5;
 - two 1-DOF arms;
-- a new face around a Raspberry Pi AI Camera, a laser and an OLED, with an LED eye ring;
-- off-the-shelf Feetech STS servos, with brackets and horns to suit them;
-- all-new internals: Raspberry Pi 5, AI HAT+ 2, power bay and battery backpack.
+- a new face round a small OV5647 camera and a laser, with an eye ring lit by LEDs;
+- 9 g hobby servos, with brackets and horns to suit them;
+- all-new internals: the Pi 5, a PCA9685 servo board, two UBECs, the sensors and the battery
+  backpack.
 
 ## License of the PIP 3D design
 
