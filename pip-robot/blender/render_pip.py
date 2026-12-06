@@ -1,5 +1,5 @@
 """
-render_pip.py - studio, cameras and the full render set for PIP.
+render_pip.py - studio, cameras and the full render set for PIP Mini.
 
     python render_pip.py [--out ../renders] [--quick] [--only hero,sheet] [--skip roll]
 
@@ -11,9 +11,9 @@ Jobs, in order (pick some with --only, drop some with --skip):
     hero    3/4 studio beauty shot
     sheet   orthographic front / side / back design sheet with dimensions and callouts
     xray    ghosted shells showing every internal part, with labelled callouts
-    poses   six poses: walk, wave, curious, look down, nap, hop
-    moods   the seven moods (eye ring + OLED) on one sheet
-    depth   how the AI Camera and the laser measure distance
+    poses   six poses: walk, wave, curious, look down, nap, sing
+    moods   the seven moods of the eye ring on one sheet
+    depth   how the camera and the laser measure distance
     squad   the five colourways together
     roll    forward roll (somersault) motion study
 
@@ -183,10 +183,11 @@ def cyc_color(hexcol):
     b.inputs['Base Color'].default_value = (*B.srgb(hexcol), 1)
 
 
-def camera(name, loc, target, lens=70.0, ortho=None, fstop=None, focus=None):
+def camera(name, loc, target, lens=70.0, ortho=None, fstop=None, focus=None, shift=(0.0, 0.0)):
     cd = bpy.data.cameras.get(name) or bpy.data.cameras.new(name)
     cd.clip_start = 0.01
     cd.clip_end = 50
+    cd.shift_x, cd.shift_y = shift
     if ortho:
         cd.type = 'ORTHO'
         cd.ortho_scale = ortho
@@ -433,7 +434,8 @@ def text_block(d, x, y, lines, k, width=None):
 #  X-ray ghost
 # --------------------------------------------------------------------------- #
 GHOST = ("chest", "nose", "hood", "face_plate", "battery_door", "arm_pod", "arm_dot", "thigh_pod",
-         "thigh_dots", "top_grille", "mic_holes", "back_vents", "side_dots", "oled_dots", "face_mic_dot")
+         "thigh_dots", "top_grille", "mic_holes", "back_vents", "side_dots", "face_dots", "mic_slot", "mic_grille",
+         "alarm_window")
 
 
 def ghost_material():
@@ -506,7 +508,7 @@ def face_toward(xy, cam_xy, amount=1.0):
 # --------------------------------------------------------------------------- #
 def job_blend(pip, out):
     stand(pip)
-    camera("Cam_hero", (-0.78, -1.32, 0.52), (0.0, 0.0, 0.225), lens=78)
+    camera("Cam_hero", (-0.56, -0.95, 0.37), (0.0, 0.0, 0.162), lens=78)
     path = os.path.join(os.path.dirname(out.rstrip("/")), "blender", "pip.blend")
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(path), compress=True, copy=True)
     print("  saved", path, f"({os.path.getsize(path) / 1e6:.1f} MB)", flush=True)
@@ -546,18 +548,18 @@ def job_glb(pip, out):
 
 def job_hero(pip, out):
     res = RES(1600, 1600)
-    stand(pip, mood="happy", head_yaw=-14, head_roll=8, neck_pitch=-4, jaw=10, **{"arm.L": 128, "arm.R": 6})
+    stand(pip, mood="happy", head_yaw=-14, neck_pitch=-4, jaw=10, **{"arm.L": 128, "arm.R": 6})
     hc = at_obj(pip, "hood")
-    camera("Cam_hero", (-0.78, -1.32, 0.50), (0.0, 0.0, 0.222), lens=92, fstop=4.0, focus=hc)
+    camera("Cam_hero", (-0.56, -0.95, 0.36), (0.0, 0.0, 0.160), lens=92, fstop=4.0, focus=hc)
     shoot(os.path.join(out, "pip_hero.png"), SAMP(128), res)
 
 
-SHEET_ORTHO = 0.54
+SHEET_ORTHO = 0.40
 
 
 def _sheet_view(pip, name, rot_z, res):
     stand(pip, rot_z=rot_z)
-    camera("Cam_sheet", (0, -2.0, 0.215), (0, 0, 0.215), ortho=SHEET_ORTHO)
+    camera("Cam_sheet", (0, -2.0, 0.158), (0, 0, 0.158), ortho=SHEET_ORTHO)
     path = os.path.join(WORK, f"sheet_{name.lower()}.png")
     shoot(path, SAMP(64), res)
     lo, hi = bbox(exterior(pip))
@@ -570,23 +572,23 @@ def _sheet_view(pip, name, rot_z, res):
     A = lambda part, d=(0, 0, 0): px(at_obj(pip, part, d), res)
     if name == "FRONT":
         v["items"] = [
-            ("Raspberry Pi AI Camera", "IMX500: AI runs on the sensor", A("cam_lens"), 'L'),
-            ("Depth laser", "Hack Pack laser, 38 mm baseline", A("laser_lens"), 'L'),
-            ("Ultrasonic sensor", "obstacles 2 to 400 cm", A("us_can_0"), 'L'),
-            ("Arms", "one micro servo each", A("mitten_R"), 'L'),
+            ("Camera", "OV5647, 5 MP, in the eye", A("cam_lens"), 'L'),
+            ("Depth laser", "your laser, 25 mm from the lens", A("laser_lens"), 'L'),
+            ("Ultrasonic sensor", "HC-SR04P, 2 to 400 cm", A("us_can_0"), 'L'),
+            ("Arms", "one 9 g servo each", A("mitten_R"), 'L'),
             ("Hips: 3 servos per leg", "yaw, roll and pitch", A("roll_cap_R"), 'L'),
             ("TPU grip soles", "", A("sole_R"), 'L'),
-            ("Status OLED", "0.96 in, 128 x 64: moods, battery", A("oled_window"), 'R'),
-            ("Eye ring", "12 RGB LEDs, mood colours", A("eye_ring", (0.0185, 0, 0)), 'R'),
+            ("Microphone", "yours, behind the grille", A("mic_slot"), 'R'),
+            ("Eye ring", "lit from behind by your LEDs", A("eye_ring", (0.0135, 0, 0)), 'R'),
             ("Opening jaw", "moves while PIP talks", A("jaw"), 'R'),
-            ("Tall chest", "Pi 5 + AI HAT+ 2 inside", A("chest", (0.026, 0, 0.022)), 'R'),
-            ("Knee + ankle servos", "Feetech STS3250, 12 V", A("knee_servo_L"), 'R'),
+            ("Tall chest", "your Raspberry Pi 5 inside", A("chest", (0.019, 0, 0.016)), 'R'),
+            ("Knee + ankle servos", "SG90-size 9 g servos", A("knee_servo_L"), 'R'),
         ]
     elif name == "SIDE":
         v["items"] = [
-            ("Hood", "speaker + 2 mics under the top", A("hood", (0.0, 0, 0.026)), 'L'),
-            ("Jaw hinge", "micro servo inside the head", A("jaw_hub_0"), 'L'),
-            ("Neck: 2 pitch servos", "STS3215, nod and lean", A("neck_servo_1"), 'L'),
+            ("Hood", "your speaker under the top", A("hood", (0.0, 0, 0.019)), 'L'),
+            ("Jaw hinge", "9 g servo inside the head", A("jaw_hub_0"), 'L'),
+            ("Neck: 2 pitch servos", "nod and lean", A("neck_servo_1"), 'L'),
             ("Thigh pod", "covers hip + knee servos", A("thigh_pod_L"), 'L'),
             ("Bird-style legs", "knees bend backwards", A("knee_servo_L"), 'L'),
             ("Ankle servo", "keeps the foot flat", A("ankle_servo_L"), 'L'),
@@ -594,11 +596,11 @@ def _sheet_view(pip, name, rot_z, res):
     else:
         v["items"] = [
             ("Head vents", "", A("back_vents"), 'L'),
-            ("Power switch", "", A("power_switch_rocker"), 'L'),
+            ("LiPo alarm", "shows the voltage, beeps when low", A("alarm_window"), 'L'),
             ("Hip yaw servos", "turn each leg", A("yaw_bracket_L"), 'L'),
-            ("Cooling vents", "Pi 5 + Hailo exhaust", A("chest_vents"), 'R'),
-            ("Battery door", "3S 2200 mAh LiPo, swappable", A("battery_door", (0, 0, -0.03)), 'R'),
-            ("Ankles", "STS3250 each", A("ankle_servo_R"), 'R'),
+            ("Cooling vents", "over the Pi 5", A("chest_vents"), 'R'),
+            ("Battery backpack", "2S 1000 mAh LiPo, slides off", A("battery_door", (0, 0, 0.02)), 'R'),
+            ("Ankles", "a 9 g servo each", A("ankle_servo_R"), 'R'),
         ]
     return v
 
@@ -662,16 +664,15 @@ def job_sheet(pip, out):
         d = ImageDraw.Draw(sheet)
         d.text((ox + 24 * k, oy + 20 * k), v["name"], font=font(30 * k, True), fill=INK, anchor="lt")
     # title block
-    d.text((m, 96 * k), "PIP", font=font(78 * k, True), fill=INK, anchor="ls")
-    tw = d.textlength("PIP", font=font(78 * k, True))
-    d.text((m + tw + 24 * k, 96 * k), "Microduck-style companion robot  ·  general arrangement", font=font(40 * k),
-           fill=SUB, anchor="ls")
+    d.text((m, 96 * k), "PIP Mini", font=font(78 * k, True), fill=INK, anchor="ls")
+    tw = d.textlength("PIP Mini", font=font(78 * k, True))
+    d.text((m + tw + 24 * k, 96 * k), "budget Microduck-style companion robot  ·  general arrangement",
+           font=font(40 * k), fill=SUB, anchor="ls")
     lo, hi = views[0]["lo"], views[0]["hi"]
     dep = views[1]["hi"].x - views[1]["lo"].x
-    mass = sum(B.MASS_BUDGET.values()) / 1000.0
+    mass = pip.centre_of_mass()[0]
     chips = [f"{hi.z * 1000:.0f} mm tall", f"{(hi.x - lo.x) * 1000:.0f} × {dep * 1000:.0f} mm plan",
-             f"≈ {mass:.1f} kg", "17 smart servos", "Raspberry Pi 5 + AI HAT+ 2", "everything runs on board",
-             "no soldering"]
+             f"≈ {mass:.0f} g", "16 × 9 g servos", "Raspberry Pi 5", "under £100 of new parts", "no soldering"]
     x = m
     fc = font(27 * k, True)
     for c in chips:
@@ -690,8 +691,8 @@ def job_sheet(pip, out):
                     outline=INK, width=max(1, round(1.5 * k)))
     d.text((m, fy + 26 * k), "0", font=font(22 * k), fill=INK, anchor="mt")
     d.text((m + bar, fy + 26 * k), "100 mm", font=font(22 * k), fill=INK, anchor="mt")
-    d.text((m + bar + 120 * k, fy), "Printed shells (PETG / PLA) + TPU soles. Every joint is a Feetech serial-bus "
-           "servo; every electrical joint is a plug, a screw terminal or a WAGO lever.",
+    d.text((m + bar + 120 * k, fy), "Printed PLA shells + TPU soles. Every joint is a 9 g hobby servo on one "
+           "PCA9685 board; every electrical joint is a plug, a screw terminal or a WAGO lever.",
            font=font(23 * k), fill=SUB, anchor="lt")
     d.text((m + bar + 120 * k, fy + 36 * k), "A fan design inspired by Pollen Robotics' open-source Microduck "
            "(not affiliated, non-commercial). Drawn from build_pip.py, the same model as the packaging check and "
@@ -711,38 +712,37 @@ def job_xray(pip, out):
     ghost_shell(pip, True)
     sb = P(pip, "spare_bay")
     sb.hide_render = False
-    camera("Cam_xray", (-0.80, -1.30, 0.66), (0.0, 0.0, 0.224), lens=72)
+    camera("Cam_xray", (-0.58, -0.94, 0.475), (0.0, 0.0, 0.161), lens=72)
     path = os.path.join(WORK, "xray_raw.png")
     shoot(path, SAMP(96), res)
     A = lambda part, d=(0, 0, 0): px(at_obj(pip, part, d), res)
     items = [
-        ("Raspberry Pi 5, 8 GB", "the brain: speech, planning, control", A("pi5_board", (0.0, -0.02, 0)), None),
-        ("AI HAT+ 2 (Hailo-10H)", "40 TOPS: vision + a local LLM", A("aihat2_heatsink"), None),
-        ("Raspberry Pi AI Camera", "IMX500, AI on the sensor", A("aicam_board"), None),
-        ("Laser + MOSFET switch", "depth by triangulation", A("laser_module"), None),
-        ("ReSpeaker Lite", "2 mics: wake word + voice", A("respeaker_pcb", (0.03, 0, 0)), None),
-        ("Hack Pack speaker", "PIP's voice", A("speaker_frame"), None),
-        ("12-LED ring + NeoDriver", "plug-in cable, lights the eye ring", A("led_ring_pcb"), None),
-        ("Status OLED", "STEMMA QT, no soldering", A("oled_module"), None),
-        ("Spare bay 50 x 34 x 16 mm", "room for one more module", A("spare_bay"), None),
-        ("3S 2200 mAh LiPo", "11.1 V, about 40 min", A("battery", (0, 0, -0.02)), None),
+        ("Raspberry Pi 5 (yours)", "the brain: speech, vision, planning", A("pi5_cooler"), None),
+        ("OV5647 camera", "5 MP, ribbon cable to the Pi", A("cam_board"), None),
+        ("Laser (yours)", "depth by triangulation", A("laser_module"), None),
+        ("USB sound card", "drives your speaker and mic", A("soundcard_pcb"), None),
+        ("Speaker (yours)", "PIP's voice", A("speaker_frame"), None),
+        ("Eye LEDs x4 (yours)", "light the eye ring from behind", A("eye_leds"), None),
+        ("Spare bay 40 x 20 x 14 mm", "room for one more module", A("spare_bay"), None),
+        ("PCA9685 servo driver", "16 servo plugs, I²C to the Pi", A("pca9685_plugs"), None),
+        ("MOSFET switch", "turns the laser on and off", A("mosfet_pcb"), None),
+        ("2S 1000 mAh LiPo", "7.4 V, in the backpack", A("battery", (0, 0, -0.015)), None),
+        ("LiPo alarm", "beeps before the battery runs flat", A("lipo_alarm"), None),
         ("WAGO lever blocks", "the no-solder power hub", A("wago_0"), None),
-        ("Fuse + INA228 monitor", "protection + fuel gauge", A("fuse"), None),
-        ("5 V 5 A buck + 6 V UBEC", "Pi power + micro-servo power", A("buck_5v"), None),
-        ("Bus servo adapters x3", "USB to servo bus, 2 x 12 V + 6 V", A("busadapter_A_pcb"), None),
-        ("IMU, 9-DoF", "balance + fall detection", A("imu"), None),
-        ("Ultrasonic sensor", "3.3 V safe, Qwiic/STEMMA", A("us_board"), None),
-        ("Leg servos x10", "STS3250 x8 + STS3215 x2", A("knee_servo_R"), None),
-        ("Neck servos x2", "STS3215", A("neck_servo_2"), None),
-        ("Head, jaw + arm servos x5", "STS3032 micro, 6 V", A("headroll_servo"), None),
+        ("2 UBECs", "5 V for the Pi, 5 V for the servos", A("ubec_A"), None),
+        ("IMU (MPU-6050)", "balance + fall detection", A("imu"), None),
+        ("Ultrasonic sensor", "HC-SR04P, the 3.3 V version", A("us_board"), None),
+        ("Leg servos x10", "SG90-size 9 g", A("knee_servo_R"), None),
+        ("Neck servos x2", "9 g", A("neck_servo_2"), None),
+        ("Head, jaw + arm servos x4", "9 g", A("headyaw_servo"), None),
     ]
     img = Image.open(path).convert("RGB")
     callouts(img, items, 560 * k, res[0] - 560 * k, 110 * k, res[1] - 70 * k, k, ink=(236, 239, 244),
              sub=(150, 160, 175), line=(170, 180, 195), dot=(255, 140, 60), gap=76, tsize=26, ssize=19,
              balance=True)
     d = ImageDraw.Draw(img)
-    d.text((48 * k, 64 * k), "PIP  X-RAY", font=font(46 * k, True), fill=(236, 239, 244), anchor="ls")
-    d.text((48 * k, 100 * k), "everything runs on board · no soldering anywhere · green = spare bay",
+    d.text((48 * k, 64 * k), "PIP MINI  X-RAY", font=font(46 * k, True), fill=(236, 239, 244), anchor="ls")
+    d.text((48 * k, 100 * k), "everything runs on the Pi 5 · no soldering anywhere · green = spare bay",
            font=font(24 * k), fill=(150, 160, 175), anchor="ls")
     img.save(os.path.join(out, "pip_xray.png"), optimize=True)
     print("  composed pip_xray.png", flush=True)
@@ -753,19 +753,19 @@ def job_xray(pip, out):
 
 
 POSES = [
-    ("WALK", "a gait learned in simulation",
-     dict(**legs(left=dict(dy=-34, dz=22), right=dict(dy=20)), **{"arm.L": -25, "arm.R": 30}, head_yaw=-8),
+    ("WALK", "short, careful steps",
+     dict(**legs(left=dict(dy=-20, dz=13), right=dict(dy=12)), **{"arm.L": -25, "arm.R": 30}, head_yaw=-8),
      "neutral", 0.0),
-    ("WAVE", "one micro servo per arm",
-     dict(**{"arm.L": 150, "arm.R": -5}, head_roll=10, head_yaw=-12, jaw=12), "happy", 0.0),
-    ("CURIOUS", "the AI Camera has spotted something",
-     dict(head_roll=-16, head_yaw=18, neck_pitch=8, head_pitch=6, **{"arm.R": 35}), "curious", 0.0),
+    ("WAVE", "one 9 g servo per arm",
+     dict(**{"arm.L": 150, "arm.R": -5}, head_yaw=-12, neck_pitch=-6, jaw=12), "happy", 0.0),
+    ("CURIOUS", "the camera has spotted something",
+     dict(head_yaw=18, neck_pitch=8, head_pitch=6, **{"arm.R": 35}), "curious", 0.0),
     ("LOOK DOWN", "the laser measures the floor ahead",
-     dict(**legs(dz=28), neck_pitch=30, head_pitch=22), "scanning", 0.0),
+     dict(**legs(dz=17), neck_pitch=30, head_pitch=22), "scanning", 0.0),
     ("NAP", "low crouch, power-saving mode",
-     dict(**legs(dz=75), neck_pitch=30, head_pitch=-10, head_roll=8, arm=-10), "sleepy", 0.0),
-    ("HOP", "tiny hops: the feet clear the floor by about 7 mm",
-     dict(**legs(dz=-6), arm=140, neck_pitch=-10, jaw=10), "happy", 8.0),
+     dict(**legs(dz=30), neck_pitch=30, head_pitch=-10, arm=-10), "sleepy", 0.0),
+    ("SING", "PIP's voice comes from your speaker",
+     dict(neck_pitch=-12, head_pitch=-10, jaw=20, **{"arm.L": 110, "arm.R": 60}), "happy", 0.0),
 ]
 
 
@@ -778,7 +778,7 @@ def job_poses(pip, out):
         stand(pip, extra=extra, mood=mood, **pose)
         lo, hi = bbox(exterior(pip))
         tz = (lo.z + hi.z) / 2
-        camera("Cam_pose", (-0.66, -1.22, tz + 0.2), (0.0, -0.01, tz - 0.004), lens=74)
+        camera("Cam_pose", (-0.475, -0.88, tz + 0.145), (0.0, -0.007, tz - 0.003), lens=74)
         p = os.path.join(WORK, f"pose_{name.lower().replace(' ', '_')}.png")
         shoot(p, SAMP(48), res)
         tiles.append((name, sub, p))
@@ -800,12 +800,12 @@ def job_poses(pip, out):
 
 MOOD_TILES = [
     ("Neutral", "neutral", {}),
-    ("Happy", "happy", {"head_roll": 7, "jaw": 12}),
-    ("Curious", "curious", {"head_roll": -12, "head_yaw": 8}),
-    ("Listening", "listening", {"head_roll": 9, "head_yaw": -5}),
+    ("Happy", "happy", {"jaw": 12, "head_yaw": -6}),
+    ("Curious", "curious", {"head_yaw": 10, "head_pitch": 6}),
+    ("Listening", "listening", {"head_yaw": -8, "neck_pitch": -4}),
     ("Scanning", "scanning", {"neck_pitch": 4, "head_yaw": -6}),
-    ("Sleepy", "sleepy", {"neck_pitch": 14, "head_pitch": 6, "head_roll": 8}),
-    ("Love", "love", {"head_roll": -7, "jaw": 8}),
+    ("Sleepy", "sleepy", {"neck_pitch": 14, "head_pitch": 6}),
+    ("Love", "love", {"jaw": 8, "head_yaw": 6}),
 ]
 
 
@@ -821,8 +821,8 @@ def job_moods(pip, out):
         pip.set_lights(mood=mood, laser=False)
         if mood == "scanning":
             L._set(L._bsdf(pip.m_laser_lens), "Emission Strength", 40.0)
-        hc = at_obj(pip, "hood", (0, 0, -0.012))
-        camera("Cam_face", tuple(hc + Vector((-0.24, -1.05, 0.10))), tuple(hc), lens=150)
+        hc = at_obj(pip, "hood", (0, 0, -0.008))
+        camera("Cam_face", tuple(hc + Vector((-0.16, -0.69, 0.066))), tuple(hc), lens=150)
         p = os.path.join(WORK, f"mood_{name.lower()}.png")
         shoot(p, SAMP(40), res)
         tiles.append((name, p))
@@ -838,9 +838,10 @@ def job_moods(pip, out):
     x, y = 3 * (res[0] + gap), res[1] + cap + gap
     d.rectangle([x, y, x + res[0], y + res[1] + cap], fill=(27, 33, 42))
     lines = [("PIP's face", 44, True, (240, 242, 246)), ("", 16, False, None),
-             ("The eye ring is a light guide round the AI Camera lens, lit from behind by 12 RGB LEDs.", 24,
+             ("The eye ring is a light guide round the camera lens, lit from behind by four of your LEDs. "
+              "RGB LEDs give every mood its own colour; plain LEDs make the ring glow.", 24,
               False, (205, 212, 222)), ("", 10, False, None),
-             ("The OLED shows status, little faces and the laser's distance reading; the jaw moves as PIP talks.",
+             ("The jaw moves as PIP talks, and the red dot is the laser taking a reading.",
               24, False, (205, 212, 222)), ("", 10, False, None),
              ("Moods come from the behaviour engine: voices, faces, touch, falls and battery level.", 24, False,
               (205, 212, 222))]
@@ -851,8 +852,8 @@ def job_moods(pip, out):
 
 
 # laser depth maths (see docs/DESIGN.md): Z = f * b / x
-F_PX = 480.0          # AI Camera focal length in pixels for a 640-px-wide frame (4.74 mm lens, 1.55 um pixels)
-BASE_MM = 38.0        # laser-to-lens baseline
+F_PX = 635.0          # OV5647 camera (3.6 mm lens, 53.5 deg wide) focal length in pixels for a 640-px frame
+BASE_MM = 25.0        # laser-to-lens baseline
 
 
 def _depth_chart(w, h, k):
@@ -864,7 +865,7 @@ def _depth_chart(w, h, k):
     l, r, t, b = 92 * k, w - 40 * k, 124 * k, h - 70 * k
     d.text((24 * k, 22 * k), "Laser dot offset in the image vs distance", font=font(26 * k, True), fill=ink,
            anchor="lt")
-    d.text((24 * k, 56 * k), "640-px frame, f ≈ 480 px, baseline 38 mm", font=font(19 * k), fill=ink2, anchor="lt")
+    d.text((24 * k, 56 * k), "640-px frame, f ≈ 635 px, baseline 25 mm", font=font(19 * k), fill=ink2, anchor="lt")
     zmin, zmax, xmax = 15.0, 200.0, 125.0
     X = lambda z: l + (z - zmin) / (zmax - zmin) * (r - l)
     Y = lambda v: b - v / xmax * (b - t)
@@ -896,7 +897,7 @@ def _depth_chart(w, h, k):
 
 
 def _depth_geometry(w, h, k):
-    """top view: camera, laser 38 mm to its side, beam parallel to the optical axis, dot on a target"""
+    """top view: camera, laser 25 mm to its side, beam parallel to the optical axis, dot on a target"""
     from PIL import Image, ImageDraw
     img = Image.new("RGB", (w, h), (255, 255, 255))
     d = ImageDraw.Draw(img)
@@ -919,7 +920,7 @@ def _depth_geometry(w, h, k):
     d.ellipse([lx - rr, tz - rr, lx + rr, tz + rr], fill=red)
     # devices
     d.rounded_rectangle([cxc - 34 * k, cy0, cxc + 34 * k, cy0 + 30 * k], radius=6 * k, fill=(40, 44, 52))
-    d.text((cxc + 44 * k, cy0 + 15 * k), "AI Camera", font=font(18 * k, True), fill=ink, anchor="lm")
+    d.text((cxc + 44 * k, cy0 + 15 * k), "camera", font=font(18 * k, True), fill=ink, anchor="lm")
     d.rounded_rectangle([lx - 14 * k, cy0, lx + 14 * k, cy0 + 30 * k], radius=4 * k, fill=(184, 150, 79))
     d.text((lx - 24 * k, cy0 + 15 * k), "laser", font=font(18 * k, True), fill=ink, anchor="rm")
     # baseline dimension
@@ -930,8 +931,8 @@ def _depth_geometry(w, h, k):
     _arrow(d, (lx, yb), (-1, 0), 12 * k, ink)
     _arrow(d, (cxc, yb), (1, 0), 12 * k, ink)
     fb = font(18 * k, True)
-    tw = d.textlength("b = 38 mm", font=fb)
-    d.text(((lx + cxc) / 2 - tw / 2, yb + 10 * k), "b = 38 mm", font=fb, fill=ink, anchor="lt")
+    tw = d.textlength("b = 25 mm", font=fb)
+    d.text(((lx + cxc) / 2 - tw / 2, yb + 10 * k), "b = 25 mm", font=fb, fill=ink, anchor="lt")
     # distance dimension
     xd = cxc + 60 * k
     d.line([(xd, tz), (xd, cy0)], fill=ink, width=max(1, round(2 * k)))
@@ -958,7 +959,7 @@ def job_depth(pip, out):
     from PIL import Image, ImageDraw
     k = S["scale"]
     res = RES(1300, 1160)
-    pose = dict(**legs(dz=22), neck_pitch=22, head_pitch=18, head_yaw=4)
+    pose = dict(**legs(dz=13), neck_pitch=22, head_pitch=18, head_yaw=4)
     pip.pose(**pose)
     pip.ground(rot_z=0)
     pip.set_lights(mood="scanning", laser=False)
@@ -968,7 +969,7 @@ def job_depth(pip, out):
     hit = Vector(beam.matrix_world.translation)
     pip.laser(False)
     import bmesh
-    s = 0.07
+    s = 0.05
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.06, segments=3, affect='EDGES')
@@ -980,13 +981,13 @@ def job_depth(pip, out):
     block = bpy.data.objects.new("ToyBlock", me)
     L.get_collection("Studio").objects.link(block)
     block.scale = (s, s, s)
-    block.location = (hit.x, hit.y - 0.012, s / 2)
+    block.location = (hit.x, hit.y - 0.009, s / 2)
     block.rotation_euler = (0, 0, math.radians(18))
     L.assign(block, L.mat_principled("ToyBlock_mat", B.srgb("#2BB3A3"), rough=0.45, coat=0.3))
     bpy.context.view_layer.update()
     dist = pip.set_lights(mood="scanning")
     print(f"  laser distance {dist:.0f} mm" if dist else "  laser: no hit", flush=True)
-    camera("Cam_depth", (-0.92, -1.02, 0.50), (0.0, -0.17, 0.19), lens=52)
+    camera("Cam_depth", (-0.66, -0.73, 0.36), (0.0, -0.12, 0.137), lens=52)
     raw = os.path.join(WORK, "depth_raw.png")
     shoot(raw, SAMP(80), res)
     # compose: render on the left, geometry + chart + notes on the right
@@ -994,7 +995,7 @@ def job_depth(pip, out):
     sheet = Image.new("RGB", (W, H), (245, 243, 238))
     d = ImageDraw.Draw(sheet)
     d.text((48 * k, 70 * k), "How PIP sees depth", font=font(50 * k, True), fill=INK, anchor="ls")
-    d.text((48 * k, 108 * k), "AI Camera + the Hack Pack laser = a one-point depth sensor", font=font(26 * k),
+    d.text((48 * k, 108 * k), "the camera + your laser = a one-point depth sensor", font=font(26 * k),
            fill=SUB, anchor="ls")
     sheet.paste(Image.open(raw).convert("RGB"), (int(48 * k), int(130 * k)))
     if dist:
@@ -1007,12 +1008,12 @@ def job_depth(pip, out):
     ch = _depth_chart(wr, int(380 * k), k)
     sheet.paste(ch, (xr, int(130 * k + 470 * k + 18 * k)))
     notes = [("How it works", 24, True, INK),
-             ("The laser beam runs parallel to the camera, 38 mm to one side. The closer the object, the further the "
+             ("The laser beam runs parallel to the camera, 25 mm to one side. The closer the object, the further the "
               "red dot sits from the centre of the image: distance = f × b / x.", 20, False, SUB),
              ("", 8, False, None),
              ("Eye safety", 24, True, INK),
-             ("Class 2 (< 1 mW) module only, switched on for one camera frame per reading, and blanked whenever "
-              "the AI Camera sees a person or a pet.", 20, False, SUB)]
+             ("Use the laser only if it is Class 2 (< 1 mW) or weaker. It is switched on for one camera frame per "
+              "reading, and kept off whenever the camera sees a person or a pet.", 20, False, SUB)]
     text_block(d, xr, int(130 * k + 470 * k + 18 * k + 380 * k + 26 * k), notes, k, width=wr)
     sheet.save(os.path.join(out, "pip_depth.png"), optimize=True)
     print("  composed pip_depth.png", flush=True)
@@ -1022,19 +1023,20 @@ def job_depth(pip, out):
 
 def job_squad(pip, out):
     res = RES(2400, 1300)
-    cam = Vector((0.02, -2.45, 0.56))
+    cam = Vector((0.015, -1.76, 0.40))
     crew = [
-        (pip, (0.0, 0.0), dict(**{"arm.L": 150, "arm.R": 6}, head_roll=-8, jaw=10), "happy", 0.0),
-        (B.Robot("PIPg", "graphite").build(), (-0.30, 0.20),
-         dict(head_yaw=10, head_roll=14, neck_pitch=6, **{"arm.R": 30}), "curious", 0.0),
-        (B.Robot("PIPc", "cream").build(), (0.30, 0.16), dict(**legs(dz=-6), arm=140, neck_pitch=-10), "happy", 55.0),
-        (B.Robot("PIPl", "lavender").build(), (-0.60, 0.42), dict(head_roll=10, head_yaw=-6, arm=20), "listening",
+        (pip, (0.0, 0.0), dict(**{"arm.L": 150, "arm.R": 6}, head_yaw=-8, jaw=10), "happy", 0.0),
+        (B.Robot("PIPg", "graphite").build(), (-0.22, 0.14),
+         dict(head_yaw=10, neck_pitch=6, head_pitch=6, **{"arm.R": 30}), "curious", 0.0),
+        (B.Robot("PIPc", "cream").build(), (0.22, 0.12), dict(**legs(dz=8), arm=140, neck_pitch=-10, jaw=10),
+         "happy", 0.0),
+        (B.Robot("PIPl", "lavender").build(), (-0.43, 0.30), dict(head_yaw=-6, neck_pitch=-4, arm=20), "listening",
          0.0),
-        (B.Robot("PIPs", "sky").build(), (0.60, 0.40), dict(head_roll=-12, head_yaw=-10, arm=24, jaw=8), "love", 0.0),
+        (B.Robot("PIPs", "sky").build(), (0.43, 0.29), dict(head_yaw=-10, arm=24, jaw=8), "love", 0.0),
     ]
     for r, xy, pose, mood, extra in crew:
         stand(r, rot_z=face_toward(xy, cam, 0.85), xy=(xy[0] * 1000, xy[1] * 1000), extra=extra, mood=mood, **pose)
-    camera("Cam_squad", tuple(cam), (0.02, 0.14, 0.235), lens=57, fstop=8.0, focus=(0.0, 0.0, 0.26))
+    camera("Cam_squad", tuple(cam), (0.015, 0.10, 0.17), lens=57, fstop=8.0, focus=(0.0, 0.0, 0.19))
     shoot(os.path.join(out, "pip_squad.png"), SAMP(80), res)
     for r, *_ in crew[1:]:
         show_robot(r, False)
@@ -1042,15 +1044,15 @@ def job_squad(pip, out):
 
 
 ROLL = [
-    ((-0.86, 0.0), dict(**legs(dz=50, tp=20), torso_pitch=20, arm=70, neck_pitch=35, head_pitch=45), "curious",
+    ((-0.68, 0.0), dict(**legs(dz=30, tp=20), torso_pitch=20, arm=70, neck_pitch=35, head_pitch=45), "curious",
      "1  crouch + tuck"),
-    ((-0.44, 0.0), dict(**legs(dz=10, tp=95), torso_pitch=95, arm=120, neck_pitch=45, head_pitch=50), "happy",
-     "2  hood down, push"),
+    ((-0.37, 0.0), dict(**legs(dz=6, tp=95), torso_pitch=95, arm=120, neck_pitch=45, head_pitch=50), "happy",
+     "2  head down, push"),
     ((-0.02, 0.0), dict(hip_pitch=-70, knee=-70, ankle=60, torso_pitch=180, arm=110, neck_pitch=45, head_pitch=50),
-     "happy", "3  roll over the hood"),
-    ((0.44, 0.0), dict(hip_pitch=-95, knee=-40, ankle=60, torso_pitch=255, arm=90, neck_pitch=30, head_pitch=30),
-     "happy", "4  onto the battery door"),
-    ((0.86, 0.0), dict(**legs(dz=50, tp=20), torso_pitch=20, arm=60, neck_pitch=-5), "happy", "5  up again"),
+     "happy", "3  roll over the head"),
+    ((0.33, 0.0), dict(hip_pitch=-95, knee=-40, ankle=60, torso_pitch=255, arm=90, neck_pitch=30, head_pitch=30),
+     "happy", "4  onto the backpack"),
+    ((0.66, 0.0), dict(**legs(dz=30, tp=20), torso_pitch=20, arm=60, neck_pitch=-5), "happy", "5  up again"),
 ]
 
 
@@ -1064,7 +1066,7 @@ def job_roll(pip, out):
         r = B.Robot(f"PIPr{i}", "classic").build()
         stand(r, rot_z=90, xy=(xy[0] * 1000, xy[1] * 1000), mood=mood, **pose)
         bots.append(r)
-    camera("Cam_roll", (0.0, -3.0, 0.34), (0.0, 0.0, 0.22), lens=41)
+    camera("Cam_roll", (0.0, -2.16, 0.245), (0.0, 0.0, 0.158), lens=44, shift=(0.0, 0.045))
     raw = os.path.join(WORK, "roll_raw.png")
     shoot(raw, SAMP(64), res)
     pts = [px(center(P(r, "chest")), res) for r in bots]
@@ -1093,8 +1095,9 @@ def job_roll(pip, out):
         d.text((x, res[1] - 44 * k), lab, font=font(28 * k, True), fill=INK, anchor="ms")
     d.text((50 * k, 72 * k), "SOMERSAULT  ·  forward-roll motion study", font=font(44 * k, True), fill=INK,
            anchor="ls")
-    d.text((50 * k, 110 * k), "a goal, not yet proven: the best scripted roll in a 2-D test turns PIP 133° and falls back "
-           "(sim/sim_report.md); the plan is to learn it in 3-D simulation", font=font(24 * k), fill=SUB, anchor="ls")
+    d.text((50 * k, 110 * k), "a stretch goal, not proven: the best scripted roll in a 2-D test turns PIP Mini 98° and "
+           "falls back (sim/sim_report.md); it would have to be learned in 3-D simulation", font=font(24 * k), fill=SUB,
+           anchor="ls")
     img.save(os.path.join(out, "pip_somersault.png"), optimize=True)
     print("  composed pip_somersault.png", flush=True)
     for r in bots:

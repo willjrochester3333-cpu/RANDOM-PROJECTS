@@ -1,108 +1,98 @@
-# PIP: bill of materials
+# PIP Mini: bill of materials
 
-Every board and part PIP needs, where it goes, and how it connects **without soldering**.  Prices are typical single-unit US prices as of December 2026; *estimate* means a common generic part whose price varies by seller.  The same list is in [`BOM.csv`](BOM.csv) for spreadsheets (regenerate this page with `python make_bom.py`).  How it all plugs together: [`WIRING.md`](WIRING.md).
+Every part PIP Mini needs, where it goes, and how it connects **without soldering**.  Parts you already have (the Raspberry Pi 5, the 9 g servos, the microphone, the speaker, the laser and the LEDs) count as £0.  Prices are single-unit UK prices including VAT, seen in December 2026 at the linked shop.  They change often, so check before you buy.  *Estimate* means I found no listing to check.  The same list is in [`BOM.csv`](BOM.csv) (regenerate this page with `python make_bom.py`).  How it all plugs together: [`WIRING.md`](WIRING.md).
 
-## Brain (all the AI runs here, on the robot)
-
-| # | Part | Qty | Each | Line | Goes | Connects with |
-|---|---|---|---|---|---|---|
-| 1 | [Raspberry Pi 5 8 GB](https://hwbusters.com/news/raspberry-pi-5-16gb-price-jumps-to-385-and-the-extra-8gb-now-costs-more-than-a-whole-8gb-board/) | 1 | $175.00 | $175.00 | chest Pi bay | USB-C power from the 5 V buck; camera FFC; stacking header |
-| 2 | Raspberry Pi Active Cooler | 1 | $5.00 *(estimate)* | $5.00 | on the Pi SoC under the HAT | push pins + fan plug |
-| 3 | [Raspberry Pi AI HAT+ 2 (Hailo-10H; 40 TOPS INT4; 8 GB RAM)](https://www.raspberrypi.com/products/ai-hat-plus-2/) | 1 | $200.00 | $200.00 | on top of the Pi | PCIe FFC + 16 mm stacking header (both included) |
-| 6 | microSD card 64 GB A2 | 1 | $12.00 *(estimate)* | $12.00 | Pi | slot |
-
-**Subtotal: $392.00**
-
-## Senses
-
-| # | Part | Qty | Each | Line | Goes | Connects with |
-|---|---|---|---|---|---|---|
-| 4 | [Raspberry Pi AI Camera (Sony IMX500)](https://www.mouser.com/new/raspberry-pi/raspberry-pi-ai-camera/) | 1 | $70.00 | $70.00 | centre of the face behind the eye ring | camera FFC to the Pi |
-| 5 | Camera cable 22-pin to 15-pin (standard-mini) 500 mm | 1 | $4.00 *(estimate)* | $4.00 | up the neck with a service loop | FFC latches |
-| 7 | [Seeed ReSpeaker Lite USB 2-mic array (XMOS XU316)](https://www.robotshop.com/products/respeaker-lite-usb-2-mic-array-with-onboard-ai-audio-processing-algorithms) | 1 | $29.00 | $29.00 | under the hood | USB to the Pi; speaker on its JST 2-pin output |
-| 8 | Hack Pack speaker (you already have it) | 1 | owned | — | under the top grille | ReSpeaker Lite JST speaker port (pigtail + WAGO 221 if the plug differs) |
-| 9 | Hack Pack laser module (you already have it) | 1 | owned | — | face; 38 mm beside the camera | wires into the MOSFET driver terminal block |
-| 10 | [Adafruit MOSFET Driver (product 5648)](https://www.digikey.com/en/products/detail/adafruit-industries-llc/5648/17282414) | 1 | $3.95 | $3.95 | head behind the face | JST PH 3-pin signal from a Pi GPIO; terminal blocks for power and laser |
-| 11 | [SparkFun Ultrasonic Distance Sensor TCT40 Qwiic (SEN-24805)](https://www.sparkfun.com/sparkfun-ultrasonic-distance-sensor-tct40-qwiic.html) | 1 | $11.50 | $11.50 | chest front (cans poke through) | Qwiic I2C |
-| 12 | [Adafruit BNO085 9-DoF IMU (product 4754)](https://www.adafruit.com/product/4754) | 1 | $24.95 | $24.95 | chest centre near the hips | STEMMA QT I2C |
-
-**Subtotal: $143.40**
-
-## Lights and face
-
-| # | Part | Qty | Each | Line | Goes | Connects with |
-|---|---|---|---|---|---|---|
-| 13 | [Adafruit 0.96in 128x64 OLED STEMMA QT (product 326)](https://www.adafruit.com/products/326) | 1 | $17.50 | $17.50 | face; left of the eye | STEMMA QT I2C |
-| 14 | [DFRobot WS2812-12 RGB LED ring 47 mm (DFR0888-12)](https://wiki.dfrobot.com/dfr0888-12/) | 1 | $6.90 | $6.90 | behind the yellow eye light-guide | PH2.0-3P cable (included) into the NeoDriver terminal block |
-| 15 | [Adafruit NeoDriver I2C to NeoPixel (product 5766)](https://www.adafruit.com/products/5766) | 1 | $7.50 | $7.50 | head | STEMMA QT I2C; terminal block 5Vin / 5Vo / Sig |
-
-**Subtotal: $31.90**
-
-## Motion: 17 smart servos on 3 buses
-
-| # | Part | Qty | Each | Line | Goes | Connects with |
-|---|---|---|---|---|---|---|
-| 18 | [Feetech STS3250 12 V 50 kg.cm bus servo (magnetic encoder)](https://openelab.io/products/feetech-sts3250-c001-ttl-servo) | 8 | $110.00 ($97-125 at resellers) | $880.00 | hip roll; hip pitch; knee; ankle (x2 legs) | daisy-chained 3-pin bus cables (included) |
-| 19 | [Feetech STS3215 12 V 30 kg.cm bus servo](https://www.robotshop.com/products/feetech-12v-30kgcm-magnetic-encoding-servo-sts3215) | 4 | $25.00 ($17-31 at resellers) | $100.00 | hip yaw x2; neck pitch; head pitch | daisy-chained 3-pin bus cables |
-| 20 | [Feetech STS3032 6 V 4.5 kg.cm micro bus servo](https://www.robotshop.com/products/feetech-6v-45-kg-serial-bus-servo) | 5 | $40.00 | $200.00 | head yaw; head roll; jaw; arm x2 | daisy-chained 3-pin bus cables |
-| 21 | [Waveshare Bus Servo Adapter (A)](https://www.waveshare.com/product/robotics/bus-servo-adapter-a.htm) | 3 | $4.99 | $14.97 | chest (A and B: 12 V; C: 6 V) | USB-C to the Pi; screw terminal for servo power |
-
-**Subtotal: $1,194.97**
-
-## Power
-
-| # | Part | Qty | Each | Line | Goes | Connects with |
-|---|---|---|---|---|---|---|
-| 24 | 3S LiPo 2200 mAh XT60 (max 105 x 34 x 24 mm) | 2 | $25.00 *(estimate)* | $50.00 | battery backpack under the grey door | XT60 |
-| 25 | LiPo balance charger with adjustable end-of-charge voltage | 1 | $30.00 *(estimate)* | $30.00 | off the robot (charge PIP's pack to 4.00 V per cell = 12.0 V) |  |
-| 26 | XT60 pigtail with inline power switch (or rocker switch with spade crimps) | 1 | $6.00 *(estimate)* | $6.00 | back of the chest (red rocker) | XT60 + spade crimps |
-| 27 | Inline ATO blade fuse holder + 10 A fuse | 1 | $4.00 *(estimate)* | $4.00 | power bay | lever connector |
-| 28 | WAGO 221-415 lever connector (5-way) | 3 | $1.00 *(estimate)* | $3.00 | power bay: 12 V + and - bus | lever clamps |
-| 29 | [Adafruit INA228 85 V 20-bit power monitor (product 5832)](https://learn.adafruit.com/adafruit-ina228-i2c-power-monitor) | 1 | $14.95 | $14.95 | power bay | terminal block + STEMMA QT |
-| 30 | 12 V to 5 V 5 A buck converter with USB-C output | 1 | $15.00 *(estimate)* | $15.00 | power bay | input wires into the WAGO; USB-C into the Pi |
-| 31 | 6 V 3 A UBEC | 1 | $8.00 *(estimate)* | $8.00 | power bay | input wires into the WAGO; output into bus adapter C terminal |
-
-**Subtotal: $130.95**
-
-## Cables (all plug-in)
-
-| # | Part | Qty | Each | Line | Goes | Connects with |
-|---|---|---|---|---|---|---|
-| 16 | STEMMA QT / Qwiic cables (100-300 mm) + 1 x Qwiic-to-female-socket | 7 | $1.00 *(estimate)* | $7.00 | I2C chain chest to head | plug-in |
-| 17 | JST PH 3-pin to female-socket cable | 1 | $1.50 *(estimate)* | $1.50 | Pi GPIO to MOSFET driver | plug-in |
-| 22 | Extra servo bus cables (assorted lengths) | 8 | $1.00 *(estimate)* | $8.00 | legs and neck | plug-in |
-| 23 | USB-A to USB-C cables (3 short + 1 thin 50 cm) | 4 | $3.00 *(estimate)* | $12.00 | Pi to bus adapters A/B/C (short) and to the ReSpeaker Lite in the head (50 cm; up the neck) | plug-in |
-| 32 | 18 AWG silicone wire red + black (2 m each) | 1 | $8.00 *(estimate)* | $8.00 | power bay | stripped ends into WAGO / screw terminals |
-| 37 | Jumper wires 40-50 cm (female socket to bare end) | 4 | $0.50 *(estimate)* | $2.00 | Pi 5 V and GND pins to the NeoDriver and the MOSFET driver (up the neck) | push onto header pins; bare ends into screw terminals |
-
-**Subtotal: $38.50**
-
-## Printed parts and hardware
-
-| # | Part | Qty | Each | Line | Goes | Connects with |
-|---|---|---|---|---|---|---|
-| 33 | PETG filament (shell; brackets; feet) about 600 g | 1 | $15.00 *(estimate)* | $15.00 | whole robot |  |
-| 34 | TPU 95A filament (soles; jaw pads) about 60 g | 1 | $5.00 *(estimate)* | $5.00 | feet and jaw |  |
-| 35 | Screw kit M2 / M2.5 / M3 (self-tapping for plastic + machine screws + nuts) | 1 | $12.00 *(estimate)* | $12.00 | whole robot | no heat-set inserts (they need a soldering iron) |
-| 36 | 604ZZ bearings 4 x 12 x 4 mm (idlers for the neck joints) | 4 | $1.00 *(estimate)* | $4.00 | neck | press fit |
-
-**Subtotal: $36.00**
+Tiers: **buy** = needed and not something you have; **basic** = workshop basics, skip any you already own; **optional** = nice to have.
 
 ## Totals
 
-| Build | What changes | Approx. total |
-|---|---|---|
-| **Full PIP** (as designed) | everything above | **$1,967.72** |
-| Budget legs | 8 × STS3215 12 V (about $25 each) instead of the STS3250s in the legs | $1,287.72 |
-| Budget legs, AI HAT+ 2 later | start with the AI Camera and the Pi's CPU, add the HAT when you want local LLM/VLM | $1,087.72 |
+| | Total |
+|---|---|
+| **Must buy**: PIP Mini's own parts | **£74.15** |
+| Workshop basics: skip any you already have | £22.51 |
+| **Everything new**, before postage | **£96.66** |
+| Optional: Raspberry Pi Active Cooler, if your Pi 5 has none | +£5.00 |
 
-What the budget legs cost you (from [`sim/sim_report.md`](../sim/sim_report.md)): standing, crouching and walking are still fine, but the STS3215 is 40 % slower, so hops get smaller (about 4 mm of foot clearance instead of 7 mm) and fast recoveries get harder.  The leg servos are the same size, so the model and the printed parts do not change.  You can start cheap and swap servos later.
+Your own parts (Raspberry Pi 5, 16 × 9 g servos, microphone, speaker, laser, LEDs) count as £0.
+
+## Brain
+
+| # | Part | Qty | Each | Line | Tier | Goes | Connects with |
+|---|---|---|---|---|---|---|---|
+| 1 | Raspberry Pi 5 (yours) | 1 | yours | £0 | yours | chest: stands upright at the back | 5 V from UBEC A into header pins 2 + 4, GND pins 6 + 14; camera ribbon; USB |
+| 2 | microSD card 32 GB or more with Raspberry Pi OS (yours) | 1 | yours | £0 | yours | in the Pi | push in |
+| 3 | [Raspberry Pi Active Cooler](https://www.raspberrypi.com/products/active-cooler/) | 1 | £5.00 *(list price)* | £5.00 | optional | on the Pi under the chest vents | push pins + fan plug on the Pi |
+
+## Senses
+
+| # | Part | Qty | Each | Line | Tier | Goes | Connects with |
+|---|---|---|---|---|---|---|---|
+| 4 | [Arducam 5 MP OV5647 mini camera module](https://uk.robotshop.com/products/arducam-5-mp-mini-camera-ov5647-1080p-raspberry-pi) | 1 | £6.45 *(sale price)* | £6.45 | buy | face, behind the eye ring | ribbon cable to the Pi |
+| 5 | [Raspberry Pi 5 camera cable, 22-pin to 15-pin, 300 mm](https://cpc.farnell.com/c/education-maker-hobbyist-electronics/single-board-computers-microcontrollers/raspberry-pi/raspberry-pi-cameras-accessories/raspberry-pi-camera-cables) | 1 | £1.99 *(£1.66 + VAT)* | £1.99 | buy | from the Pi up the neck to the camera | push-in ribbon, latches at both ends |
+| 6 | [Ultrasonic sensor HC-SR04, 3.3 V-tolerant](https://www.kitronik.co.uk/46114-ultrasonic-distance-sensor-hc-sr04-3v3-tolerant.html) | 1 | £4.20 *(£3.50 + VAT)* | £4.20 | buy | chest front: its two cans look out of the chest | 4 female jumpers to the Pi |
+| 7 | [MPU-6050 IMU (GY-521), header pins already soldered](https://switchelectronics.co.uk/products/gy-521-mpu-6050-3-axis-gyroscope-accelerometer-gyro-module) | 1 | £4.78 *(check the pins are fitted)* | £4.78 | buy | chest floor, pins up | 4 female jumpers to the PCA9685's spare header |
+| 8 | [Waveshare USB sound card (built-in mic, speaker amplifier, PH2.0 speaker socket)](https://thepihut.com/products/usb-sound-card-for-raspberry-pi-driver-free) | 1 | £7.70 | £7.70 | buy | head, under the hood | USB extension to the Pi; speaker plugs in |
+| 9 | Microphone (yours) | 1 | yours | £0 | yours | optional: the sound card has a mic built in | a USB mic plugs into the Pi |
+
+## Face and voice
+
+| # | Part | Qty | Each | Line | Tier | Goes | Connects with |
+|---|---|---|---|---|---|---|---|
+| 10 | Speaker (yours) | 1 | yours | £0 | yours | head, under the top grille | PH2.0 plug into the sound card (see the notes if yours has another plug) |
+| 11 | Laser module (yours) | 1 | yours | £0 | yours | face, 25 mm beside the camera lens, in a printed clip | its two wires into the MOSFET board's output screw terminal |
+| 12 | [DFRobot Gravity MOSFET power controller (DFR0457)](https://uk.farnell.com/dfrobot/dfr0457/mosfet-power-controller/dp/2946078) | 1 | £3.52 *(£2.93 + VAT)* | £3.52 | buy | left chest wall, above the WAGOs | 3-pin Gravity cable to the Pi (male-female jumpers), screw terminals for power and the laser |
+| 13 | LEDs (yours) | 4 | yours | £0 | yours | behind the eye ring's light guide | WS2812: 3 wires; plain LEDs: a 330 Ω resistor each, on female jumpers |
+
+## Motion: 16 servos on one board
+
+| # | Part | Qty | Each | Line | Tier | Goes | Connects with |
+|---|---|---|---|---|---|---|---|
+| 14 | 9 g servos, SG90 or MG90S size (yours) | 16 | yours | £0 | yours | legs 10, neck 2, head turn 1, jaw 1, arms 2 | servo plugs onto the PCA9685 |
+| 15 | [PCA9685 16-channel servo driver, generic blue board with all headers fitted](https://www.onbuy.com/gb/p/17016ch-pwmservoservo-driver-board-controller-iic-pca9685~p220379679/) | 1 | £6.80 *(including delivery)* | £6.80 | buy | right chest wall, upright | female jumpers to the Pi (I²C); servo power into its screw terminal |
+
+## Power
+
+| # | Part | Qty | Each | Line | Tier | Goes | Connects with |
+|---|---|---|---|---|---|---|---|
+| 16 | [Gens Ace Soaring 2S 1000 mAh 30C LiPo, XT60 plug (69.5 × 34 × 11 mm, 63 g)](https://wheelspinmodels.co.uk/i/lipo-2s-7.4v-1000mah-30c-soaring-with-xt60-329016/) | 1 | £8.99 | £8.99 | buy | slides into the backpack | XT60 plug |
+| 17 | [USB 2S LiPo balance charger (XH-3P plug)](https://www.ypc.co.uk/product/jzk-7-4v-2s-lipo-balance-charger-with-xh-3p-plug/) | 1 | £5.99 | £5.99 | basic | outside the robot, on a USB charger | balance plug |
+| 18 | [1–8S LiPo low-voltage alarm](https://www.flyingtech.co.uk/product/1-8s-lipo-battery-tester-low-voltage-alarm/) | 1 | £4.50 | £4.50 | buy | backpack, its display in the back window | onto the battery's balance plug |
+| 19 | [Hobbywing UBEC 3 A, 5 V / 6 V jumper](https://www.ebay.co.uk/itm/313028054273) | 2 | £6.49 *(eBay UK seller)* | £12.98 | buy | right chest wall: A powers the Pi, B the servos | input wires into the WAGOs; output lead into a WAGO (A) or the PCA9685's screw terminal (B) |
+| 20 | [XT60 pigtail, 10 cm 14 AWG, the opposite gender to your battery's plug](https://www.flyingtech.co.uk/product/xt30-xt60-xt90-male-female-10cm-wired-pigtail-connectors/) | 1 | £2.40 *(top of the £1.80–£2.40 range)* | £2.40 | buy | battery plug → fuse and WAGOs | plug, bare wire ends into WAGOs |
+| 21 | [Mini blade inline fuse holder, 14 AWG leads](https://pro.maplin.co.uk/products/mini-blade-in-line-fuse-holder-20a) | 1 | £0.87 | £0.87 | buy | between the XT60 + lead and the WAGO | bare leads into WAGOs |
+| 22 | 7.5 A mini blade fuse | 1 | £0.50 *(estimate)* | £0.50 | buy | in the fuse holder | push in |
+
+## Wiring (all plug-in)
+
+| # | Part | Qty | Each | Line | Tier | Goes | Connects with |
+|---|---|---|---|---|---|---|---|
+| 23 | [WAGO 221-413 lever connectors, pack of 10](https://uk.rs-online.com/web/p/standard-terminal-blocks/8837548) | 1 | £5.52 *(£4.60 + VAT)* | £5.52 | buy | chest floor and left wall (5 to 7 used) | strip 11 mm and close the lever |
+| 24 | [Jumper wires, female–female, 20 cm, pack of 40](https://pro.maplin.co.uk/products/40pcs-dupont-female-to-female-20cm-jumper-wire-connectors) | 1 | £1.27 | £1.27 | basic | everywhere in the chest | push onto header pins |
+| 25 | [Jumper wires, male–female, 20 cm, pack of 40](https://pro.maplin.co.uk/products/40pcs-dupont-male-to-female-20cm-jumper-wire-connectors) | 1 | £1.31 | £1.31 | basic | MOSFET cable and spares | push into sockets and onto pins |
+| 26 | [USB-A extension, 30 cm, right-angled plug](https://innov8wholesale.com/products/usb-2-0-type-a-male-to-female-extension-cable-for-printer-card-reader-keyboard-card-reader) | 1 | £2.95 | £2.95 | buy | from the Pi's USB port up the neck to the sound card | plugs |
+
+## Printing and screws
+
+| # | Part | Qty | Each | Line | Tier | Goes | Connects with |
+|---|---|---|---|---|---|---|---|
+| 27 | [PLA filament, 1 kg (PIP Mini uses about 280 g)](https://www.pricerunner.com/pl/1426-3452680157/3D-Printing/Basic-PLA-Filament-3D-FDM-Printer-Compare-Prices) | 1 | £9.99 | £9.99 | basic | all printed parts |  |
+| 28 | [M2 self-tapping screw set, 500 pieces](https://www.unmannedtechshop.co.uk/products/dronebuildr-philips-self-tapping-screw-set-500pc-m2-m2-3-m2-6-m3) | 1 | £3.95 | £3.95 | basic | shells and brackets (the servos come with their own screws) | screwdriver |
+
+## Keeping it under £100
+
+- **Postage is not in these prices.**  Bought from all the shops above it would add a lot, so group your order.  The PCA9685's price already includes delivery.  Maplin, which has the jumper wires, the fuse holder and a GY-521, delivers free over £35 (otherwise £3.49).  The generic parts (PCA9685, GY-521, HC-SR04, UBECs, XT60 lead, WAGOs, jumpers, USB lead, screws, filament) are also sold on eBay UK and Amazon UK, often with free delivery, at similar prices.
+- **The basics are where you save most.**  If you already have filament, a LiPo charger, M2 screws or jumper wires, take them off: that is up to £22.51.
+- **If you must trim more:** start without the IMU (−£4.78).  PIP Mini can still walk with scripted gaits, but it can't tell when it has fallen over.  Add it later.
+- **Don't trim the safety parts:** the fuse, the LiPo alarm and the balance charger.
 
 ## Parts to check before ordering
 
-- **Hack Pack speaker:** PIP plays sound through the ReSpeaker Lite's 2-pin JST speaker output (Seeed's own speaker for it is 4 Ω).  If your speaker's plug doesn't fit, join its wires to a JST pigtail with a WAGO 221 lever connector: still no soldering.  The head has room for a round speaker up to 40 mm across and 16 mm deep under the top grille; tell me its size if yours is bigger.
-- **Hack Pack laser:** check the label for the class and power.  PIP's depth trick only needs a dot the camera can see, so use a **Class 2 (< 1 mW)** module.  If yours is Class 3R (up to 5 mW), the firmware pulses it at a low duty cycle, but a < 1 mW module is the safer choice around people and pets.  It mounts in a 6–10 mm clip beside the camera.
-- **Battery size:** the backpack bay fits a pack up to 105 × 34 × 24 mm (a slim 3S 2200 mAh).  Measure before buying; many 2200 mAh packs are fatter.
-- **Charger:** the STS3250 leg servos are rated 6–12 V and a full 3S pack is 12.6 V, so PIP's pack is charged to **4.00 V per cell (12.0 V)**.  Pick a balance charger that lets you set the end-of-charge voltage.
-- **No heat-set inserts:** they're installed with a soldering iron, so the design uses self-tapping screws into printed bosses and captive nuts instead.
-- **Tools you need:** a 3D printer (or a print service), small screwdrivers and hex keys, a wire stripper, flush cutters, a LiPo balance charger, and ideally a multimeter.  No soldering iron.
+- **Your servos:** PIP Mini needs **16** positional 9 g servos (SG90 or MG90S size, 180° travel).  Continuous-rotation "360°" servos won't work as joints.  Metal-gear MG90S servos are better in the hips and knees.
+- **Pins already fitted:** the GY-521 IMU must come with its header pins **soldered on**; many listings ship them loose.  Get a generic blue PCA9685 board, which comes with every header fitted, and not the Adafruit one, whose headers you solder yourself.
+- **Your speaker:** the sound card takes a 2-pin **PH2.0** plug.  If your speaker has bare wires or another plug, join its wires to a PH2.0 pigtail lead with WAGOs (still no soldering).  The head has room for a round speaker up to 36 mm across and 12 mm deep; tell me its size if yours is bigger.
+- **Your laser:** check its label.  Use it only if it is **Class 2 (under 1 mW)** or weaker, and check its voltage: PIP Mini feeds it from the 5 V servo supply through the MOSFET board.  It fits a printed clip for a 6 mm barrel.
+- **Your LEDs:** WS2812/NeoPixel LEDs need 3 wires and give every mood its own colour.  Plain LEDs need a 330 Ω resistor each, and they show only one colour.
+- **Your microphone:** the sound card has one built in.  A USB microphone plugs straight into the Pi; a bare analogue microphone module needs an ADC, so leave it out.
+- **Battery:** the backpack takes a pack up to 72 × 40 × 12 mm.  Check the XT60 gender: the pigtail must be the opposite gender to the battery's plug.
+- **Printer:** the parts fit a 180 × 180 mm print bed.  A print service would cost more than the whole electronics list, so this build assumes you have a 3D printer or can borrow one.
+- **Tools:** small screwdrivers, a wire stripper, flush cutters and ideally a multimeter.  No soldering iron.

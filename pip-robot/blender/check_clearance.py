@@ -9,12 +9,11 @@ servo splines sit inside their horns) are listed once and then ignored.
     python check_clearance.py                 (with the `bpy` pip module)
     blender --background --python check_clearance.py
 
-Results (Dec 2026 model), used by sim/pip_sim.py -> feasible():
-  * chin tuck (neck pitch + head pitch) is clear up to 155 deg, e.g. 90 + 65, 100 + 55,
-    110 + 45; beyond that the eye ring or the jaw reaches the ultrasonic cans / nose
-  * with the head neutral or tucked up to 95 deg the legs fold to hip -95 / knee -65; deeper
-    folds put the feet into the chest
-  * with the chin tucked past 95 deg the legs cannot fold forward at all (the feet hit the hood)
+Results (PIP Mini, Dec 2026 model), used by sim/pip_sim.py -> feasible():
+  * chin tuck (neck pitch + head pitch) is clear up to 150 deg, e.g. 60 + 60 or 90 + 60;
+    at 155 deg the eye ring or the jaw reaches the ultrasonic cans on the chest
+  * the legs fold to hip -95 / knee -40 or hip -70 / knee -70 with the head in any of the
+    tested poses; deeper folds put the ankle servos or the feet into the chest
 """
 import os
 import sys
@@ -29,7 +28,7 @@ from mathutils.bvhtree import BVHTree
 import build_pip as B
 
 SOLID = {"shell", "trim", "eye", "servo", "horn", "bracket", "sole"}
-HEAD_BONES = {"head_pitch", "head_yaw", "head_roll", "jaw"}
+HEAD_BONES = {"head_pitch", "head_yaw", "jaw"}
 LEG_PREFIXES = ("hip", "knee", "ankle", "foot", "thigh", "shin")
 
 

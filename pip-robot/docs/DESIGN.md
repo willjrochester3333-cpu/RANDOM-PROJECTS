@@ -1,300 +1,267 @@
-# PIP: design document
+# PIP Mini: design document
 
-![PIP](../renders/pip_hero.png)
+PIP Mini is a small two-legged companion robot built for **under £100 of new parts** around
+things you already have: a Raspberry Pi 5, 9 g hobby servos, a microphone, a speaker, a laser and
+LEDs.  It keeps the look of the bigger PIP design, a fan design inspired by Pollen Robotics'
+Microduck.  That means:
+- a loaf-shaped head with one big camera eye and an orange bill that opens;
+- a neck that leans back;
+- backward-bending "bird" legs with chunky feet.
 
-PIP is a small two-legged companion robot that walks, hops, listens, talks, sees in depth and
-shows its moods.  **All of its AI runs on the robot**, and **nothing in it is soldered**.
+It also keeps the two small arms and the tall chest you asked for.  Nothing in it is soldered,
+and all its thinking runs on the Pi.
 
-PIP is a fan design inspired by Pollen Robotics' open-source
-[Microduck](https://pollen-robotics.com/microduck/).  It is not affiliated with Pollen
-Robotics.  Keep it non-commercial and don't use Pollen branding; see
-[`NOTICE.md`](../NOTICE.md) for the license and credits.
+![PIP Mini](../renders/pip_hero.png)
 
 ## 1. What you asked for, and where it is
 
-| Request | PIP's answer |
+| you asked for | in PIP Mini |
 |---|---|
-| Looks almost exactly like Microduck | Microduck's silhouette (domed hood, flat bill, tall chest, bird-style legs, orange feet), scaled 1.4× so off-the-shelf parts fit |
-| Two small arms | 1-DOF arms, one STS3032 micro servo each: wave, point, help with balance and with getting up |
-| Taller chest for electronics | 40 mm taller than the scaled Microduck chest: Raspberry Pi 5 + AI HAT+ 2, power bay, three servo adapters, IMU, plus a spare bay |
-| Regular servos instead of custom motors | Feetech STS serial-bus servos: 8 × STS3250 (legs), 4 × STS3215 (hip yaw, neck), 5 × STS3032 (head, jaw, arms) |
-| Face fits a Raspberry Pi AI Camera and the Hack Pack laser for depth | camera in the centre of the face; laser 38 mm to its side for triangulation; status OLED on the other side; 12 RGB LEDs light a ring round the lens |
-| Microphone | Seeed ReSpeaker Lite, a 2-mic array with its own audio DSP, under the hood |
-| The Hack Pack speaker | in the hood under the top grille, driven by the ReSpeaker Lite's amplifier |
-| Ultrasonic sensor | SparkFun TCT40 Qwiic in the chest front: the two cans are PIP's "nostrils" |
-| LED lights | eye ring (mood colours) and the OLED (faces, status, distance read-out) |
-| Everything runs locally, quite smart | Pi 5 8 GB + AI HAT+ 2 (Hailo-10H, 40 TOPS, 8 GB of its own RAM) for a local LLM/VLM; the AI Camera runs object detection on the sensor itself |
-| Walk, jump, somersault | walks (gait learned in simulation); hops (small, see §7); forward roll is a goal still to be proven; aerial flips are impossible with these servos |
-| Small, compact, cute | 42 cm tall, 2.2 kg (Microduck is about 27 cm); see §8 for why it grew |
-| No soldering anywhere | every joint is a plug, a screw terminal, a WAGO lever or a header socket: [`WIRING.md`](WIRING.md) |
-| "…can you also make room for" (cut off) | a **50 × 34 × 16 mm spare bay** at the top of the chest, waiting for your answer |
+| under £100 for the whole build | £74.15 of parts you don't have, plus up to £22.51 of workshop basics (filament, charger, screws, jumper wires) if you don't have those either: [BOM](BOM.md) |
+| use my Raspberry Pi 5 and 9 g servos | the Pi 5 stands upright in the chest; 16 × 9 g servos on one PCA9685 board |
+| use my microphone, speaker, laser and LEDs | speaker under the head's top grille, laser in the face beside the lens, LEDs behind the eye ring.  The USB sound card has a microphone too, in case yours doesn't suit. |
+| look almost exactly like the Microduck | head and legs follow the Microduck's shapes (head at 0.92×, legs at 0.84×) |
+| two small arms, a taller chest | two 1-DOF arms on 9 g servos; the chest is 104 mm tall to hold the Pi 5 |
+| camera in the face, laser for depth | an OV5647 camera in the eye, the laser 25 mm beside it: depth by triangulation (section 6) |
+| ultrasonic sensor | an HC-SR04 looks out of the chest |
+| walk, jump, somersault | walks slowly; "jumps" are small bounces; the somersault is a stretch goal (section 7) |
+| quite smart, all on board | wake word, speech, a small language model, vision and the voice all run on the Pi 5 (section 5) |
+| no soldering | plugs, screw terminals, WAGO levers and jumpers only ([WIRING](WIRING.md)) |
+| "…can you also make room for" | your message was cut off here.  There is a 40 × 20 × 14 mm spare bay at the top of the chest, ready for whatever it was. |
 
 ## 2. Key numbers
 
 | | |
 |---|---|
-| Height | 420 mm overall; camera at 384 mm; shoulders 238 mm; hip axis 137 mm |
-| Footprint | 201 × 174 mm standing |
-| Mass | 2.21 kg (servos 0.92 kg, electronics and battery 0.57 kg, printed parts 0.66 kg, other hardware 0.07 kg) |
-| Degrees of freedom | 17 |
-| Battery | 3S LiPo 2200 mAh, charged to 12.0 V; about 40 min of mixed use, swappable |
-| Compute | Pi 5 8 GB (4 × Cortex-A76) + Hailo-10H (40 TOPS INT4) + IMX500 on the camera |
-| Parts cost | about $1,968, or $1,288 with cheaper leg servos ([BOM](BOM.md)) |
-
-![general arrangement](../renders/pip_design_sheet.png)
+| Size | 302 mm tall, 137 mm wide, 138 mm front to back |
+| Mass | about 709 g, worked out from the 3D model ([details](../sim/sim_report.md)) |
+| Joints | 16: per leg hip yaw, hip roll, hip pitch, knee, ankle; neck pitch, head pitch, head turn, jaw, two arms |
+| Brain | Raspberry Pi 5 (yours) |
+| Senses | OV5647 camera + your laser (depth), HC-SR04 ultrasonic, MPU-6050 IMU, the sound card's microphone |
+| Face and voice | eye ring lit by your 4 LEDs, opening jaw, your speaker |
+| Power | 2S 1000 mAh LiPo in a backpack: about 20 min walking or 40 min sitting and talking |
+| Printing | about 280 g of PLA; the largest part fits a 180 × 180 mm bed |
 
 ## 3. Mechanics
 
+![design sheet](../renders/pip_design_sheet.png)
+
 ### Joints
 
-| Joint | Servo | Qty | What it does |
-|---|---|---|---|
-| hip yaw | STS3215 12 V, 30 kg·cm | 2 | turn each leg (steering) |
-| hip roll | STS3250 12 V, 50 kg·cm | 2 | shift weight side to side |
-| hip pitch | STS3250 | 2 | swing the thigh |
-| knee | STS3250 | 2 | bird-style knee: it sits behind the hip and bends backwards |
-| ankle | STS3250 | 2 | keep the foot flat, push off |
-| neck pitch | STS3215 | 1 | lean the whole neck (base of the neck, inside the chest "nose") |
-| head pitch | STS3215 | 1 | nod (top of the neck) |
-| head yaw | STS3032 6 V, 4.5 kg·cm | 1 | look left and right |
-| head roll | STS3032 | 1 | tilt the head (curious look) |
-| jaw | STS3032 | 1 | open the bill while talking |
-| arm | STS3032 | 2 | one shoulder joint per arm |
+Every joint is a 9 g servo (SG90 size: 22.8 × 12.2 mm body) driving its part through a horn.  The
+servos sit in printed pockets with their own mounting screws.
 
-Every servo is a smart bus servo with a 12-bit magnetic encoder.  It reports position, speed,
-load, voltage and temperature, which the walking policy needs.  The legs use the 50 kg·cm
-STS3250 because a leg servo must hold the robot on one foot, react fast enough to catch a
-stumble, and survive falls.  The sim shows standing needs only 13 % of its rated torque and a
-deep crouch 28 % (on one foot, about double), which leaves room for dynamic moves and
-for wear.
+| joint | where | notes |
+|---|---|---|
+| hip yaw ×2 | in the bottom of the chest, axis vertical | turns each leg for steering |
+| hip roll ×2 | under the hip-yaw horns, axis front to back | shifts the weight over the standing foot |
+| hip pitch ×2 | inside the thigh pods | swings the leg |
+| knee ×2 | at the bottom of the thigh pods | bends backwards, like a bird's |
+| ankle ×2 | on the shin, above the foot | keeps the foot flat |
+| neck pitch | inside the chest's front "nose" | leans the neck |
+| head pitch | at the top of the neck | nods the head |
+| head turn | in the head floor | looks left and right |
+| jaw | in the head's side | opens the bill when PIP talks |
+| arm ×2 | in the chest's upper side walls | raises each arm |
 
-The legs are 58.6 mm thigh and 61.6 mm shin, in the same layout as Microduck's: hip yaw on top,
-then a roll/pitch pair, a backward-bending knee, and the ankle.  The neck is two pitch joints
-in series, so PIP can stretch up, duck its head, and look at the floor in front of its feet.
+Fit each horn with the servo centred so the joint's working range sits inside the servo's 180°
+(table in [WIRING section 2](WIRING.md#2-servos)).
 
 ### Shell and printing
 
-- PETG shells, 2.2 mm walls; TPU 95A soles and jaw pad.  About 600 g of PETG and 60 g of TPU.
-- **No heat-set inserts** (they need a soldering iron).  Covers use self-tapping screws into
-  printed bosses; load-bearing joints use machine screws into captive (trapped) nuts.
-- The battery hangs in a backpack behind the hips, under a grey door that slides off upwards,
-  so a pack can be swapped in seconds.
-- `blender/build_pip.py` builds every part at true scale.  Its packaging check confirms that
-  no two internal parts overlap and nothing pokes through the shells.
+- PLA, 1.6 mm walls (four lines of a 0.4 mm nozzle).  About 280 g of printed parts in all.
+- The chest is one box with a lid at the back, plus the nose; the head is a hood, a face plate,
+  the bill and the jaw; each leg has a thigh pod, a shin plate and a foot.  The backpack is a
+  sliding door that holds the battery.
+- Print the soles in TPU if you have it.  Otherwise print them in PLA and stick on rubber feet
+  or a strip of non-slip mat.
+- No heat-set inserts (fitting those needs a soldering iron): M2 self-tapping screws go into
+  printed bosses.
 
 ### Clearance limits
 
-Measured on the model with `blender/check_clearance.py` (triangle-level collision of the real
-shapes).  The firmware clips every joint command to these limits, and the simulation uses the
-same numbers.
+`blender/check_clearance.py` moves the 3D model through its joint ranges and tests every part
+against every other part:
+- **Chin tuck:** neck pitch plus head pitch is clear up to **150°**.  At 155° the eye ring or
+  the jaw reaches the ultrasonic sensor's cans.
+- **Leg folds:** clear to **hip −95° with knee −40°**, or **hip −70° with knee −70°**.  Deeper
+  folds put the ankle servos or the feet into the chest.
 
-| Motion | Limit |
-|---|---|
-| Chin tuck (neck pitch + head pitch) | 155° total, e.g. 90° + 65°; beyond that the eye ring or jaw meets the ultrasonic cans |
-| Leg fold, head neutral or tucked up to 95° | hip −95°, knee −65° |
-| Leg fold, chin tucked past 95° | legs can't fold forward (the feet hit the hood) |
+The physics check and the 3D viewer use the same limits.
 
 ## 4. Electronics layout
 
 ![x-ray](../renders/pip_xray.png)
 
-| Where | What |
-|---|---|
-| **Head** | AI Camera (centre), 12-LED eye ring + NeoDriver, OLED, laser + MOSFET driver, ReSpeaker Lite with its mics under the top of the hood, Hack Pack speaker, head yaw / roll / jaw servos |
-| **Chest, top** | Raspberry Pi 5 + Active Cooler + AI HAT+ 2; bus adapters A and B on the side walls; the **spare bay** (green in the x-ray) |
-| **Chest, middle** | electronics tray: BNO085 IMU at the centre, close to the hips |
-| **Chest, bottom (power bay)** | 5 V 5 A buck, 6 V UBEC, power switch, 10 A fuse, INA228 monitor, two WAGO bus bars; bus adapter C between the hip-yaw servos; ultrasonic sensor at the front |
-| **Back** | 3S LiPo in its cradle under the battery door, red rocker switch, cooling vents |
+The chest, seen from the front:
+- **Raspberry Pi 5:** stands upright against the back, its ports facing down, with the cooler
+  under the back vents.
+- **Ultrasonic sensor:** behind the front wall; its two cans look out through the chest.
+- **Right wall:** the PCA9685 servo board, upright, with the two UBECs in front of it.
+- **Left wall:** the MOSFET board for the laser, with the two WAGOs that feed the Pi below it.
+- **Floor:** the IMU, the two battery WAGOs and the hip-yaw servos.
+- **Top:** the arm servos in the side walls, the neck servo in the nose, and the green spare bay.
 
-Full wiring, pin map, power tree and servo IDs: [`WIRING.md`](WIRING.md).  Every part, price
-and link: [`BOM.md`](BOM.md).
+The head holds:
+- the camera behind the eye;
+- the laser beside the lens;
+- the LEDs behind the eye ring;
+- the speaker under the top grille;
+- the USB sound card;
+- the head-turn and jaw servos.
 
-### Why these boards
+The packaging check in `build_pip.py` makes sure no two parts overlap and nothing pokes through
+a shell.  It includes the plugs on the boards and the jumpers sticking out of them, because on a
+board this small the connectors take more room than the boards.
 
-- **Raspberry Pi 5 + AI HAT+ 2.**  The Raspberry Pi AI Camera only works with a Raspberry
-  Pi, so the brain had to be one.  The AI HAT+ 2's Hailo-10H has 8 GB of its own memory, so a
-  small language model runs on the HAT and leaves the Pi's 8 GB for speech, vision and motion.
-  Raspberry Pi's own figures show it processing a prompt about six times faster than the Pi's
-  CPU.
-- **Raspberry Pi AI Camera (Sony IMX500).**  It runs a detection network on the sensor itself
-  and sends the results with every frame, so finding people, pets and objects costs the Pi
-  almost nothing.
-- **Feetech STS bus servos.**  Off the shelf, much cheaper than comparable Dynamixels, three
-  wires daisy-chained, and with full feedback for a learned walking policy.
-  The 12 V STS3250 and STS3215 are the same size, so you can start with the cheap ones in the
-  legs and upgrade later.
-- **ReSpeaker Lite.**  Its XMOS chip does echo cancellation, noise suppression and beamforming,
-  so PIP can hear you while it is talking and its servos are whirring.  It is a plain USB sound
-  card to Linux, and it has the speaker amplifier on board.
-- **STEMMA QT / Qwiic boards.**  The IMU, power monitor, ultrasonic, OLED and LED driver all
-  plug into one 4-wire chain with no soldering.  The NeoDriver and the MOSFET driver come with
-  screw terminals already fitted.
+### Why these parts
+
+- **PCA9685:** one I²C board drives all 16 servos with steady pulses.  The Pi's own PWM pins
+  would jitter.  The generic board comes with every header fitted.
+- **Two UBECs:** the servos' current spikes would reset the Pi if they shared its supply.
+  Hobbywing's 3 A UBECs run from the 2S pack, give 5 A for a few seconds, and come with wires
+  already on.
+- **OV5647 camera:** £6.45 against about £70 for the AI Camera.  The Pi 5 does the vision
+  itself.  (If you do have a Raspberry Pi AI Camera, it has the same 25 × 24 mm mounting holes
+  and fits the same face: use it.)
+- **USB sound card:** the Pi 5 has no audio jack.  This card has an amplifier for your speaker
+  and a microphone, and needs no driver.
+- **DFR0457 MOSFET board:** a Pi pin can't safely power a laser module.  This board switches it
+  from a 3.3 V pin and has screw terminals.
+- **2S 1000 mAh LiPo:** light (63 g), and enough current for 16 servos.
 
 ## 5. Software and AI (all on board)
 
 ```mermaid
 flowchart TB
     subgraph SENSE["senses"]
-        CAM["AI Camera<br/>detections on the sensor"]
+        CAM["OV5647 camera"]
         LAS["laser dot<br/>depth"]
         US["ultrasonic<br/>obstacles"]
-        MIC["ReSpeaker<br/>clean audio"]
-        IMU["IMU + servo feedback"]
+        MIC["sound card mic"]
+        IMU["MPU-6050<br/>tilt, falls"]
     end
-    subgraph MIND["Pi 5 + AI HAT+ 2"]
-        WAKE["wake word<br/>'hey PIP'"] --> STT["speech to text<br/>Whisper, Pi CPU"]
-        STT --> LLM["small LLM / VLM<br/>on the Hailo-10H"]
+    subgraph MIND["Raspberry Pi 5"]
+        WAKE["wake word<br/>'hey PIP'"] --> STT["speech to text<br/>whisper.cpp"]
+        STT --> LLM["small language model<br/>llama.cpp, 1B-class"]
         LLM --> BT["behaviour engine<br/>moods, tricks, safety"]
+        VIS["vision<br/>faces, objects"] --> BT
         BT --> TTS["text to speech<br/>Piper"]
-        BT --> POL["motion policies<br/>ONNX at 50 Hz<br/>walk · stand · hop<br/>get up · roll"]
+        BT --> MOT["motion<br/>gaits, poses, balance"]
     end
     MIC --> WAKE
-    CAM --> BT
+    CAM --> VIS
     LAS --> BT
     US --> BT
-    IMU --> POL
-    POL --> SERVO["17 servos"]
+    IMU --> MOT
+    MOT --> SERVO["16 servos<br/>via the PCA9685"]
     TTS --> SPK["speaker + jaw"]
-    BT --> FACE["eye ring + OLED"]
+    BT --> FACE["eye LEDs"]
 ```
 
-- **OS:** Raspberry Pi OS (64-bit).  Separate processes for motion, perception, voice and
-  behaviour, talking over a small local message bus.  The motion process runs at real-time
-  priority on its own CPU core.
-- **Motion:** neural-network policies trained in simulation and exported to ONNX run at
-  50 Hz.  They read the IMU, joint positions and speeds, and the last action, and write 17
-  joint targets.  The behaviour engine picks the policy (walk, stand, hop, get up) and sends
-  it velocity and head commands.
-- **Vision:** the IMX500 does object and person detection on the sensor (Raspberry Pi
-  provides ready-made models for it).  The camera image also goes to the vision-language
-  model when you ask "what do you see?".
-- **Voice:** wake word with openWakeWord, then speech to text with Whisper on the Pi's CPU.  A
-  small language model on the Hailo-10H writes PIP's answer and can call tools (`walk_to`,
-  `wave`, `look_at`, `dance`, `say`).  Piper speaks the answer, and the jaw servo follows the
-  speech volume.
-- **Moods:** neutral, happy, curious, listening, scanning, sleepy and love, shown on the eye
-  ring and the OLED and driven by events (voices, faces, being picked up, falls, battery level).
+- **OS:** Raspberry Pi OS (64-bit).  Motion, vision, voice and behaviour run as separate Python
+  processes that talk over a small local message bus.  Motion gets its own CPU core.
+- **Motion:** gaits are keyframes and smooth curves, sent through `Robot.leg_ik` (ported from
+  `build_pip.py`) to 16 servo angles at 50 Hz over I²C.  The IMU trims the hip-roll and ankle
+  servos to keep the body level, and spots falls.  Walking is slow and careful (section 7).
+- **Vision:** `picamera2` captures frames; OpenCV finds faces and a small detector (a
+  YOLO-nano-class model) finds objects at a few frames a second on the Pi's CPU.  PIP turns its
+  head to follow the nearest face.
+- **Voice:** openWakeWord listens for the wake word.  whisper.cpp (a tiny or base model) turns
+  speech into text.  A 1B-class language model in llama.cpp writes short answers and picks
+  actions (`walk`, `wave`, `look_at`, `dance`, `say`).  Piper speaks the answer, and the jaw
+  follows the speech volume.  A Pi 5 with 8 GB runs this comfortably; with 4 GB, use the
+  smallest models.
+- **Moods:** neutral, happy, curious, listening, scanning, sleepy and love.  They are shown with
+  the eye LEDs (each mood has its own colour if your LEDs are RGB) and with the head and arms.
+  Voices, faces, being picked up, falls and the battery level change the mood.
 
 ![moods](../renders/pip_moods.png)
 
-## 6. Depth from the AI Camera and the Hack Pack laser
+## 6. Depth from the camera and your laser
 
 ![depth](../renders/pip_depth.png)
 
-The laser points straight ahead, parallel to the camera, 38 mm to one side.  The camera sees the
-red dot offset from the centre of the image by *x* pixels.  The closer the object, the bigger the
-offset: **Z = f · b / x** (*f* is the focal length in pixels, about 480 for a 640-pixel-wide
-frame; *b* = 38 mm).
+The laser sits 25 mm to the side of the camera lens and points straight ahead, parallel to the
+camera.  Its red dot lands on whatever is in front of PIP.  The nearer the object, the further
+the dot sits from the centre of the picture:
 
-| Distance | Dot offset | Depth change for one pixel of offset |
-|---|---|---|
-| 30 cm | 61 px | about 5 mm |
-| 1 m | 18 px | about 55 mm |
-| 2 m | 9 px | about 22 cm |
+    distance Z = f × b / x
+    f = focal length in pixels (about 635 px for a 640-pixel-wide OV5647 frame)
+    b = 25 mm (laser-to-lens distance)
+    x = the dot's offset from the image centre, in pixels
 
-The laser is on for one frame and off for the next.  Subtracting the two frames leaves only
-the dot, so PIP finds it even in daylight, and finding the dot's centre to a fraction of a pixel
-improves the numbers above several times.  Calibrate *f · b* once by pointing PIP at a wall at
-known distances.  The ultrasonic sensor covers what the dot misses (glass, black cloth, wide
-obstacles).
+| distance | dot offset |
+|---|---|
+| 30 cm | 53 px |
+| 1 m | 16 px |
+| 2 m | 8 px |
 
-**Laser safety:**
-- Use a **Class 2 (under 1 mW)** module only.
-- It is pulsed: on for one camera frame (about 1/30 s) per reading, a few readings a second.
-- The firmware blanks it whenever the AI Camera sees a person or a pet.
-- The beam points level or down at the floor, never up at eye height on purpose.
+To find the dot reliably, PIP takes two frames, one with the laser on and one with it off, and
+looks for the red spot that changed.  That gives one accurate distance per pair of frames,
+straight ahead of the eye.  Turning the head sweeps it like a radar.  With the ultrasonic
+sensor's wider cone it is enough to avoid edges and walls and to judge how far away a toy is.
+
+**Eye safety rules for the software:** use the laser only if it is Class 2 (under 1 mW) or
+weaker; switch it on for one camera frame per reading, never continuously; and keep it off
+whenever the vision sees a face, a person or a pet.
 
 ## 7. What the physics says (honest results)
 
-`sim/pip_sim.py` is a MuJoCo model built from the same geometry, masses and servo limits
-([`sim/sim_report.md`](../sim/sim_report.md), [`sim/README.md`](../sim/README.md)).
+From [`sim/sim_report.md`](../sim/sim_report.md), a MuJoCo model built from the 3D model's
+masses and SG90 torque and speed limits:
+- **Standing:** easy.  Each servo uses 12–20 % of its stall torque.
+- **Walking:** yes, slowly.  On one foot the knee needs 24 % of stall and the hip-roll servo up
+  to 52 %.  Expect short, careful steps of a few centimetres, about one a second, with the body
+  swaying over each foot.  MG90S metal-gear servos in the hips and knees add margin and survive
+  falls better.
+- **Jumping:** a bounce.  The best hop lifts the feet about 2 mm; cheap clone servos don't
+  leave the floor at all.  9 g servos are too weak for real jumps.
+- **Aerial flips:** no; they would need a 19–34 cm jump.
+- **Forward roll (somersault):** not yet.  The best scripted roll turns PIP Mini 98° and falls
+  back, and an automatic search over the roll's timing also stalls at about 90°.  To get over
+  its head, PIP Mini needs a lighter head or a whole-body move learned in 3-D simulation that
+  rolls over a shoulder, the way the Microduck does.  Treat it as a stretch goal.
 
-| Question | Answer |
+![somersault](../renders/pip_somersault.png)
+
+## 8. Build phases
+
+1. **Print and fit:** print the parts; fit each servo with its horn centred (WIRING section 2).
+2. **Power on the bench:** wire the battery, fuse, WAGOs and UBECs; check both outputs read 5 V
+   with the multimeter before anything else is connected.
+3. **Brain and servos:** connect the Pi and the PCA9685, and move each servo from a Python
+   script (Adafruit's `adafruit-circuitpython-servokit` works on the Pi 5).
+4. **Senses:** camera, ultrasonic, IMU, sound card; test each on its own.
+5. **Stand, then walk:** start with poses from the 3D viewer, then a slow gait held up by a
+   string, then on the floor.
+6. **Voice and personality:** wake word, speech, language model, Piper; then moods.
+7. **Laser depth:** calibrate the focal length with a target at known distances.
+
+## 9. Safety
+
+- LiPo: charge outside the robot and never unattended; stop at the alarm; keep the fuse in;
+  unplug the battery when PIP Mini is off.
+- Laser: Class 2 or below only, pulsed, and off whenever the camera sees eyes.
+- Servos pinch: keep fingers out of the legs while it moves.
+
+## 10. What changed from the big PIP
+
+The first Microduck-style PIP (42 cm, Feetech bus servos, AI Camera, AI HAT+ 2, about $1,968) is
+still in the git history (commit `db8f123`).  PIP Mini keeps its look and layout but:
+- uses your Raspberry Pi 5 and 9 g servos;
+- has a smaller body sized round them (302 mm);
+- swaps the AI Camera and AI HAT+ 2 for an OV5647 camera and the Pi's own CPU;
+- swaps the 3S pack and bus servo adapters for a 2S pack, two UBECs and one PCA9685;
+- drops the OLED and the head-roll servo.
+
+## 11. Files
+
+| file | what |
 |---|---|
-| Standing and walking | Easy.  Knee servos use 13 % of their rated torque standing and 28 % in a deep crouch, on two feet |
-| Jumping | **Hops only.** The feet clear the floor by about 7 mm for about 30 ms (4 mm with the budget STS3215 legs).  Strong servos are geared for torque, not speed: the hips can't rise faster than about 0.4 m/s |
-| Aerial flip | **No.** It needs a 25–50 cm jump (2–3 m/s take-off), five times faster than the legs can push.  That takes brushless leg motors, not bus servos |
-| Forward roll (ground somersault) | **Not proven.** The best scripted roll in the 2-D sim turns PIP 133° and falls back; going over the head needs about 1.9 J more than lying face down |
-
-![poses](../renders/pip_poses.png)
-
-### The plan for the somersault
-
-![somersault motion study](../renders/pip_somersault.png)
-
-The real Microduck does its tricks with policies learned in 3-D simulation, where the robot
-can also roll slightly over a shoulder, which a side-view model can't try.  PIP's plan is the
-same; the motion study above is the target.  If the 3-D training also comes up short, these
-design changes lower the barrier, best first:
-
-1. **Deeper chin tuck.**  With a 180° tuck the barrier drops from 209 mm to 163 mm of
-   centre-of-mass height (PIP stands at 186 mm).  Recess the ultrasonic cans and slim the nose
-   so the head can fold further.
-2. **Lighter head.**  Move the ReSpeaker into the chest and use a smaller speaker.
-3. **Longer arms.**  Give them reach to push off the floor at the top of the roll.
-
-## 8. Why PIP is 42 cm and not 27 cm
-
-Microduck stands about 27 cm tall.  PIP is Microduck scaled by 1.4 (38 cm) plus a chest 40 mm
-taller (42 cm), because:
-- an STS3250 is 45 × 25 × 35 mm;
-- a Pi 5 with its cooler and the AI HAT+ 2 is a 56 × 89 × 31 mm stack;
-- you asked for a bigger electronics chest and an AI Camera in the face.
-
-At 1.0× none of that fits.  At 1.4× the legs still have plenty of torque (torque needs grow with
-the fourth power of size and the STS3250 has 2–3× what PIP needs).  But speed doesn't scale up
-as well, which is why the hops are small.  A smaller PIP would need custom actuators and a
-smaller computer, which goes against the "regular servos" and "AI Camera" requests.
-
-## 9. Training the walk (and the rest) in simulation
-
-1. **3-D model.**  Export an MJCF of all 17 joints from the Blender model (joint frames, masses,
-   inertias, simple collision shapes).  `sim/pip_sim.py` already has the 2-D version.
-2. **Servo models.**  Measure each servo type on a bench (torque–speed, friction, backlash,
-   delay) and fit a motor model.  This step makes sim-to-real work.
-3. **Train with PPO.**  Use MuJoCo (the [microduck_rl](https://github.com/pollen-robotics/microduck_rl)
-   recipe) or Isaac Lab (as in [NVIDIA's Microduck guide](https://huggingface.co/blog/nvidia/microduck-isaac-lab-sim-to-real)).
-   Train these skills: walk with velocity commands, stand and balance, get up from the front
-   and from the back, hop, and later the roll.
-4. **Domain randomisation.**  Vary mass (±10 %), friction, servo strength (±15 %), latency
-   (5–20 ms) and IMU noise, so the policy works on the real robot.
-5. **Deploy.**  Export to ONNX and run at 50 Hz on the Pi.  The first tests run on a harness,
-   then on a foam mat.
-
-## 10. Build phases
-
-1. **Order and test-print.**  Order the parts.  Print one servo pocket, one horn coupler and the
-   face plate first to check the fit.  Measure the Hack Pack speaker and laser.
-2. **Bench electronics.**  Set up the Pi, HAT, camera and ReSpeaker on the desk.  Check every
-   address on the I²C chain.  Set each servo's ID and test one bus.  Check the power path with
-   the INA228.
-3. **Legs on a stand.**  Assemble the legs, calibrate the zero positions, and sweep every joint
-   inside the clearance limits.
-4. **Head and face.**  Calibrate the camera and laser depth (*f · b*), set up the eye-ring and
-   OLED moods, and sync the jaw to speech.
-5. **Simulation and RL.**  Build the 3-D model and train walking, standing and getting up.
-   Test on a harness.
-6. **Tricks.**  Hops, then roll attempts on a foam mat.
-7. **Personality.**  Voice, LLM tools and behaviours.
-
-## 11. Safety
-
-- **Power off:** the red rocker on the back cuts all power.  Shut the Pi down from software
-  first when you can ("PIP, go to sleep").
-- **Pinch points:** strong leg servos.  Keep fingers out of the knees and hips while PIP is
-  powered.  A voice "stop" or a pick-up (detected by the IMU) relaxes the legs.
-- **LiPo:** charge to 4.00 V per cell, on a fire-safe surface, never unattended.  PIP sits down
-  at 9.9 V.
-- **Laser:** Class 2 only; pulsed; blanked when it sees a person or a pet.
-
-## 12. Files
-
-| Path | What |
-|---|---|
-| `blender/build_pip.py` | builds the whole robot in Blender, rigged (one bone per servo), with a packaging check |
-| `blender/render_pip.py` | renders every image in `renders/` and exports `pip.blend` and `pip.glb` |
-| `blender/check_clearance.py` | measures the joint clearance limits |
-| `blender/pip.blend`, `blender/pip.glb` | the model; the GLB opens in any 3D viewer |
-| `blender/legacy/` | the first PIP design (a plain robot, before the Microduck style) |
-| `sim/` | the MuJoCo physics check and its report |
-| `docs/` | this document, the wiring guide and the bill of materials |
+| [`blender/build_pip.py`](../blender/build_pip.py) | builds the rigged 3D model, checks the packaging, writes the masses |
+| [`blender/render_pip.py`](../blender/render_pip.py) | makes every picture in `renders/` and exports `pip.blend` / `pip.glb` |
+| [`blender/check_clearance.py`](../blender/check_clearance.py) | measures how far each joint can move before parts touch |
+| [`sim/pip_sim.py`](../sim/pip_sim.py) | the physics check |
+| [`viewer/`](../viewer/) | the 3D viewer page |
+| [`docs/BOM.md`](BOM.md), [`docs/WIRING.md`](WIRING.md) | parts and wiring |
