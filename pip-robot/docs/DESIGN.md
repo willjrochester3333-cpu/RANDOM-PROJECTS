@@ -1,8 +1,11 @@
 # PIP Mini: design document
 
-PIP Mini is a small two-legged companion robot built for **under £100 of new parts** around
-things you already have: a Raspberry Pi 5, 9 g hobby servos, a microphone, a speaker, a laser and
-LEDs.  It keeps the look of the bigger PIP design, a fan design inspired by Pollen Robotics'
+PIP Mini is a small two-legged companion robot built around things you already have: a
+Raspberry Pi 5, 9 g hobby servos, a microphone, a speaker, a laser and LEDs.  For now every other
+electronic part counts as yours too, so the bill is the build itself: **£53 of filament**, plus
+up to £5.99 of screws and cable ties.
+
+PIP Mini keeps the look of the bigger PIP design, a fan design inspired by Pollen Robotics'
 Microduck.  That means:
 - a loaf-shaped head with one big camera eye and an orange bill that opens;
 - a neck that leans back;
@@ -17,7 +20,7 @@ and all its thinking runs on the Pi.
 
 | you asked for | in PIP Mini |
 |---|---|
-| under £100 for the whole build | £74.15 of parts you don't have, plus up to £22.51 of workshop basics (filament, charger, screws, jumper wires) if you don't have those either: [BOM](BOM.md) |
+| the build without electronics at about £50 | £53 of filament (white and orange PLA, yellow TPU) from one shop with free delivery, plus up to £5.99 of screws and cable ties.  The electronics count as yours for now; their prices (£82.72 if all bought new) stay in the [BOM](BOM.md) for the total later. |
 | use my Raspberry Pi 5 and 9 g servos | the Pi 5 stands upright in the chest; 16 × 9 g servos on one PCA9685 board |
 | use my microphone, speaker, laser and LEDs | speaker under the head's top grille, laser in the face beside the lens, LEDs behind the eye ring.  The USB sound card has a microphone too, in case yours doesn't suit. |
 | look almost exactly like the Microduck | head and legs follow the Microduck's shapes (head at 0.92×, legs at 0.84×) |
@@ -40,7 +43,7 @@ and all its thinking runs on the Pi.
 | Senses | OV5647 camera + your laser (depth), HC-SR04 ultrasonic, MPU-6050 IMU, the sound card's microphone |
 | Face and voice | eye ring lit by your 4 LEDs, opening jaw, your speaker |
 | Power | 2S 1000 mAh LiPo in a backpack: about 20 min walking or 40 min sitting and talking |
-| Printing | about 280 g of PLA; the largest part fits a 180 × 180 mm bed |
+| Printing | 275 g: 181 g white PLA, 72 g orange PLA, 23 g yellow TPU; every part fits a 180 × 180 mm bed |
 
 ## 3. Mechanics
 
@@ -69,13 +72,29 @@ Fit each horn with the servo centred so the joint's working range sits inside th
 
 ### Shell and printing
 
-- PLA, 1.6 mm walls (four lines of a 0.4 mm nozzle).  About 280 g of printed parts in all.
-- The chest is one box with a lid at the back, plus the nose; the head is a hood, a face plate,
-  the bill and the jaw; each leg has a thigh pod, a shin plate and a foot.  The backpack is a
-  sliding door that holds the battery.
-- Print the soles in TPU if you have it.  Otherwise print them in PLA and stick on rubber feet
-  or a strip of non-slip mat.
-- No heat-set inserts (fitting those needs a soldering iron): M2 self-tapping screws go into
+The printed parts weigh 275 g, worked out from the 3D model:
+
+| filament | parts | weight |
+|---|---|---|
+| white PLA | chest, nose, hood, face plate, arm and thigh pods, all the brackets, battery door, eye ring, LED holder | 181 g |
+| orange PLA | bill lip and tray, jaw and its arms, foot trays and walls, mittens | 72 g |
+| yellow TPU 95A | the two soles, the bill pads and the mitten pads | 23 g |
+
+- **Settings:**
+  - the chest, nose, arm pods and battery door are thin shells with 1.6 mm walls (four lines
+    of a 0.4 mm nozzle);
+  - the other PLA parts use 4 walls and 15 % infill;
+  - the TPU parts use 4 walls and 25 % infill, printed slowly (about 20–30 mm/s).
+- **How it goes together:**
+  - the chest is one box with a lid at the back, plus the nose;
+  - the head is a hood, a face plate, the bill and the jaw;
+  - each leg has a thigh pod, a shin plate and a foot;
+  - the backpack is a sliding door that holds the battery.
+- **Eye ring:** printed in white, thin enough to glow in the colour of the LEDs behind it.  Colour
+  the LED holder black with a marker so that light doesn't leak round the sides.
+- **No TPU?**  Print the soles and the bill pads in orange PLA, and stick rubber feet under the
+  soles for grip (see the [BOM](BOM.md#the-build-bill)).
+- **No heat-set inserts** (fitting those needs a soldering iron): M2 self-tapping screws go into
   printed bosses.
 
 ### Clearance limits

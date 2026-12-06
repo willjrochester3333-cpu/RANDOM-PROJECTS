@@ -671,8 +671,9 @@ def job_sheet(pip, out):
     lo, hi = views[0]["lo"], views[0]["hi"]
     dep = views[1]["hi"].x - views[1]["lo"].x
     mass = pip.centre_of_mass()[0]
+    printed = sum(it[1] for it in pip.mass_items(kinds=True) if it[4] == "printed")
     chips = [f"{hi.z * 1000:.0f} mm tall", f"{(hi.x - lo.x) * 1000:.0f} × {dep * 1000:.0f} mm plan",
-             f"≈ {mass:.0f} g", "16 × 9 g servos", "Raspberry Pi 5", "under £100 of new parts", "no soldering"]
+             f"≈ {mass:.0f} g", "16 × 9 g servos", "Raspberry Pi 5", f"{printed:.0f} g of PLA + TPU", "no soldering"]
     x = m
     fc = font(27 * k, True)
     for c in chips:

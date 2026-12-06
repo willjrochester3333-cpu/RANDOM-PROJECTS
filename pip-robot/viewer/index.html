@@ -115,13 +115,13 @@ footer p{max-width:62em;margin-bottom:8px}
     <div class="top">
       <div>
         <h1>PIP Mini</h1>
-        <p>A Microduck-style companion robot built round a Raspberry Pi 5 and 9 g servos, for under £100 of new parts and without soldering. Drag to turn it, scroll or pinch to zoom, and try a pose or a mood.</p>
+        <p>A Microduck-style companion robot built round a Raspberry Pi 5 and 9 g servos, without soldering. Drag to turn it, scroll or pinch to zoom, and try a pose or a mood.</p>
       </div>
       <dl class="figs">
         <div><dt>Height</dt><dd>30 cm</dd></div>
         <div><dt>Weight</dt><dd>709 g</dd></div>
         <div><dt>9 g servos</dt><dd>16</dd></div>
-        <div><dt>New parts</dt><dd>£74</dd></div>
+        <div><dt>Build</dt><dd>£53</dd></div>
       </dl>
     </div>
     <div class="stage">
@@ -195,13 +195,13 @@ footer p{max-width:62em;margin-bottom:8px}
 <section class="band">
   <div class="wrap two">
     <div>
-      <h2>Under £100, because you already have the expensive parts</h2>
-      <p class="lede">New parts by group: single-unit UK prices including VAT, December 2026, before postage. Your Raspberry Pi 5, 9 g servos, microphone, speaker, laser and LEDs count as £0. Every part connects with plugs, screw terminals, WAGO levers or jumpers.</p>
+      <h2>About £50 for the build, with the electronics set aside</h2>
+      <p class="lede">For now every electronic part counts as yours. The build needs three filaments from one shop with free UK delivery, plus screws and cable ties. Single-unit UK prices including VAT, December 2026.</p>
       <div class="bars" id="cost"></div>
     </div>
     <div>
       <div class="tot" id="tot"></div>
-      <p class="lede" style="margin-top:14px">Skip any workshop basic you already have: filament, the LiPo charger, M2 screws, jumper wires. Postage is extra, so group the order; the parts list says where.</p>
+      <p class="lede" style="margin-top:14px">No TPU? Print the soles in orange PLA and stick rubber feet under them, for about £37. The electronics keep their prices in the parts list, ready for the total later.</p>
     </div>
   </div>
 </section>
@@ -239,10 +239,10 @@ const bars = (el, rows, max, fmt) => { $(el).innerHTML = rows.map(([l, v, hi]) =
 bars("speed", [["PIP Mini, flat out", 0.3, 1], ["19 cm jump", 1.9], ["34 cm jump", 2.6]], 2.6, v => v.toFixed(1) + " m/s");
 bars("roll", [["Best scripted try", 98, 1], ["Full roll", 360]], 360, v => v + "°");
 bars("load2", [["Standing: knee", 12], ["Standing: hip", 20], ["One foot: knee", 24], ["Deep crouch: knee", 43], ["One foot: hip roll", 52, 1]], 100, v => v + " %");
-const COST = [["Power and battery", 30.24], ["Senses", 25.12], ["Wiring", 8.47], ["Servo board", 6.80], ["Laser switch", 3.52], ["Workshop basics", 22.51]];
+const COST = [["Yellow TPU", 21.00], ["White PLA", 16.00], ["Orange PLA", 16.00], ["Screws, ties", 5.99]];
 const gbp = v => "£" + v.toFixed(2);
 bars("cost", COST.map((r, i) => [r[0], r[1], i === 0]), COST[0][1], gbp);
-$("tot").innerHTML = [["£74.15", "must buy"], ["£96.66", "with every workshop basic"], ["£0", "your Pi 5, servos, mic, speaker, laser and LEDs"]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
+$("tot").innerHTML = [["£53.00", "the build: three filaments"], ["£58.99", "with screws and cable ties"], ["£82.72", "electronics, counted as yours for now"]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
 
 if (!window.THREE || !THREE.GLTFLoader) { $("loadt").textContent = "The 3D viewer could not start in this browser."; }
 else {

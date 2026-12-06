@@ -1,11 +1,12 @@
-# PIP Mini: a £100 Microduck-style companion robot
+# PIP Mini: a budget Microduck-style companion robot
 
 ![PIP Mini](renders/pip_hero.png)
 
 PIP Mini is a two-legged robot, 30 cm tall, that walks (slowly), bobs, listens, talks, sees in
 depth and shows its moods.
 - **Built round your parts:** a Raspberry Pi 5, 9 g hobby servos, a microphone, a speaker, a
-  laser and LEDs.  On top of those it needs **£74.15 of new parts**.
+  laser and LEDs.  For now every other electronic part counts as yours too, so the build costs
+  **£53 of filament**, plus up to £5.99 of screws and cable ties.
 - **Local and solder-free:** all its AI runs on the Pi, and nothing in it is soldered.
 - **The look:** a fan design inspired by Pollen Robotics' open-source
   [Microduck](https://pollen-robotics.com/microduck/).  It adds two small arms, a taller chest
@@ -19,8 +20,8 @@ depth and shows its moods.
 | Senses | OV5647 camera + your laser for depth; HC-SR04 ultrasonic; MPU-6050 IMU; microphone |
 | Face and voice | an eye ring lit by your LEDs, an opening jaw, your speaker on a USB sound card |
 | Power | 2S 1000 mAh LiPo in the backpack: about 20 min of walking or 40 min of sitting and talking |
-| Build | 3D-printed PLA (about 280 g); plugs, screw terminals, WAGO levers and jumpers.  No soldering. |
-| Cost | **£74.15** of new parts, or **£96.66** if you also need the workshop basics (filament, charger, screws, jumper wires).  Postage is extra ([BOM](docs/BOM.md)). |
+| Build | 275 g of 3D prints (white and orange PLA, yellow TPU soles); plugs, screw terminals, WAGO levers and jumpers.  No soldering. |
+| Cost | **The build: £53** of filament from one shop with free delivery, plus up to £5.99 of screws and cable ties.  The electronics count as yours for now; bought new they would add **£82.72** before postage ([BOM](docs/BOM.md)). |
 
 **Honest abilities** (from the [physics check](sim/sim_report.md)):
 - **Walking:** yes, slowly.  Expect short, careful steps.  On one foot the hip-roll servo works

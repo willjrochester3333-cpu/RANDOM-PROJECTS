@@ -5,7 +5,8 @@ make_bom.py  -  regenerate BOM.md from BOM.csv (edit the CSV, then run this).
 
 Tiers in the CSV:
     owned   parts you already have (Raspberry Pi 5, 9 g servos, mic, speaker, laser, LEDs)
-    buy     parts PIP Mini needs that you don't have yet
+    elec    the other electronics: counted as yours for now, priced for the total later
+    build   the build's own parts to buy (filament)
     basics  workshop basics: skip any you already have
     extra   optional
 """
@@ -23,33 +24,58 @@ GROUPS = [
     ("Wiring", "Wiring (all plug-in)"),
     ("Mechanical", "Printing and screws"),
 ]
-TIER = {"owned": "yours", "buy": "buy", "basics": "basic", "extra": "optional"}
+TIER = {"owned": "yours", "elec": "yours for now", "build": "buy", "basics": "basic", "extra": "optional"}
 
 INTRO = """# PIP Mini: bill of materials
 
 Every part PIP Mini needs, where it goes, and how it connects **without soldering**.  Parts you \
-already have (the Raspberry Pi 5, the 9 g servos, the microphone, the speaker, the laser and the \
-LEDs) count as £0.  Prices are single-unit UK prices including VAT, seen in December 2026 at the \
-linked shop.  They change often, so check before you buy.  *Estimate* means I found no listing to \
-check.  The same list is in [`BOM.csv`](BOM.csv) (regenerate this page with \
-`python make_bom.py`).  How it all plugs together: [`WIRING.md`](WIRING.md).
+already have count as £0: the Raspberry Pi 5, the 9 g servos, the microphone, the speaker, the \
+laser and the LEDs.  **For now every other electronic part counts as yours too**, so the bill \
+below is the build itself: printing filament, screws and cable ties.  The electronics keep their \
+prices in the list, ready for working out the total later.
 
-Tiers: **buy** = needed and not something you have; **basic** = workshop basics, skip any you \
-already own; **optional** = nice to have.
+Prices are single-unit UK prices including VAT, seen in December 2026 at the linked shop.  They \
+change often, so check before you buy.  *Estimate* means I found no listing to check.  The same \
+list is in [`BOM.csv`](BOM.csv) (regenerate this page with `python make_bom.py`).  How it all \
+plugs together: [`WIRING.md`](WIRING.md).
+
+Tiers:
+- **buy**: the build's own parts.
+- **basic**: workshop basics; skip any you already own.
+- **yours for now**: electronics counted as yours for now, priced for the total later.
+- **optional**: nice to have.
 """
 
-AFTER_TOTALS = """## Keeping it under £100
+AFTER_TOTALS = """## The build bill
 
-- **Postage is not in these prices.**  Bought from all the shops above it would add a lot, so \
-group your order.  The PCA9685's price already includes delivery.  Maplin, which has the jumper \
-wires, the fuse holder and a GY-521, delivers free over £35 (otherwise £3.49).  The generic parts \
-(PCA9685, GY-521, HC-SR04, UBECs, XT60 lead, WAGOs, jumpers, USB lead, screws, filament) are also \
-sold on eBay UK and Amazon UK, often with free delivery, at similar prices.
-- **The basics are where you save most.**  If you already have filament, a LiPo charger, M2 \
-screws or jumper wires, take them off: that is up to £22.51.
-- **If you must trim more:** start without the IMU (−£4.78).  PIP Mini can still walk with \
-scripted gaits, but it can't tell when it has fallen over.  Add it later.
-- **Don't trim the safety parts:** the fuse, the LiPo alarm and the balance charger.
+- **One shop, no postage.**  All three filaments come from 123-3D, which delivers free in the UK \
+over £30.
+- **What the filament prints.**  PIP Mini's printed parts weigh about 275 g:
+  - 181 g of white PLA;
+  - 72 g of orange PLA;
+  - 23 g of yellow TPU.
+
+  The rest of each spool covers test prints, reprints and spare parts.  The print plan is in \
+[`DESIGN.md`](DESIGN.md#shell-and-printing).
+- **Cheaper, without TPU (about £37 plus basics):**
+  - print the soles in orange PLA;
+  - stick a [pack of rubber feet](https://www.ebay.com/itm/192216173640) (£4.69) under them for grip;
+  - print the bill pads in orange PLA too.
+- **Cheapest (about £21 plus basics):** print every part in white from one spool, and stick on \
+the rubber feet.  PIP Mini loses its orange bill and feet but works the same.
+- **TPU** prints on most printers if you go slowly (about 20–30 mm/s).  A direct-drive extruder \
+makes it easiest.
+
+## Electronics, for the total later
+
+- Every electrical part is still in the list, with its price: **£82.72** if you bought them all \
+new, before postage (plus £5 for the optional cooler).
+- **Postage:** bought from all the shops linked above, it would add a lot, so group the order.  \
+The PCA9685's price already includes delivery.  Maplin, which has the jumper wires, the fuse \
+holder and a GY-521, delivers free over £35 (otherwise £3.49).  The generic parts (PCA9685, \
+GY-521, HC-SR04, UBECs, XT60 lead, WAGOs, jumpers, USB lead) are also sold on eBay UK and Amazon \
+UK, often with free delivery, at similar prices.
+- **Don't skip the safety parts:** the fuse, the LiPo alarm and the balance charger.
 
 ## Parts to check before ordering
 
@@ -71,8 +97,9 @@ need a 330 Ω resistor each, and they show only one colour.
 Pi; a bare analogue microphone module needs an ADC, so leave it out.
 - **Battery:** the backpack takes a pack up to 72 × 40 × 12 mm.  Check the XT60 gender: the \
 pigtail must be the opposite gender to the battery's plug.
-- **Printer:** the parts fit a 180 × 180 mm print bed.  A print service would cost more than the \
-whole electronics list, so this build assumes you have a 3D printer or can borrow one.
+- **Printer:** every part fits a 180 × 180 mm print bed; the biggest is the 118 mm battery door.  \
+A print service would cost more than the whole build, so this assumes you have a 3D printer or \
+can borrow one.
 - **Tools:** small screwdrivers, a wire stripper, flush cutters and ideally a multimeter.  No \
 soldering iron.
 """
@@ -105,26 +132,32 @@ def main():
                     each += f" *({note})*"
                 line = money(r["unit"] * r["qty"])
                 tot[r["tier"]] += r["unit"] * r["qty"]
+            if r["tier"] in ("elec", "extra"):
+                line = f"*{line}*"
             body.append(f"| {r['id']} | {name} | {r['qty']} | {each} | {line} | {TIER[r['tier']]} | "
                         f"{r['where_it_goes']} | {r['connection_no_solder']} |")
         body.append("")
-    allnew = tot["buy"] + tot["basics"]
+    allnew = tot["build"] + tot["basics"]
     out += ["## Totals\n",
             "| | Total |",
             "|---|---|",
-            f"| **Must buy**: PIP Mini's own parts | **{money(tot['buy'])}** |",
-            f"| Workshop basics: skip any you already have | {money(tot['basics'])} |",
-            f"| **Everything new**, before postage | **{money(allnew)}** |",
-            f"| Optional: Raspberry Pi Active Cooler, if your Pi 5 has none | +{money(tot['extra'])} |",
+            f"| **The build**: white and orange PLA, yellow TPU, from one shop with free delivery | "
+            f"**{money(tot['build'])}** |",
+            f"| Workshop basics: M2 screws and cable ties (skip any you already have) | {money(tot['basics'])} |",
+            f"| **The build, everything new** | **{money(allnew)}** |",
+            f"| *Electronics: counted as yours for now* (if all bought new, before postage) | "
+            f"*{money(tot['elec'])}* |",
+            f"| *Optional: Raspberry Pi Active Cooler, if your Pi 5 has none* | *+{money(tot['extra'])}* |",
             "",
             "Your own parts (Raspberry Pi 5, 16 × 9 g servos, microphone, speaker, laser, LEDs) count "
-            "as £0.\n"]
+            "as £0.  The electronics' prices are in *italics*: they are not in the build total.\n"]
     out += body
     out.append(AFTER_TOTALS)
     with open(os.path.join(HERE, "BOM.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(out))
-    print(f"BOM.md: {len(rows)} lines; must buy {money(tot['buy'])}, basics {money(tot['basics'])}, "
-          f"everything new {money(allnew)}, optional {money(tot['extra'])}")
+    print(f"BOM.md: {len(rows)} lines; build {money(tot['build'])}, basics {money(tot['basics'])}, "
+          f"build everything new {money(allnew)}, electronics for later {money(tot['elec'])}, "
+          f"optional {money(tot['extra'])}")
 
 
 if __name__ == "__main__":
