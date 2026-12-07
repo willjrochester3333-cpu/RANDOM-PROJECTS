@@ -179,8 +179,11 @@ strip's wires reach after coming down the neck with the harness (section 4).
   misbehaves, put a **1N4001 diode** in the strip's 5V wire: its plain leg into W5, its striped
   leg into one more WAGO (**W9**) with the strip's 5V wire.  The diode drops the strip's supply to
   about 4.3 V, where 3.3 V data is in spec.
-- **Software:** switch SPI on (`dtparam=spi=on` in `/boot/firmware/config.txt`) and use
-  Adafruit's `neopixel_spi` library or `Pi5Neo`, set to the number of LEDs you kept.  The older
+- **Test it** with [`pi/led_test.py`](../pi/led_test.py): it lights each LED in turn, checks
+  the colour order and shows PIP's mood colours ([how to run it](../pi/README.md)).
+- **Software:** switch SPI on (`dtparam=spi=on` in `/boot/firmware/config.txt`).  The test
+  script drives the strip on its own; Adafruit's `neopixel_spi` library or `Pi5Neo` do the same,
+  set to the number of LEDs you kept.  The older
   `rpi_ws281x` library doesn't work on a Pi 5.  SPI also claims pins 21, 23, 24 and 26 (GPIO 9,
   11, 8 and 7), so leave those free.
 - **In the eye:** a strip only bends one way, like tape wrapped round a pole, so it can't lie

@@ -68,6 +68,7 @@ its feet.
 | [`blender/render_pip.py`](blender/render_pip.py) | makes the images in `renders/` (the get-up strip comes from `sim/replay_getup.py`) |
 | [`blender/check_clearance.py`](blender/check_clearance.py) | measures how far each joint can move before parts collide |
 | [`sim/`](sim/) | MuJoCo physics checks: holding torques, hopping, flips and the forward roll (2-D); falls and getting up (3-D, all 16 joints) |
+| [`pi/`](pi/) | code for the robot's Raspberry Pi: a test for the eye LED strip |
 | [`viewer/`](viewer/) | a 3D viewer page: turn PIP Mini, try its poses and moods, move each joint, X-ray it |
 | `blender/legacy/`, `renders/legacy/` | the first PIP design, from before the Microduck style |
 
