@@ -70,8 +70,8 @@ After the Pi has restarted and you've logged back in, download the test:
 wget -O ~/led_test.py https://raw.githubusercontent.com/willjrochester3333-cpu/RANDOM-PROJECTS/claude/funny-tesla-vlfkab/pip-robot/pi/led_test.py
 ```
 
-Power the strip (the Pi's 5 V on the bench, or the battery in the robot) and run the test, with
-the number of LEDs on your piece of strip in place of 8:
+Power the strip (the Pi's 5 V or its own battery on the bench, PIP's battery in the robot) and
+run the test, with the number of LEDs on your piece of strip in place of 8:
 
 ```bash
 python3 ~/led_test.py --count 8

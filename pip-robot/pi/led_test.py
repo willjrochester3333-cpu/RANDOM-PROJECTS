@@ -162,7 +162,8 @@ def white(strip, args):
     step("3. White",
          [f"Every LED white at {args.brightness:.0%}: about {strip.count * MA_PER_LED * args.brightness:.0f} mA.",
           "It should look white.  If the far end looks yellow or pink, or it flickers, the 5 V",
-          "supply is sagging: check W5's wires.  If the first LED flickers, see the diode tip",
+          "supply is sagging: check the strip's 5V and GND wires (W5 and W6 in the robot), or the",
+          "battery is flat.  If the first LED flickers, see the diode tip",
           "in docs/WIRING.md."])
     strip.fill((0, 0, 0, 255) if "w" in strip.order else (255, 255, 255))
     strip.show()
