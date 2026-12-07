@@ -20,7 +20,7 @@ Tiers:
 | *Electronics: counted as yours for now* (if all bought new, before postage) | *£82.72* |
 | *Optional: Raspberry Pi Active Cooler, if your Pi 5 has none* | *+£5.00* |
 
-Your own parts (Raspberry Pi 5, 16 × 9 g servos, microphone, speaker, laser, LEDs) count as £0.  The electronics' prices are in *italics*: they are not in the build total.
+Your own parts (Raspberry Pi 5, 16 × 9 g servos, microphone, speaker, laser, LED strip) count as £0.  The electronics' prices are in *italics*: they are not in the build total.
 
 ## Brain
 
@@ -48,7 +48,7 @@ Your own parts (Raspberry Pi 5, 16 × 9 g servos, microphone, speaker, laser, LE
 | 10 | Speaker (yours) | 1 | yours | £0 | yours | head, under the top grille | PH2.0 plug into the sound card (see the notes if yours has another plug) |
 | 11 | Laser module (yours) | 1 | yours | £0 | yours | face, 25 mm beside the camera lens, in a printed clip | its two wires into the MOSFET board's output screw terminal |
 | 12 | [DFRobot Gravity MOSFET power controller (DFR0457)](https://uk.farnell.com/dfrobot/dfr0457/mosfet-power-controller/dp/2946078) | 1 | £3.52 *(£2.93 + VAT)* | *£3.52* | yours for now | left chest wall, above the WAGOs | 3-pin Gravity cable to the Pi (male-female jumpers), screw terminals for power and the laser |
-| 13 | LEDs (yours) | 4 | yours | £0 | yours | behind the eye ring's light guide | WS2812: 3 wires; plain LEDs: a resistor each (330 Ω for red or yellow, 100 Ω for green, blue or white), on female jumpers |
+| 13 | LED strip (yours), a short piece cut from its input end | 1 | yours | £0 | yours | round the eye ring (a new LED holder, not drawn yet) | addressable 5 V strip: its 3 wires into WAGOs W5–W7, then jumpers to the Pi |
 
 ## Motion: 16 servos on one board
 
@@ -73,7 +73,7 @@ Your own parts (Raspberry Pi 5, 16 × 9 g servos, microphone, speaker, laser, LE
 
 | # | Part | Qty | Each | Line | Tier | Goes | Connects with |
 |---|---|---|---|---|---|---|---|
-| 23 | [WAGO 221-413 lever connectors, pack of 10](https://uk.rs-online.com/web/p/standard-terminal-blocks/8837548) | 1 | £5.52 *(£4.60 + VAT)* | *£5.52* | yours for now | chest floor and left wall (6 to 9 used) | strip 11 mm and close the lever |
+| 23 | [WAGO 221-413 lever connectors, pack of 10](https://uk.rs-online.com/web/p/standard-terminal-blocks/8837548) | 1 | £5.52 *(£4.60 + VAT)* | *£5.52* | yours for now | chest floor, left wall and chest top (8 to 10 used) | strip 11 mm and close the lever |
 | 24 | [Jumper wires, female–female, 20 cm, pack of 40](https://pro.maplin.co.uk/products/40pcs-dupont-female-to-female-20cm-jumper-wire-connectors) | 1 | £1.27 | *£1.27* | yours for now | everywhere in the chest | push onto header pins |
 | 25 | [Jumper wires, male–female, 20 cm, pack of 40](https://pro.maplin.co.uk/products/40pcs-dupont-male-to-female-20cm-jumper-wire-connectors) | 1 | £1.31 | *£1.31* | yours for now | MOSFET cable and spares | push into sockets and onto pins |
 | 26 | [USB-A extension, 30 cm, right-angled plug](https://innov8wholesale.com/products/usb-2-0-type-a-male-to-female-extension-cable-for-printer-card-reader-keyboard-card-reader) | 1 | £2.95 | *£2.95* | yours for now | from the Pi's USB port up the neck to the sound card | plugs |
@@ -116,7 +116,7 @@ Your own parts (Raspberry Pi 5, 16 × 9 g servos, microphone, speaker, laser, LE
 - **Pins already fitted:** the GY-521 IMU must come with its header pins **soldered on**; many listings ship them loose.  Get a generic blue PCA9685 board, which comes with every header fitted, and not the Adafruit one, whose headers you solder yourself.
 - **Your speaker:** the sound card takes a 2-pin **PH2.0** plug.  If your speaker has bare wires or another plug, join its wires to a PH2.0 pigtail lead with WAGOs (still no soldering).  The head has room for a round speaker up to 36 mm across and 12 mm deep; tell me its size if yours is bigger.
 - **Your laser:** check its label.  Use it only if it is **Class 2 (under 1 mW)** or weaker, and check its voltage: PIP Mini feeds it from the 5 V servo supply through the MOSFET board.  It fits a printed clip for a 6 mm barrel.
-- **Your LEDs:** WS2812/NeoPixel LEDs need 3 wires and give every mood its own colour.  Plain LEDs need a resistor each (330 Ω for red or yellow, 100 Ω for green, blue or white), and they show only one colour.  Wiring for both is in [WIRING](WIRING.md) section 3.
+- **Your LED strip:** check that it is an addressable 5 V strip (pads marked 5V, DIN, GND, with arrows): it gives every mood its own colour and needs only three wires.  A plain or 12 V strip needs different wiring.  See [WIRING](WIRING.md) section 3.
 - **Your microphone:** the sound card has one built in.  A USB microphone plugs straight into the Pi; a bare analogue microphone module needs an ADC, so leave it out.
 - **Battery:** the backpack takes a pack up to 72 × 40 × 12 mm.  Check the XT60 gender: the pigtail must be the opposite gender to the battery's plug.
 - **Printer:** every part fits a 180 × 180 mm print bed; the biggest is the 118 mm battery door.  A print service would cost more than the whole build, so this assumes you have a 3D printer or can borrow one.

@@ -22,7 +22,7 @@ and all its thinking runs on the Pi.
 |---|---|
 | the build without electronics at about £50 | £53 of filament (white and orange PLA, yellow TPU) from one shop with free delivery, plus up to £5.99 of screws and cable ties.  The electronics count as yours for now; their prices (£82.72 if all bought new) stay in the [BOM](BOM.md) for the total later. |
 | use my Raspberry Pi 5 and 9 g servos | the Pi 5 stands upright in the chest; 16 × 9 g servos on one PCA9685 board |
-| use my microphone, speaker, laser and LEDs | speaker under the head's top grille, laser in the face beside the lens, LEDs behind the eye ring.  The USB sound card has a microphone too, in case yours doesn't suit. |
+| use my microphone, speaker, laser and LEDs | speaker under the head's top grille, laser in the face beside the lens, your LED strip round the eye ring.  The USB sound card has a microphone too, in case yours doesn't suit. |
 | look almost exactly like the Microduck | head and legs follow the Microduck's shapes (head at 0.92×, legs at 0.84×) |
 | two small arms, a taller chest | two 1-DOF arms on 9 g servos; the chest is 104 mm tall to hold the Pi 5 |
 | camera in the face, laser for depth | an OV5647 camera in the eye, the laser 25 mm beside it: depth by triangulation (section 6) |
@@ -41,7 +41,7 @@ and all its thinking runs on the Pi.
 | Joints | 16: per leg hip yaw, hip roll, hip pitch, knee, ankle; neck pitch, head pitch, head turn, jaw, two arms |
 | Brain | Raspberry Pi 5 (yours) |
 | Senses | OV5647 camera + your laser (depth), HC-SR04 ultrasonic, MPU-6050 IMU, the sound card's microphone |
-| Face and voice | eye ring lit by your 4 LEDs, opening jaw, your speaker |
+| Face and voice | eye ring lit by your LED strip, opening jaw, your speaker |
 | Power | 2S 1000 mAh LiPo in a backpack: about 20 min walking or 40 min sitting and talking |
 | Printing | 275 g: 181 g white PLA, 72 g orange PLA, 23 g yellow TPU; every part fits a 180 × 180 mm bed |
 
@@ -125,7 +125,7 @@ The chest, seen from the front:
 The head holds:
 - the camera behind the eye;
 - the laser beside the lens;
-- the LEDs behind the eye ring;
+- the LED strip round the eye ring (its holder isn't drawn yet: the model shows four single LEDs);
 - the speaker under the top grille;
 - the USB sound card;
 - the head-turn and jaw servos.
@@ -198,7 +198,7 @@ flowchart TB
   which spares their plastic gears.  Once it is down it says so and asks to be picked up.  On its
   front it can push up onto its knees first, to show it is trying.
 - **Moods:** neutral, happy, curious, listening, scanning, sleepy and love.  They are shown with
-  the eye LEDs (each mood has its own colour if your LEDs are RGB) and with the head and arms.
+  the eye LEDs (each mood has its own colour on an addressable strip) and with the head and arms.
   Voices, faces, being picked up, falls and the battery level change the mood.
 
 ![moods](../renders/pip_moods.png)

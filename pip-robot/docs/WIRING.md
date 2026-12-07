@@ -74,7 +74,7 @@ ground with the multimeter before you push the jumpers onto the Pi.
 |---|---|---|
 | Pi 5, camera, sound card (UBEC A) | 1.2–1.8 A at 5 V | about 3 A |
 | 16 servos (UBEC B) | 0.3 A standing, 1–2 A walking | 3–5 A when many move at once |
-| laser and 4 LEDs | under 0.1 A | |
+| laser and LED strip | under 0.3 A (strip brightness kept to 30 %) | |
 
 Each UBEC gives 3 A continuously and 5 A for a few seconds.  If the servos stall together for
 longer, UBEC B's voltage sags; because the Pi has its own UBEC, it keeps running.
@@ -130,56 +130,62 @@ passes I²C, 3.3 V and the 5 V servo supply on to other parts.  Each end header 
 |---|---|---|
 | **PCA9685** (I²C 0x40), first end header | VCC, SDA, SCL, GND, OE | Pi pins 1 (3.3 V), 3 (SDA), 5 (SCL), 9 (GND), 11 (GPIO 17: pull high to switch every servo off at once) |
 | **MPU-6050 IMU** (I²C 0x68) | VCC, GND, SCL, SDA | the PCA9685's second end header: VCC, GND, SCL, SDA |
-| **HC-SR04 ultrasonic** (3.3 V-tolerant) | VCC, Trig, Echo, GND | Pi pins 17 (3.3 V), 16 (GPIO 23), 18 (GPIO 24), 20 (GND).  With the screen fitted, its VCC and GND go through WAGOs **W8** and **W9** instead (below). |
+| **HC-SR04 ultrasonic** (3.3 V-tolerant) | VCC, Trig, Echo, GND | Pi pins 17 (3.3 V), 16 (GPIO 23), 18 (GPIO 24), 20 (GND).  With the screen fitted, its VCC goes through WAGO **W8** instead (below). |
 | **MOSFET board** (DFR0457), Gravity cable | D, +, − | Pi pin 22 (GPIO 25), the PCA9685 first header's V+ (5 V), Pi pin 25 (GND).  Its plug is a female 3-pin housing: push male–female jumpers into it. |
-| MOSFET board, **VIN** screw terminal | +, − | cut-and-stripped jumpers from the PCA9685 second header's V+ (5 V) and Pi pin 30 (GND) |
+| MOSFET board, **VIN** screw terminal | +, − | + from WAGO **W5**, which a jumper feeds from the PCA9685 second header's V+ (5 V) and which the LED strip shares; − from Pi pin 30 (GND).  Both are cut-and-stripped jumpers. |
 | MOSFET board, **VOUT** screw terminal | +, − | your laser's red and black wires |
-| **LEDs** | 3 wires (WS2812) or 2 per LED (plain) | see *The LEDs* below |
+| **LED strip** | 5V, DIN, GND | see *The LED strip* below |
 | **small screen** (optional) | GND, VCC, SCL, SDA | see *The small screen* below |
 
 The laser is off unless GPIO 25 is high.  The software turns it on for one camera frame at a time
 (see [`DESIGN.md`](DESIGN.md), section 6).
 
-### The LEDs
+### The LED strip
 
-The four LEDs sit in the printed holder behind the eye ring, in the head.  Their wires run down
-the neck with the harness (section 4) to the Pi in the chest.  If a 20 cm jumper doesn't reach,
-extend it with a male–female jumper.  Wire them one of two ways, depending on what yours are.
+Your LEDs are a strip.  First check what kind it is, from what is printed on the copper pads
+where it can be cut:
 
-**WS2812 (NeoPixel) LEDs** show any colour, so every mood gets its own.
+- **5V, DIN (or DI) and GND, with arrows along the strip:** an *addressable* strip (WS2812B,
+  SK6812 or similar).  Each LED can be any colour, so every mood gets its own.  PIP Mini is wired
+  for this kind, below.  It must say **5V**: a 12 V addressable strip (WS2811) won't run on PIP's
+  5 V supply.
+- **+5V and −, or +12V, or +12V with R, G and B, and no arrows:** a *plain* strip.  It can't be
+  driven straight from the Pi: it needs a MOSFET switch board like the laser's, and a 12 V one
+  won't light properly from PIP's 7.4 V battery.  Tell me if yours is like this and I'll redo
+  this section.
 
-| LED wire | goes to |
-|---|---|
-| 5 V | WAGO **W5**, with a cut-and-stripped jumper from the PCA9685 second header's V+ and the MOSFET board's VIN +, so the LEDs share the 5 V servo supply |
-| DIN (data in) | Pi pin 19 (GPIO 10, SPI MOSI) |
-| GND | Pi pin 34 |
+**Cut it without soldering.**  The strip's **input end**, the one the arrows point away from,
+comes with wires already fitted: a 3-pin plug, often with two extra loose power wires.  Keep
+that end.  Count off as many LEDs as the eye needs and cut straight across the copper pads at
+the cut line after the last one.  The cut end needs nothing.
 
-- A strip or ring of four has one set of three wires.  Four separate LED boards are chained:
-  each board's DOUT goes to the next board's DIN, and 5 V and GND go board to board, so only the
-  first board is wired to the chest.  Use boards with pins or a ready-made plug: bare solder
-  pads would need soldering.  The arrows on the LEDs point away from the Pi.
-- The Pi sends 3.3 V data, a little below what WS2812s on 5 V are specified to need.  Four LEDs
-  on short wires usually work anyway.  If the colours flicker or the first LED misbehaves, put a
-  **1N4001 diode** in the LEDs' 5 V wire: its plain leg into W5, its striped leg into the LEDs'
-  5 V jumper.  The diode drops their supply to about 4.3 V, where 3.3 V data is in spec.
-- Software: switch SPI on (`dtparam=spi=on` in `/boot/firmware/config.txt`) and use Adafruit's
-  `neopixel_spi` library or `Pi5Neo`.  The older `rpi_ws281x` library doesn't work on a Pi 5.
-  SPI also claims pins 21, 23, 24 and 26 (GPIO 9, 11, 8 and 7), so leave those free.
+**Wire it.**  Cut the plug off the input wires, strip 11 mm off each and join each one to a
+cut-and-stripped jumper in a WAGO.  Put the three WAGOs at the top of the chest, where the
+strip's wires reach after coming down the neck with the harness (section 4).
 
-**Plain single-colour LEDs** glow in one colour, brighter or dimmer.
-
-| LED | anode (long leg) via its resistor to | cathode (short leg, flat side) to |
+| strip wire (usual colour; go by the labels) | WAGO | the jumper from it goes to |
 |---|---|---|
-| 1 | Pi pin 32 (GPIO 12) | WAGO **W6**, with a jumper to Pi pin 34 (GND) |
-| 2 | Pi pin 33 (GPIO 13) | W6 |
-| 3 | Pi pin 12 (GPIO 18) | WAGO **W7**, with a jumper to Pi pin 39 (GND) |
-| 4 | Pi pin 35 (GPIO 19) | W7 |
+| 5V (red) | **W5** | the PCA9685 second header's V+ (5 V).  W5 also feeds the laser's MOSFET board (VIN +), so the strip shares the 5 V servo supply, not the Pi's. |
+| DIN (green) | **W7** | Pi pin 19 (GPIO 10, SPI MOSI) |
+| GND (white or black) | **W6** | Pi pin 34 (GND) |
 
-- Each anode goes Pi pin → jumper → resistor → jumper → anode.  The resistor's legs push into
-  the jumpers' female ends.
-- **Resistor:** 330 Ω for red, orange or yellow LEDs (about 4 mA each).  Use **100 Ω** for
-  green, blue or white ones: they need about 3 V of the Pi's 3.3 V, so 330 Ω leaves them very dim.
-- All four pins can do PWM, so gpiozero's `PWMLED` can fade them for the moods.
+- If the input end has two extra loose wires, they are the same 5V and GND.  Tape each bare end
+  over on its own so that they can't touch anything.
+- **Power:** each LED draws up to 60 mA at full white, so keep the brightness to 30 % or less in
+  the software.  Then even ten LEDs stay under 0.2 A.  Don't power the strip from the Pi's 5 V
+  pins.
+- **Data level:** the Pi sends 3.3 V data, a little below what a 5 V strip is specified to need.
+  A short strip on short wires usually works anyway.  If the colours flicker or the first LED
+  misbehaves, put a **1N4001 diode** in the strip's 5V wire: its plain leg into W5, its striped
+  leg into one more WAGO (**W9**) with the strip's 5V wire.  The diode drops the strip's supply to
+  about 4.3 V, where 3.3 V data is in spec.
+- **Software:** switch SPI on (`dtparam=spi=on` in `/boot/firmware/config.txt`) and use
+  Adafruit's `neopixel_spi` library or `Pi5Neo`, set to the number of LEDs you kept.  The older
+  `rpi_ws281x` library doesn't work on a Pi 5.  SPI also claims pins 21, 23, 24 and 26 (GPIO 9,
+  11, 8 and 7), so leave those free.
+- **In the eye:** a strip only bends one way, like tape wrapped round a pole, so it can't lie
+  flat in a circle behind the eye ring the way four single LEDs did.  The 3D model still shows
+  four single LEDs; the eye needs a new LED holder for the strip (not drawn yet).
 
 ### The small screen (optional)
 
@@ -192,14 +198,13 @@ but its pins would hit the ultrasonic sensor's or the IMU's wires there.
 
 The screen gets an I²C bus of its own, the Pi 5's bus 2 on GPIO 4 and 5.  The servo board and the
 IMU keep bus 1 to themselves: sending a full screen frame at 400 kHz takes about 12 ms (25 ms
-on a 128 × 64 screen), most of a 20 ms tick of the 50 Hz motion loop.  Every 3.3 V and GND pin
-on the header is already in use, so the screen shares the ultrasonic sensor's through two more
-WAGOs.
+on a 128 × 64 screen), most of a 20 ms tick of the 50 Hz motion loop.  Both 3.3 V pins on the
+header are already in use, so the screen shares the ultrasonic sensor's through one more WAGO.
 
 | screen pin | goes to |
 |---|---|
 | VCC | WAGO **W8** (3.3 V), with jumpers from Pi pin 17 and to the HC-SR04's VCC |
-| GND | WAGO **W9** (GND), with jumpers from Pi pin 20 and to the HC-SR04's GND |
+| GND | Pi pin 39 (GND) |
 | SDA | Pi pin 7 (GPIO 4) |
 | SCL | Pi pin 29 (GPIO 5) |
 
@@ -225,23 +230,23 @@ WAGOs.
 | 5 | GPIO 3 SCL → PCA9685 | 6 | **GND** from W4 |
 | 7 | GPIO 4 SDA2 → screen | 8 | |
 | 9 | GND → PCA9685 | 10 | |
-| 11 | GPIO 17 → PCA9685 OE | 12 | GPIO 18: plain LED 3 |
+| 11 | GPIO 17 → PCA9685 OE | 12 | |
 | 13 | | 14 | **GND** from W4 |
 | 15 | | 16 | GPIO 23 → HC-SR04 Trig |
 | 17 | 3.3 V → HC-SR04 (and screen, via W8) | 18 | GPIO 24 ← HC-SR04 Echo |
-| 19 | GPIO 10: WS2812 data | 20 | GND → HC-SR04 (and screen, via W9) |
+| 19 | GPIO 10 → LED strip DIN (via W7) | 20 | GND → HC-SR04 |
 | 21 | leave free (SPI) | 22 | GPIO 25 → MOSFET D (laser) |
 | 23 | leave free (SPI) | 24 | leave free (SPI) |
 | 25 | GND → MOSFET Gravity − | 26 | leave free (SPI) |
 | 27 | leave free (HAT ID) | 28 | leave free (HAT ID) |
 | 29 | GPIO 5 SCL2 → screen | 30 | GND → MOSFET VIN − |
-| 31 | | 32 | GPIO 12: plain LED 1 |
-| 33 | GPIO 13: plain LED 2 | 34 | GND: LEDs |
-| 35 | GPIO 19: plain LED 4 | 36 | |
+| 31 | | 32 | |
+| 33 | | 34 | GND → LED strip (via W6) |
+| 35 | | 36 | |
 | 37 | | 38 | |
-| 39 | GND: plain LEDs | 40 | |
+| 39 | GND → screen | 40 | |
 
-Pins 21, 23, 24 and 26 matter only with WS2812 LEDs (SPI on); with plain LEDs they are spare.
+Pins 21, 23, 24 and 26 belong to SPI, which drives the LED strip.  The pins left blank are spare.
 
 ## 4. Camera, sound and the neck harness
 
@@ -252,7 +257,7 @@ Pins 21, 23, 24 and 26 matter only with WS2812 LEDs (SPI on); with plain LEDs th
 - **Sound:** the 30 cm USB extension's right-angled plug goes into one of the Pi's USB 2 ports.
   The cable runs up the neck to the USB sound card in the head.  Your speaker plugs into the
   card's PH2.0 socket; the card's own microphone listens through the slot in the face.
-- **Neck harness:** the camera ribbon, the USB cable, the laser's two wires, the LED wires and
+- **Neck harness:** the camera ribbon, the USB cable, the laser's two wires, the LED strip's three wires and
   the head-yaw and jaw servo leads all pass through the neck.  Tie them loosely to the back of
   the neck bracket with a couple of cable ties, leaving slack for the full nod (neck plus head
   up to 150°) and the head turn (±80°).

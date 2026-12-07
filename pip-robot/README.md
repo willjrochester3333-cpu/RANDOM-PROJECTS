@@ -164,7 +164,7 @@ python make_viewer_data.py
   - how many 9 g servos you have, and that they are 180° positional ones;
   - the speaker's size and plug;
   - the laser's class and voltage;
-  - whether your LEDs are plain or WS2812;
+  - that your LED strip is an addressable 5 V one (pads marked 5V, DIN, GND);
   - what kind of microphone you have.
 
 ## Credits and license
