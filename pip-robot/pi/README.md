@@ -27,21 +27,26 @@ the strip's 5V moves to WAGO W5 (the servo supply; see [`docs/WIRING.md`](../doc
 
 ### Running it
 
-Copy this folder to the Pi.  Then switch SPI on once and reboot:
+Paste these into the Pi's terminal (Raspberry Pi OS Lite is fine; pasting is easiest over SSH
+from your computer).
+
+Once: install the SPI module, switch SPI on and restart the Pi:
 
 ```bash
-sudo raspi-config nonint do_spi 0
+sudo apt update && sudo apt install -y python3-spidev && sudo raspi-config nonint do_spi 0 && sudo reboot
 ```
 
+After the Pi has restarted and you've logged back in, download the test:
+
 ```bash
-sudo reboot
+wget -O ~/led_test.py https://raw.githubusercontent.com/willjrochester3333-cpu/RANDOM-PROJECTS/claude/funny-tesla-vlfkab/pip-robot/pi/led_test.py
 ```
 
-Power the strip (the Pi's 5 V on the bench, or the battery in the robot) and run the test with
-the number of LEDs on your piece of strip:
+Power the strip (the Pi's 5 V on the bench, or the battery in the robot) and run the test, with
+the number of LEDs on your piece of strip in place of 8:
 
 ```bash
-python3 led_test.py --count 8
+python3 ~/led_test.py --count 8
 ```
 
 It goes through six steps and waits for Enter between some of them.  Each step prints what you
