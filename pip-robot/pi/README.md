@@ -25,6 +25,34 @@ Use about 8 LEDs, at the default 30 % brightness: under 0.15 A.  Never connect t
 roll to the Pi: a long strip can draw several amps, and the Pi's power cuts out.  In the robot,
 the strip's 5V moves to WAGO W5 (the servo supply; see [`docs/WIRING.md`](../docs/WIRING.md)).
 
+### Or power the strip from its own battery (better)
+
+A separate 5 V battery keeps the strip's current off the Pi completely, as in the robot.  The
+Pi keeps its own USB-C supply, and only the data wire and a ground wire go to the Pi.
+
+| wire | goes to |
+|---|---|
+| battery + | strip 5V, joined in a WAGO.  **Never to any Pi pin.** |
+| battery − | strip GND **and** a jumper to Pi pin 34, all three in one WAGO |
+| strip DIN | Pi pin 19 (GPIO 10) |
+
+- **The grounds must be joined.**  The Pi's data signal is measured against its own ground;
+  without the jumper to pin 34 the strip gets nonsense or nothing.
+- **Which battery:**
+  - a USB power bank, through a USB cable cut and stripped (red is +5 V, black is −; tape the
+    other wires off), or a USB-to-screw-terminal adapter;
+  - 3 AA or AAA alkaline cells in a holder (4.5 V);
+  - 4 rechargeable NiMH AA cells (4.8 V).
+
+  **Not** 4 alkaline AAs (6 V, over the strip's 5.3 V limit), not a 9 V battery, and not PIP's
+  2S LiPo on its own (7.4 V): in the robot that goes through the 5 V UBEC first.
+- **Power banks switch themselves off** when very little current is drawn: a dark strip takes
+  only about 1 mA per LED.  If the strip goes dead after a while, that's why.  Some banks have
+  an always-on mode (often a double press of the button); AA cells never switch off.
+- **Order:** connect the battery to the strip before you start the test, and stop the test (or
+  run it with `--off`) before you unplug the battery.  The data wire shouldn't drive a strip
+  that has no power.
+
 ### Running it
 
 Paste these into the Pi's terminal (Raspberry Pi OS Lite is fine; pasting is easiest over SSH
@@ -69,6 +97,10 @@ Ctrl+C at any time switches the strip off.
 
   With the strip unplugged, a multimeter on its continuity (beep) setting across the strip's
   5V and GND wires should **not** beep.  If it beeps, those wires or the cut end are shorted.
+- **On its own battery, the strip goes dark after a while:** the power bank has switched
+  itself off because the strip draws so little (see above).
+- **On its own battery, nothing lights or the colours are random:** the battery's − isn't
+  joined to Pi pin 34.
 - **The strip shows random colours, then goes dark when you connect DIN:** that's normal.  With
   DIN loose the LEDs pick up noise; once it's on pin 19 they stay dark until the test sends
   colours.
