@@ -9,6 +9,24 @@ Scripts that run on the robot's Raspberry Pi 5, to test each part as you wire it
 
 ## LED strip test
 
+### On the bench, before PIP's power is built
+
+For this test, a **short piece** of strip can take its 5 V from the Pi itself, with the Pi on
+its own USB-C power supply.  **Shut the Pi down and unplug it before you connect or move any
+wire**: a wire brushing across the header can short 5 V to ground.
+
+| strip wire | Pi pin |
+|---|---|
+| 5V | pin 2 or 4 (5 V), **never** pin 1 or 17 (those are 3.3 V) |
+| GND | pin 34 (GND) |
+| DIN | pin 19 (GPIO 10) |
+
+Use about 8 LEDs, at the default 30 % brightness: under 0.15 A.  Never connect the whole
+roll to the Pi: a long strip can draw several amps, and the Pi's power cuts out.  In the robot,
+the strip's 5V moves to WAGO W5 (the servo supply; see [`docs/WIRING.md`](../docs/WIRING.md)).
+
+### Running it
+
 Copy this folder to the Pi.  Then switch SPI on once and reboot:
 
 ```bash
@@ -19,8 +37,8 @@ sudo raspi-config nonint do_spi 0
 sudo reboot
 ```
 
-Plug the battery in, so the strip has its 5 V, and run the test with the number of LEDs on your
-piece of strip:
+Power the strip (the Pi's 5 V on the bench, or the battery in the robot) and run the test with
+the number of LEDs on your piece of strip:
 
 ```bash
 python3 led_test.py --count 8
@@ -34,6 +52,24 @@ should see and what to check if you don't.  Options:
 - `--off` only switches every LED off.
 
 Ctrl+C at any time switches the strip off.
+
+### If something goes wrong
+
+- **The Pi's power light goes out, or the Pi restarts, as you plug the strip in:** unplug it
+  straight away.  The strip is shorting or overloading the Pi's 5 V:
+  - its 5V and GND wires are swapped, or the bare ends touch each other;
+  - its 5V wire is on a 3.3 V pin (1 or 17) instead of a 5 V pin (2 or 4);
+  - it is a long strip, not a short piece;
+  - it was plugged in while the Pi was on, and a wire touched the wrong pins on the way.
+
+  With the strip unplugged, a multimeter on its continuity (beep) setting across the strip's
+  5V and GND wires should **not** beep.  If it beeps, those wires or the cut end are shorted.
+- **The strip shows random colours, then goes dark when you connect DIN:** that's normal.  With
+  DIN loose the LEDs pick up noise; once it's on pin 19 they stay dark until the test sends
+  colours.
+- **Nothing lights during the test:** the test prints what to check at the first step.
+- **The strip has a USB plug or came with its own little controller box:** it's probably not the
+  kind this test drives.  Check what's printed on the strip (see `docs/WIRING.md` section 3).
 
 It uses only the `spidev` module, which Raspberry Pi OS includes (if not:
 `sudo apt install python3-spidev`).  If it can't open the SPI device, add yourself to the
