@@ -1,0 +1,516 @@
+"""
+engine.py - what PIP does next.
+
+Ten times a second every behaviour rates how much it wants to run (its utility) from the
+blackboard (world.py) and PIP's feelings and needs (emotion/core.py).  The highest wins, with
+a little stickiness so PIP doesn't dither.  The winner drives the body (motion controller),
+the voice (say) and, through the feelings, the eyes.
+
+Behaviours, roughly from most to least urgent:
+    fallen      on the floor: ask for help, wiggle to show it's trying
+    command     do what it was just asked
+    obstacle    something close in front while walking: stop and turn away
+    greet       a new face: wave and say hello
+    comfort     its person sounds sad: lean in, say something kind
+    play        a toy is in view: get excited, watch it, step towards it
+    dance       music, or asked to dance
+    explore     curious and nobody around: look about, potter forward
+    seek        lonely: look around and call out
+    sleep       tired or dark: sit, slow breathing eyes
+    idle        content: small sways, glances, the odd happy noise
+Head tracking (look at the nearest face, or the toy) runs underneath whichever wins.
+"""
+import random
+
+from . import talk
+from .world import World
+
+COMMAND_MOVES = {                  # intent -> (forward m/s, turn rad/s, seconds)
+    "walk_forward": (0.04, 0.0, 4.0), "walk_backward": (-0.015, 0.0, 3.0),
+    "turn_left": (0.0, 0.35, 3.0), "turn_right": (0.0, -0.35, 3.0), "come_here": (0.04, 0.0, 5.0),
+}
+GESTURE_FOR = {"wave": "wave", "nod": "nod", "shake_head": "shake", "look_at_me": "lean_in",
+               "praise": "fist_pump", "scold": "cover_face", "greeting": "wave", "goodbye": "wave",
+               "user_sad": "lean_in", "user_happy": "bounce", "thanks": "nod", "tell_joke": "wiggle",
+               "sing": "bob", "how_are_you": "bob", "name": "fist_pump", "play": "bounce",
+               "what_is_this": "head_tilt", "learn_object": "nod", "introduce": "wave"}
+EMOTION_EVENT_FOR = {"praise": "praise", "scold": "scold", "greeting": "greeting", "goodbye": "goodbye",
+                     "user_sad": "user_sad", "user_happy": "user_happy", "tell_joke": "joke",
+                     "play": "played", "thanks": "praise", "dance": "music"}
+
+
+class Behaviour:
+    name = "base"
+
+    def utility(self, eng):
+        return 0.0
+
+    def start(self, eng):
+        pass
+
+    def step(self, eng, dt):
+        """return False when finished"""
+        return True
+
+
+class Fallen(Behaviour):
+    name = "fallen"
+
+    def utility(self, eng):
+        return 10.0 if eng.world.body in ("falling", "fallen") else 0.0
+
+    def start(self, eng):
+        self.t, self.next_plea = 0.0, 1.0
+
+    def step(self, eng, dt):
+        self.t += dt
+        if self.t >= self.next_plea:
+            eng.say("fell")
+            self.next_plea = self.t + 25.0
+        return eng.world.body in ("falling", "fallen")
+
+
+class Command(Behaviour):
+    name = "command"
+
+    def __init__(self):
+        self.pending = None
+        self.t = 0.0
+        self.move = None
+
+    def utility(self, eng):
+        if self.pending is not None or self.move is not None:
+            return 8.0
+        return 0.0
+
+    def start(self, eng):
+        self.t = 0.0
+
+    def step(self, eng, dt):
+        if self.pending is not None:
+            h, self.pending = self.pending, None
+            self.handle(eng, h)
+        if self.move is not None:
+            vx, wz, secs = self.move
+            self.t += dt
+            if eng.world.body in ("fallen", "falling"):
+                self.move = None
+                return False
+            if self.t < secs:
+                eng.motion.walk(vx, wz)
+                return True
+            eng.motion.stop()
+            self.move = None
+        return False
+
+    def handle(self, eng, h):
+        it, slots = h.intent, h.slots
+        w = eng.world
+        face = w.nearest_face()
+        name = w.names.get(face.person, "") if face else ""
+        ev = EMOTION_EVENT_FOR.get(it)
+        if ev:
+            eng.emotions.event(ev, person=face.person if face else None)
+        if it in GESTURE_FOR:
+            eng.motion.gesture(GESTURE_FOR[it])
+        if it in COMMAND_MOVES:
+            vx, wz, secs = COMMAND_MOVES[it]
+            n = slots.get("number")
+            if n and it.startswith("walk"):
+                secs = min(15.0, max(1.0, float(n) * 1.2))     # about a step a second
+            elif n and it.startswith("turn"):
+                secs = min(10.0, max(0.5, abs(float(n)) / 20.0))
+            self.move, self.t = (vx, wz, secs), 0.0
+            eng.say(it)
+        elif it == "stop":
+            self.move = None
+            eng.motion.stop()
+            eng.say("stop")
+        elif it == "sit_down":
+            eng.motion.sit()
+            eng.say("sit_down")
+        elif it == "stand_up":
+            eng.motion.stand()
+            eng.say("stand_up")
+        elif it == "dance":
+            eng.dance_requested = 12.0
+            eng.say("dance")
+        elif it == "follow_me":
+            eng.follow = 20.0
+            eng.say("follow_me")
+        elif it == "go_to_sleep":
+            eng.sleep_requested = True
+            eng.say("go_to_sleep")
+        elif it == "wake_up":
+            eng.sleep_requested = False
+            eng.emotions.event("light")
+            eng.say("wake_up")
+        elif it == "what_do_you_see":
+            eng.say("what_do_you_see", seen=talk.describe_seen(w.things, w.faces))
+        elif it == "what_is_this":
+            th = eng.recognise_held()
+            if th:
+                eng.emotions.event("new_object")
+                eng.say("what_is_this", thing=th)
+            else:
+                eng.say("what_is_this_unknown")
+        elif it == "learn_object":
+            thing = slots.get("object", "thing")
+            if eng.learn_held(thing):
+                eng.emotions.event("object_learned")
+            eng.say("learn_object", thing=thing)
+        elif it == "find_object":
+            thing = slots.get("object", "ball")
+            eng.searching = (thing, 20.0)
+            eng.say("find_object", thing=thing)
+        elif it == "how_far":
+            d = w.laser if w.laser is not None else w.sonar
+            if d is None:
+                eng.say("how_far_unknown")
+            else:
+                eng.say("how_far", dist=f"{d * 100:.0f} centimetres" if d < 1 else f"{d:.1f} metres")
+        elif it == "how_are_you":
+            eng.say("how_are_you", feeling=eng.emotions.dominant()[0])
+        elif it == "introduce":
+            person = slots.get("person", "friend")
+            if face is not None:
+                w.names[face.person] = person
+            eng.say("introduce", person=person)
+        elif it == "chat" and eng.chat is not None:
+            eng.say_text(eng.chat.reply(h.text, eng.emotions.describe()))
+        else:
+            eng.say(it, name=name)
+
+
+class Obstacle(Behaviour):
+    name = "obstacle"
+
+    def utility(self, eng):
+        d = eng.world.sonar
+        return 7.0 if eng.world.body == "walk" and d is not None and d < 0.12 else 0.0
+
+    def start(self, eng):
+        self.t = 0.0
+        eng.motion.stop()
+        eng.emotions.event("obstacle")
+        eng.say("obstacle")
+        self.turn = random.choice([-0.35, 0.35])
+
+    def step(self, eng, dt):
+        self.t += dt
+        if self.t < 2.5:
+            eng.motion.walk(0.0, self.turn)
+            return True
+        eng.motion.stop()
+        return False
+
+
+class Greet(Behaviour):
+    name = "greet"
+
+    def utility(self, eng):
+        f = eng.world.nearest_face()
+        if f is None or f.person in eng.greeted:
+            return 0.0
+        return 5.0
+
+    def start(self, eng):
+        f = eng.world.nearest_face()
+        eng.greeted.add(f.person)
+        known = f.person in eng.world.names
+        eng.emotions.event("greeting" if known else "face_seen", person=f.person)
+        eng.motion.gesture("wave")
+        if known:
+            eng.say("greeting", name=eng.world.names[f.person])
+        else:
+            eng.say("new_face")
+        self.t = 0.0
+
+    def step(self, eng, dt):
+        self.t += dt
+        return self.t < 2.5
+
+
+class Comfort(Behaviour):
+    name = "comfort"
+
+    def utility(self, eng):
+        return 4.5 * eng.emotions.level["concerned"] if eng.emotions.level["concerned"] > 0.4 else 0.0
+
+    def start(self, eng):
+        eng.motion.gesture("lean_in")
+        self.t = 0.0
+
+    def step(self, eng, dt):
+        self.t += dt
+        return self.t < 3.0
+
+
+class Play(Behaviour):
+    name = "play"
+
+    def utility(self, eng):
+        toy = eng.toy()
+        if toy is None:
+            return 0.0
+        e = eng.emotions
+        return 2.0 + 2.0 * max(e.level["playful"], e.level["excited"])
+
+    def start(self, eng):
+        self.t = 0.0
+        self.said = False
+
+    def step(self, eng, dt):
+        self.t += dt
+        toy = eng.toy()
+        if toy is None:
+            eng.motion.stop()
+            return False
+        if not self.said:
+            eng.emotions.event("toy_seen")
+            eng.say("toy")
+            eng.motion.gesture("bounce")
+            self.said = True
+        eng.motion.look_at(eng.world.head_yaw + toy.yaw, toy.pitch)
+        # step towards it if it is ahead and not too close
+        near = toy.distance is not None and toy.distance < 0.15
+        if abs(toy.yaw) < 15 and not near and eng.world.body in ("stand", "walk"):
+            eng.motion.walk(0.03, -0.01 * toy.yaw)
+        elif abs(toy.yaw) >= 15:
+            eng.motion.walk(0.0, -0.015 * toy.yaw)
+        else:
+            eng.motion.stop()
+        if self.t > 20.0:
+            eng.emotions.event("played")
+            eng.motion.stop()
+            return False
+        return True
+
+
+class Dance(Behaviour):
+    name = "dance"
+
+    def utility(self, eng):
+        return 6.0 if eng.dance_requested > 0 else 0.0
+
+    def start(self, eng):
+        self.t, self.k = 0.0, 0
+        eng.emotions.event("music")
+
+    def step(self, eng, dt):
+        self.t += dt
+        eng.dance_requested -= dt
+        if not eng.motion.busy():
+            eng.motion.gesture(["wiggle", "bounce", "bob", "fist_pump", "hug"][self.k % 5])
+            self.k += 1
+        if eng.dance_requested <= 0:
+            eng.emotions.event("task_done")
+            eng.say("proud_dance") if False else None
+            return False
+        return True
+
+
+class Explore(Behaviour):
+    name = "explore"
+
+    def utility(self, eng):
+        if eng.world.faces or eng.world.light < 0.15:
+            return 0.0
+        e = eng.emotions
+        return 1.0 + 2.0 * e.level["curious"] + 1.5 * max(0.0, 0.5 - e.drive["novelty"])
+
+    def start(self, eng):
+        self.t, self.phase = 0.0, 0
+        eng.motion.gesture("look_around")
+
+    def step(self, eng, dt):
+        self.t += dt
+        if self.phase == 0 and self.t > 3.0:
+            self.phase, self.t = 1, 0.0
+        if self.phase == 1:
+            d = eng.world.sonar
+            if d is None or d > 0.3:
+                eng.motion.walk(0.03, random.uniform(-0.1, 0.1) if random.random() < 0.02 else 0.0)
+            else:
+                eng.motion.walk(0.0, 0.3)
+            if self.t > 6.0:
+                eng.motion.stop()
+                eng.emotions.set_drive("novelty", eng.emotions.drive["novelty"] + 0.1)
+                return False
+        return True
+
+
+class Seek(Behaviour):
+    name = "seek"
+
+    def utility(self, eng):
+        e = eng.emotions
+        if eng.world.faces:
+            return 0.0
+        return 3.0 * max(0.0, 0.4 - e.drive["company"]) / 0.4
+
+    def start(self, eng):
+        self.t = 0.0
+        eng.motion.gesture("look_around")
+        eng.say("lonely")
+
+    def step(self, eng, dt):
+        self.t += dt
+        return self.t < 5.0
+
+
+class Sleep(Behaviour):
+    name = "sleep"
+
+    def utility(self, eng):
+        e = eng.emotions
+        dark = eng.world.light < 0.1
+        if eng.sleep_requested:
+            return 6.5
+        return 3.0 * e.level["sleepy"] + (1.5 if dark else 0.0) + 2.0 * max(0.0, 0.3 - e.drive["energy"]) / 0.3
+
+    def start(self, eng):
+        eng.motion.sit()
+        eng.motion.gesture("droop")
+        self.t = 0.0
+        if eng.emotions.level["sleepy"] > 0.5:
+            eng.say("sleepy")
+
+    def step(self, eng, dt):
+        self.t += dt
+        eng.emotions.set_drive("energy", eng.emotions.drive["energy"] + dt / 600.0)
+        if eng.world.faces and not eng.sleep_requested and self.t > 5.0:
+            eng.motion.stand()
+            return False
+        return self.t < 60.0 or eng.sleep_requested
+
+
+class Idle(Behaviour):
+    name = "idle"
+
+    def utility(self, eng):
+        return 1.0
+
+    def start(self, eng):
+        self.t, self.next = 0.0, random.uniform(2.0, 5.0)
+
+    def step(self, eng, dt):
+        self.t += dt
+        if self.t > self.next and not eng.motion.busy():
+            feeling = eng.emotions.dominant()[0]
+            from ..emotion.expression import STYLE
+            eng.motion.gesture(STYLE[feeling][2] if random.random() < 0.6 else "idle_sway")
+            self.next = self.t + random.uniform(3.0, 8.0)
+        return self.t < 15.0
+
+
+class Engine:
+    def __init__(self, motion, emotions, speak, world=None, chat=None, recogniser=None):
+        self.motion, self.emotions = motion, emotions
+        self.speak = speak                    # function(text, style) -> None
+        self.world = world or World()
+        self.chat = chat
+        self.recogniser = recogniser          # vision.teach.Recogniser (optional)
+        self.command = Command()
+        self.behaviours = [Fallen(), self.command, Obstacle(), Greet(), Comfort(), Play(), Dance(),
+                           Explore(), Seek(), Sleep(), Idle()]
+        self.current, self.started = None, 0.0
+        self.greeted = set()
+        self.dance_requested = 0.0
+        self.follow = 0.0
+        self.searching = None
+        self.sleep_requested = False
+        self.log = []
+        self.t = 0.0
+
+    # ------------------------------------------------------------ helpers for behaviours
+    def say(self, key, **kw):
+        self.say_text(talk.say(key, **kw))
+
+    def say_text(self, text):
+        self.log.append((round(self.t, 2), "say", text))
+        self.speak(text)
+
+    def toy(self):
+        for label in ("ball", "toy duck", "teddy", "block"):
+            t = self.world.best_thing(label)
+            if t is not None:
+                return t
+        return None
+
+    def recognise_held(self):
+        t = self.world.best_thing()
+        if self.recogniser is not None:
+            name = self.recogniser.recognise_centre()
+            if name:
+                return name
+        return t.label if t else None
+
+    def learn_held(self, name):
+        if self.recogniser is not None:
+            return self.recogniser.learn_centre(name)
+        return False
+
+    # ------------------------------------------------------------ input
+    def heard(self, h):
+        """a new utterance (voice/intent.py result)"""
+        self.world.heard = h
+        if h.intent in ("wake_word",):
+            return
+        self.command.pending = h
+        self.emotions.event("spoken_to")
+
+    def body_events(self, events):
+        for ev in events:
+            self.log.append((round(self.t, 2), "body", ev))
+            if ev == "fell":
+                self.emotions.event("fell")
+            elif ev == "upright_again":
+                self.emotions.event("helped_up")
+                self.say("helped_up")
+            elif ev == "picked_up":
+                self.emotions.event("picked_up")
+                self.say("picked_up")
+            elif ev == "put_down":
+                self.emotions.event("put_down")
+                self.say("put_down")
+
+    # ------------------------------------------------------------ the 10 Hz tick
+    def tick(self, dt):
+        self.t += dt
+        w = self.world
+        scores = {b.name: b.utility(self) for b in self.behaviours}
+        best = max(self.behaviours, key=lambda b: scores[b.name])
+        cur = self.current
+        if cur is None or (best is not cur and scores[best.name] > scores[cur.name] + 0.5):
+            if cur is not None and cur.name in ("command", "play", "explore", "obstacle"):
+                self.motion.stop()
+            self.current = best
+            self.log.append((round(self.t, 2), "behaviour", best.name))
+            best.start(self)
+        if not self.current.step(self, dt):
+            self.current = None
+        # head tracking underneath: the nearest face, unless a behaviour is steering the head
+        if self.current is None or self.current.name not in ("play",):
+            f = w.nearest_face()
+            if f is not None:
+                self.motion.look_at(w.head_yaw + f.yaw * 0.8, f.pitch * 0.8)
+            elif not w.faces:
+                self.motion.look_at(None)
+        if self.searching is not None:
+            thing, left = self.searching
+            left -= dt
+            found = w.best_thing(thing)
+            if found is not None:
+                self.say("found_object", thing=thing)
+                self.emotions.event("task_done")
+                self.searching = None
+            elif left <= 0:
+                self.say("not_found", thing=thing)
+                self.emotions.event("task_failed")
+                self.searching = None
+            else:
+                self.searching = (thing, left)
+                if not self.motion.busy() and int(left * 10) % 40 == 0:
+                    self.motion.gesture("look_around")
+        return self.current.name if self.current else None

@@ -1,0 +1,203 @@
+{
+ "model": "intent classifier: hashed word + letter n-grams, linear (pi/pipmini/voice/intent.py)",
+ "trained_by": "train/train_intent.py on generated phrasings with simulated speech-recognition slips",
+ "intents": [
+  "chat",
+  "come_here",
+  "dance",
+  "find_object",
+  "follow_me",
+  "go_to_sleep",
+  "goodbye",
+  "greeting",
+  "how_are_you",
+  "how_far",
+  "introduce",
+  "learn_object",
+  "look_at_me",
+  "name",
+  "nod",
+  "play",
+  "praise",
+  "scold",
+  "shake_head",
+  "sing",
+  "sit_down",
+  "stand_up",
+  "stop",
+  "tell_joke",
+  "thanks",
+  "time",
+  "turn_left",
+  "turn_right",
+  "user_happy",
+  "user_sad",
+  "wake_up",
+  "walk_backward",
+  "walk_forward",
+  "wave",
+  "what_do_you_see",
+  "what_is_this"
+ ],
+ "train_sentences": 32400,
+ "threshold": 0.2,
+ "test": {
+  "both_unseen_phrasings_with_asr_slips": {
+   "accuracy": 0.7961,
+   "chat_triggered_action": 0.0,
+   "hardest": [
+    [
+     "look_at_me",
+     0.16
+    ],
+    [
+     "user_happy",
+     0.23
+    ],
+    [
+     "greeting",
+     0.3
+    ],
+    [
+     "wake_up",
+     0.39
+    ],
+    [
+     "praise",
+     0.45
+    ]
+   ]
+  },
+  "learned_unseen_phrasings_with_asr_slips": {
+   "accuracy": 0.7725,
+   "chat_triggered_action": 0.0,
+   "hardest": [
+    [
+     "wake_up",
+     0.0
+    ],
+    [
+     "look_at_me",
+     0.16
+    ],
+    [
+     "user_happy",
+     0.23
+    ],
+    [
+     "greeting",
+     0.3
+    ],
+    [
+     "praise",
+     0.31
+    ]
+   ]
+  },
+  "both_unseen_phrasings_clean": {
+   "accuracy": 0.8144,
+   "chat_triggered_action": 0.0,
+   "hardest": [
+    [
+     "look_at_me",
+     0.19
+    ],
+    [
+     "user_happy",
+     0.32
+    ],
+    [
+     "greeting",
+     0.33
+    ],
+    [
+     "praise",
+     0.42
+    ],
+    [
+     "stand_up",
+     0.45
+    ]
+   ]
+  },
+  "rules_unseen_phrasings_with_asr_slips": {
+   "accuracy": 0.5957,
+   "chat_triggered_action": 0.0,
+   "hardest": [
+    [
+     "name",
+     0.0
+    ],
+    [
+     "stand_up",
+     0.0
+    ],
+    [
+     "user_happy",
+     0.0
+    ],
+    [
+     "look_at_me",
+     0.01
+    ],
+    [
+     "how_are_you",
+     0.29
+    ]
+   ]
+  },
+  "rules_unseen_phrasings_clean": {
+   "accuracy": 0.6353,
+   "chat_triggered_action": 0.0,
+   "hardest": [
+    [
+     "look_at_me",
+     0.0
+    ],
+    [
+     "name",
+     0.0
+    ],
+    [
+     "stand_up",
+     0.0
+    ],
+    [
+     "user_happy",
+     0.0
+    ],
+    [
+     "how_are_you",
+     0.31
+    ]
+   ]
+  },
+  "learned_seen_phrasings": {
+   "accuracy": 0.9944,
+   "chat_triggered_action": 0.0,
+   "hardest": [
+    [
+     "wave",
+     0.95
+    ],
+    [
+     "go_to_sleep",
+     0.97
+    ],
+    [
+     "look_at_me",
+     0.97
+    ],
+    [
+     "sing",
+     0.97
+    ],
+    [
+     "stop",
+     0.97
+    ]
+   ]
+  }
+ },
+ "seconds": 21.5
+}
