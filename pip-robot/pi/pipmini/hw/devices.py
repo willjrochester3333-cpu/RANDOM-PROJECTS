@@ -113,7 +113,8 @@ class Screen:
 
 # ------------------------------------------------------------------ camera
 class Camera:
-    """RGB frames (H, W, 3) uint8 from the OV5647 via picamera2"""
+    """RGB frames (H, W, 3) uint8 from the OV5647 via picamera2.  .meta holds the last frame's
+    exposure (ExposureTime, microseconds) and AnalogueGain: the light model needs them."""
 
     def __init__(self, size=C.CAMERA_SIZE):
         from picamera2 import Picamera2
@@ -122,11 +123,28 @@ class Camera:
                                                   controls={"FrameRate": 30})
         self.cam.configure(cfg)
         self.cam.start()
+        self.meta = {}
         time.sleep(0.5)
 
-    def frame(self):
+    def frame(self, fresh=False):
+        """the next frame; fresh=True waits for one whose exposure started after this call
+        (the laser needs that: an older frame queued up would not show the dot)"""
+        req = None
+        if fresh:
+            try:
+                req = self.cam.capture_request(flush=True)
+            except TypeError:                         # older picamera2: drop the queued frames by hand
+                for _ in range(2):
+                    self.cam.capture_request().release()
+        if req is None:
+            req = self.cam.capture_request()
+        try:
+            arr = req.make_array("main")
+            self.meta = req.get_metadata()
+        finally:
+            req.release()
         # picamera2's "RGB888" is stored B, G, R in memory; flip to R, G, B
-        return self.cam.capture_array()[:, :, ::-1].copy()
+        return arr[:, :, ::-1].copy()
 
     def close(self):
         self.cam.stop()

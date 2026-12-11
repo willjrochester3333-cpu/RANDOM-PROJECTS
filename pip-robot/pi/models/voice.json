@@ -1,0 +1,88 @@
+{
+ "model": "ASR A: PocketSphinx + PIP's grammar, then the intent model",
+ "tested_by": "train/test_voice.py: unseen synthetic voices in simulated rooms",
+ "note": "Vosk (B) and faster-whisper (C) could not be downloaded here: check them on the Pi",
+ "results": {
+  "utterances": 150,
+  "seconds_each": 1.29,
+  "end_found": 0.813,
+  "exact_words": 0.718,
+  "meaning_right": 0.782,
+  "body_commands_right": 0.806,
+  "chat_became_body_command": 0.038,
+  "examples": [
+   {
+    "text": "hey there",
+    "heard": "hey there",
+    "intent": "greeting",
+    "got": "greeting"
+   },
+   {
+    "text": "i'm going out",
+    "heard": "i'm going out",
+    "intent": "goodbye",
+    "got": "goodbye"
+   },
+   {
+    "text": "how are you feeling",
+    "heard": "how are you feeling",
+    "intent": "how_are_you",
+    "got": "how_are_you"
+   },
+   {
+    "text": "what should i call you",
+    "heard": "what should i call you",
+    "intent": "name",
+    "got": "name"
+   },
+   {
+    "text": "i went to school today",
+    "heard": "i went to school today",
+    "intent": "chat",
+    "got": "chat"
+   },
+   {
+    "text": "good boy",
+    "heard": "good boy",
+    "intent": "praise",
+    "got": "praise"
+   },
+   {
+    "text": "bad robot",
+    "heard": "bad robot",
+    "intent": "scold",
+    "got": "scold"
+   },
+   {
+    "text": "that's kind of you",
+    "heard": "that's kind of you",
+    "intent": "thanks",
+    "got": "thanks"
+   },
+   {
+    "text": "move forward",
+    "heard": "move forward",
+    "intent": "walk_forward",
+    "got": "walk_forward"
+   },
+   {
+    "text": "why is the grass green",
+    "heard": "why is the grass green",
+    "intent": "chat",
+    "got": "chat"
+   },
+   {
+    "text": "turn to the left",
+    "heard": "turn to the left",
+    "intent": "turn_left",
+    "got": "turn_left"
+   },
+   {
+    "text": "head right",
+    "heard": "face right",
+    "intent": "turn_right",
+    "got": "turn_right"
+   }
+  ]
+ }
+}

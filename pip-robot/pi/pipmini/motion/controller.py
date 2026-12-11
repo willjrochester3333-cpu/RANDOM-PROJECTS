@@ -74,7 +74,7 @@ class Motion:
         return self.clip is not None
 
     def look_at(self, yaw, pitch=0.0):
-        """turn the head towards (yaw, pitch) degrees; None to look ahead"""
+        """turn the head towards (yaw degrees right of the body, pitch degrees up); None to look ahead"""
         self.look_goal = None if yaw is None else (float(np.clip(yaw, -70, 70)), float(np.clip(pitch, -30, 40)))
 
     def set_jaw(self, level):
@@ -172,7 +172,7 @@ class Motion:
             goal = self.look_goal or (0.0, 0.0)
             a = min(1.0, dt / 0.15)                           # smooth, quick head turn
             self.look = [self.look[i] + (goal[i] - self.look[i]) * a for i in range(2)]
-            upper["head_yaw"] = upper.get("head_yaw", 0.0) + self.look[0]
+            upper["head_yaw"] = upper.get("head_yaw", 0.0) - self.look[0]       # the joint turns left for +
             upper["head_pitch"] = upper.get("head_pitch", 0.0) - self.look[1]
         if self.jaw > 0.02:
             upper["jaw"] = max(upper.get("jaw", 0.0), 22.0 * self.jaw)

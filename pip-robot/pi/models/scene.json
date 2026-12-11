@@ -1,0 +1,59 @@
+{
+ "models": "motion A: FrameDiff, motion B: Background with self-motion cancelled; Light",
+ "tested_by": "train/test_scene.py: videos in simulated rooms with auto exposure",
+ "right_per_frame": {
+  "still": {
+   "A (told when PIP moves)": 1.0,
+   "A (not told)": 1.0,
+   "B (not told)": 1.0
+  },
+  "head turning": {
+   "A (told when PIP moves)": 1.0,
+   "A (not told)": 0.0,
+   "B (not told)": 0.877
+  },
+  "toy rolling": {
+   "A (told when PIP moves)": 0.947,
+   "A (not told)": 0.947,
+   "B (not told)": 0.974
+  },
+  "both": {
+   "A (told when PIP moves)": 0.0,
+   "A (not told)": 1.0,
+   "B (not told)": 0.875
+  },
+  "lights off": {
+   "A (told when PIP moves)": 0.901,
+   "A (not told)": 0.901,
+   "B (not told)": 1.0
+  }
+ },
+ "light": {
+  "still": {
+   "videos": 3,
+   "lights_off_heard": 0,
+   "false_light_events": 0
+  },
+  "head turning": {
+   "videos": 3,
+   "lights_off_heard": 0,
+   "false_light_events": 0
+  },
+  "toy rolling": {
+   "videos": 3,
+   "lights_off_heard": 0,
+   "false_light_events": 0
+  },
+  "both": {
+   "videos": 3,
+   "lights_off_heard": 0,
+   "false_light_events": 0
+  },
+  "lights off": {
+   "videos": 3,
+   "lights_off_heard": 3,
+   "false_light_events": 0
+  }
+ },
+ "note": "'right per frame' = moving/not moving matches the truth"
+}

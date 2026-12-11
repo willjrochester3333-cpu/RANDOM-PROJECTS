@@ -42,12 +42,14 @@ class World:
     light: float = 0.5               # 0 dark .. 1 bright
     motion: float = 0.0              # how much moved in view (0..1)
     loud: bool = False
-    sonar: float = None              # metres ahead of the chest
+    sonar: float = None              # metres ahead of the chest (nearest thing in a 30 degree cone)
     laser: float = None              # metres straight ahead of the eye
     heard: Heard = None              # last thing said to PIP (cleared once handled)
     body: str = "stand"              # motion mode
     speaking: bool = False
-    head_yaw: float = 0.0            # where the head points now (deg)
+    head_yaw: float = 0.0            # where the head points now: degrees right of the body
+    head_pitch: float = 0.0          # degrees up
+    ahead: float = None              # metres straight ahead (laser and sonar together)
     names: dict = field(default_factory=dict)   # person id -> name
     last_face_t: float = -1e9
     started: float = field(default_factory=time.monotonic)

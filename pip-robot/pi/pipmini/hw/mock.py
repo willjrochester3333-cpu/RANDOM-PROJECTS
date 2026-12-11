@@ -79,8 +79,9 @@ class MockCamera:
     def __init__(self, size=C.CAMERA_SIZE):
         self.next = None
         self.size = size
+        self.meta = {}
 
-    def frame(self):
+    def frame(self, fresh=False):
         if self.next is not None:
             return self.next
         w, h = self.size

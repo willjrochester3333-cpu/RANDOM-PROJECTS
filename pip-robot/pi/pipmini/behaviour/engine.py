@@ -39,6 +39,12 @@ EMOTION_EVENT_FOR = {"praise": "praise", "scold": "scold", "greeting": "greeting
                      "play": "played", "thanks": "praise", "dance": "music"}
 
 
+# what the eye's toy finder calls things (vision/objects.py), and words people use for them
+TOYS = ("ball", "duck", "teddy", "block", "car")
+SAME_AS = {"mug": "cup", "teddy bear": "teddy", "bear": "teddy", "toy duck": "duck", "rubber duck": "duck",
+           "brick": "block", "lego": "block", "mobile": "phone", "drink": "bottle", "football": "ball"}
+
+
 class Behaviour:
     name = "base"
 
@@ -271,13 +277,15 @@ class Play(Behaviour):
             eng.say("toy")
             eng.motion.gesture("bounce")
             self.said = True
-        eng.motion.look_at(eng.world.head_yaw + toy.yaw, toy.pitch)
-        # step towards it if it is ahead and not too close
+        w = eng.world
+        eng.motion.look_at(w.head_yaw + toy.yaw, w.head_pitch + toy.pitch)
+        # step towards it if it is ahead and not too close (turning by where it is from the body)
+        body = w.head_yaw + toy.yaw
         near = toy.distance is not None and toy.distance < 0.15
-        if abs(toy.yaw) < 15 and not near and eng.world.body in ("stand", "walk"):
-            eng.motion.walk(0.03, -0.01 * toy.yaw)
-        elif abs(toy.yaw) >= 15:
-            eng.motion.walk(0.0, -0.015 * toy.yaw)
+        if abs(body) < 15 and not near and w.body in ("stand", "walk"):
+            eng.motion.walk(0.03, -0.01 * body)
+        elif abs(body) >= 15:
+            eng.motion.walk(0.0, -0.015 * body)
         else:
             eng.motion.stop()
         if self.t > 20.0:
@@ -410,7 +418,7 @@ class Engine:
         self.speak = speak                    # function(text, style) -> None
         self.world = world or World()
         self.chat = chat
-        self.recogniser = recogniser          # vision.teach.Recogniser (optional)
+        self.recogniser = recogniser          # vision.Vision (recognise_centre, learn_centre) or None
         self.command = Command()
         self.behaviours = [Fallen(), self.command, Obstacle(), Greet(), Comfort(), Play(), Dance(),
                            Explore(), Seek(), Sleep(), Idle()]
@@ -432,11 +440,21 @@ class Engine:
         self.speak(text)
 
     def toy(self):
-        for label in ("ball", "toy duck", "teddy", "block"):
+        for label in TOYS:
             t = self.world.best_thing(label)
             if t is not None:
                 return t
         return None
+
+    def find(self, word):
+        """the thing in view that a spoken word means (a class the eye knows, or a taught name)"""
+        w = self.world
+        if word in ("toy", "toys"):
+            return self.toy()
+        t = w.best_thing(word)
+        if t is None and word in SAME_AS:
+            t = w.best_thing(SAME_AS[word])
+        return t
 
     def recognise_held(self):
         t = self.world.best_thing()
@@ -494,13 +512,13 @@ class Engine:
         if self.current is None or self.current.name not in ("play",):
             f = w.nearest_face()
             if f is not None:
-                self.motion.look_at(w.head_yaw + f.yaw * 0.8, f.pitch * 0.8)
+                self.motion.look_at(w.head_yaw + f.yaw * 0.8, w.head_pitch + f.pitch * 0.8)
             elif not w.faces:
                 self.motion.look_at(None)
         if self.searching is not None:
             thing, left = self.searching
             left -= dt
-            found = w.best_thing(thing)
+            found = self.find(thing)
             if found is not None:
                 self.say("found_object", thing=thing)
                 self.emotions.event("task_done")

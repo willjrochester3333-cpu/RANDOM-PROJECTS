@@ -1,0 +1,16 @@
+{
+ "model": "A: colour blobs (pi/pipmini/vision/objects.py)",
+ "tuned_by": "train/train_objects.py: 80 random settings tried on simulated rooms",
+ "settings": {
+  "min_sat": 126,
+  "min_val": 119,
+  "min_area": 38,
+  "max_area_share": 0.2127650845598632,
+  "min_fill": 0.23335285438746226
+ },
+ "test_rooms": {
+  "found_any_toy": 0.259,
+  "false_per_picture": 3.663,
+  "ms_per_picture": 1.69
+ }
+}

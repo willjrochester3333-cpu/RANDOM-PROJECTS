@@ -2,28 +2,28 @@
  "model": "wake word CNN on 1 s log-mel (pi/pipmini/voice/wakeword.py)",
  "trained_by": "train/train_wakeword.py on synthetic voices in simulated rooms",
  "train_clips": {
-  "wake": 112,
-  "other": 225
+  "wake": 450,
+  "other": 900
  },
- "windows": 4580,
+ "windows": 12350,
  "window_test_unseen_voices": {
-  "threshold": 0.961,
-  "caught": 0.014,
-  "false_windows": 0.0045
+  "threshold": 0.919,
+  "caught": 0.023,
+  "false_windows": 0.0048
  },
  "stream_test_unseen_voices": {
-  "said": 25,
-  "caught": 0,
-  "catch_rate": 0.0,
+  "said": 64,
+  "caught": 1,
+  "catch_rate": 0.016,
   "false_wakes": 0,
   "false_per_hour": 0.0
  },
  "own_voice_templates_test": {
   "said": 19,
-  "caught": 19,
-  "catch_rate": 1.0,
-  "false_wakes": 2,
-  "false_per_hour": 40.0
+  "caught": 13,
+  "catch_rate": 0.684,
+  "false_wakes": 1,
+  "false_per_hour": 20.0
  },
- "minutes": 1.9
+ "minutes": 10.3
 }

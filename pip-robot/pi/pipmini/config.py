@@ -10,7 +10,8 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.join(os.path.dirname(HERE), "models")
-CALIBRATION = os.environ.get("PIP_CALIBRATION", os.path.expanduser("~/.config/pipmini/calibration.json"))
+USER_DIR = os.environ.get("PIP_HOME", os.path.expanduser("~/.config/pipmini"))   # what PIP learns at home
+CALIBRATION = os.environ.get("PIP_CALIBRATION", os.path.join(USER_DIR, "calibration.json"))
 
 # ------------------------------------------------------------------ joints and servo channels
 # joint order used everywhere in pipmini (the same order as the physics model's actuators)

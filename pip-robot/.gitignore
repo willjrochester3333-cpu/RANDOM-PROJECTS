@@ -3,3 +3,7 @@ renders/_work/
 __pycache__/
 *.pyc
 *.blend1
+# downloaded by pi/install.sh (openWakeWord's speech feature models, CC BY-NC-SA 4.0)
+pi/models/oww/
+# OpenCV's cascade files: from the opencv-data package, or fetched by pi/install.sh
+pi/models/cascades/

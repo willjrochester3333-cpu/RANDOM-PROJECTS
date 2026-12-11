@@ -1,0 +1,93 @@
+{
+ "models": "A: Haar cascade, B: LBP cascade (OpenCV, pre-trained); settings tuned here",
+ "tested_by": "train/test_faces.py: scikit-image LFW sample faces placed in simulated rooms",
+ "settings": {
+  "haar": {
+   "width": 320,
+   "scale": 1.15,
+   "neighbours": 3,
+   "equalise": false,
+   "min_px": 20
+  },
+  "lbp": {
+   "width": 480,
+   "scale": 1.08,
+   "neighbours": 3,
+   "equalise": false,
+   "min_px": 30
+  },
+  "cat": {
+   "width": 320,
+   "scale": 1.1,
+   "neighbours": 4,
+   "equalise": true,
+   "min_px": 24
+  }
+ },
+ "results": {
+  "haar": {
+   "settings": {
+    "width": 320,
+    "scale": 1.15,
+    "neighbours": 3,
+    "equalise": false,
+    "min_px": 20
+   },
+   "tuning_faces": {
+    "found": 0.661,
+    "found_small": 0.477,
+    "false_per_frame": 0.013,
+    "ms": 16.5
+   },
+   "new_faces": {
+    "found": 0.548,
+    "found_small": 0.311,
+    "false_per_frame": 0.01,
+    "ms": 14.9
+   },
+   "empty_rooms": {
+    "found": 0.0,
+    "found_small": 0.0,
+    "false_per_frame": 0.02,
+    "ms": 12.0
+   }
+  },
+  "lbp": {
+   "settings": {
+    "width": 480,
+    "scale": 1.08,
+    "neighbours": 3,
+    "equalise": false,
+    "min_px": 30
+   },
+   "tuning_faces": {
+    "found": 0.31,
+    "found_small": 0.015,
+    "false_per_frame": 0.006,
+    "ms": 34.7
+   },
+   "new_faces": {
+    "found": 0.325,
+    "found_small": 0.0,
+    "false_per_frame": 0.003,
+    "ms": 31.6
+   },
+   "empty_rooms": {
+    "found": 0.0,
+    "found_small": 0.0,
+    "false_per_frame": 0.0,
+    "ms": 30.3
+   }
+  },
+  "cat": {
+   "cat_photo_found": 0.05,
+   "false_cat_per_frame": 0.01
+  },
+  "tracker": {
+   "ids": 1,
+   "steps": 59,
+   "biggest_jump_deg": 1.25,
+   "distance_m": 1.19
+  }
+ }
+}

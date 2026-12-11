@@ -1,5 +1,9 @@
 """
-train_wakeword.py - teach PIP to hear "hey PIP" (pi/pipmini/voice/wakeword.py).
+train_wakeword.py - wake-word model C: a CNN from scratch (pi/pipmini/voice/wakeword.py).
+
+Kept as the fallback and as a lesson: trained only on synthetic voices it catches almost none of
+the voices it never heard (see models/wakeword_cnn.json).  The main model is trained by
+train_wakeword_head.py on top of features pre-trained on real speech.
 
 1. Speak "hey PIP" with hundreds of synthetic voices (training voices only), plus things that
    sound close ("hey pick", "happy", "hey Pete", ...) and everyday sentences.
@@ -31,7 +35,7 @@ from pipmini import config as C  # noqa: E402
 from pipmini.voice.features import logmel, normalise, RATE  # noqa: E402
 from pipmini.voice import wakeword as WW  # noqa: E402
 
-WIN = int(WW.WINDOW_S * RATE)
+WIN = int(WW.CNN.WINDOW_S * RATE)
 POSITIVE = ["hey pip", "hey, pip", "hey pip!", "Hey Pip.", "hey pipp", "hay pip", "hey, pip!", "hey PIP?",
             "heyy pip", "hey pip pip"]
 CONFUSABLE = ["hey pick", "hey pit", "hey bip", "hey pop", "hey kip", "hey tip", "hey pig", "hey peep",
@@ -233,26 +237,10 @@ def main():
     assert np.allclose(ref, mine, atol=1e-4), (ref, mine)
     srng = np.random.default_rng(42)
     stream_cnn = stream_test(pos_te, neg_te, babble, srng,
-                             lambda: WW.WakeWord(use=("cnn",), cnn_path=path, template_path=None),
+                             lambda: WW.WakeWord(use=("cnn",), head_path=None, template_path=None, cnn_path=path),
                              minutes=4 if args.quick else 10)
     print("stream test (unseen voices), CNN:", stream_cnn, flush=True)
-    # "your own voice": enrol one test voice with 3 clips, then test on that voice
-    e, v = "flite", "slt"
-    own = [V.trim(V.synth(t, e, v)) for t in ("hey pip", "hey, pip", "hey pip!")]
-    own_test = [V.trim(V.synth(t, e, v)) for t in POSITIVE]
-    tpl = WW.Templates(None)
-    for a in own:
-        tpl.add(V.mix(fit_window(a, rng), rng, WIN, offset=1600, snr_db=30))
-    dn = [tpl.distance(normalise(logmel(V.mix(V.room(a, rng), rng, WIN)))) for a in neg_te[:120]]
-    tpl.threshold = float(np.min(dn)) * 0.97          # below every non-wake clip it was checked on
-    tpl_path = os.path.join(HERE, "..", "pi", "models", "_tmp_templates.npz")
-    tpl.save(tpl_path)
-    srng = np.random.default_rng(43)
-    stream_tpl = stream_test(own_test * 3, neg_te, babble, srng,
-                             lambda: WW.WakeWord(use=("templates",), cnn_path=None, template_path=tpl_path),
-                             minutes=3)
-    os.unlink(tpl_path)
-    print("stream test, own-voice templates (flite slt):", stream_tpl, flush=True)
+    stream_tpl = "see train_wakeword_head.py"
     meta = dict(model="wake word CNN on 1 s log-mel (pi/pipmini/voice/wakeword.py)",
                 trained_by="train/train_wakeword.py on synthetic voices in simulated rooms",
                 train_clips=dict(wake=len(pos_tr), other=len(neg_tr)), windows=len(Xtr),
