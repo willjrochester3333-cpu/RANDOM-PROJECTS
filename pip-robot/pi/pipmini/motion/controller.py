@@ -12,7 +12,9 @@ Layers, from the floor up:
 The brain calls walk(), stop(), gesture(), look_at(), set_jaw() and sit(); the controller
 reports what happened to the body through pop_events(): fell, upright_again, picked_up, put_down.
 """
+import json
 import math
+import os
 import time
 
 import numpy as np
@@ -25,6 +27,19 @@ from .policy import PolicyWalker, POLICY_FILE
 from .poses import BODY_POSES, GESTURES, REST_UPPER, Clip
 
 MAX_VX, MAX_WZ = 0.06, 0.4
+POSES_FILE = os.path.join(C.MODELS, "poses.json")
+
+
+def load_sit():
+    """the sit pose and how long to take getting into it (train/tune_poses.py finds them in sim)"""
+    pose, secs = dict(BODY_POSES["sit"]), 1.5
+    try:
+        with open(POSES_FILE) as f:
+            m = json.load(f)
+        pose, secs = dict(m["sit"]), float(m["transition_s"])
+    except (OSError, ValueError, KeyError):
+        pass
+    return pose, secs
 
 
 class Motion:
@@ -34,7 +49,7 @@ class Motion:
         self.model = "B" if use_b else "A"
         self.walker = PolicyWalker(1, gait_params=gait_params) if use_b else None
         self.gait = Gait(1, gait_params if gait_params is not None else load_params()) if not use_b else None
-        self.mode = "stand"                  # stand, walk, sit, falling, fallen, held
+        self.mode = "stand"                  # stand, walk, sit, rise, falling, fallen, held
         self.vx = self.wz = 0.0
         self.clip, self.clip_t, self.clip_name = None, 0.0, None
         self.look = [0.0, 0.0]               # head yaw, head pitch target (deg)
@@ -48,18 +63,26 @@ class Motion:
         self.lift_t = 0.0
         self.legs = None
         self.upper = dict(REST_UPPER)
+        self.sit_pose, self.sit_s = load_sit()
+        self.sit_k = 0.0                     # 0 standing .. 1 sitting (moves smoothly)
+        self.after_rise = None               # a walk asked for while sitting starts once up
 
     # ------------------------------------------------------------ commands from the brain
     def walk(self, vx, wz=0.0):
         if self.mode in ("falling", "fallen", "held"):
             return False
-        self.vx = float(np.clip(vx, -0.02, MAX_VX))
-        self.wz = float(np.clip(wz, -MAX_WZ, MAX_WZ))
+        vx, wz = float(np.clip(vx, -0.02, MAX_VX)), float(np.clip(wz, -MAX_WZ, MAX_WZ))
+        if self.mode in ("sit", "rise"):            # get up first, then go
+            self.after_rise = (vx, wz)
+            self.stand()
+            return True
+        self.vx, self.wz = vx, wz
         self._set_mode("walk")
         return True
 
     def stop(self):
         self.vx = self.wz = 0.0
+        self.after_rise = None
         if self.mode == "walk":
             self._set_mode("stand")
 
@@ -77,17 +100,24 @@ class Motion:
         """turn the head towards (yaw degrees right of the body, pitch degrees up); None to look ahead"""
         self.look_goal = None if yaw is None else (float(np.clip(yaw, -70, 70)), float(np.clip(pitch, -30, 40)))
 
+    def head_direction(self):
+        """where the eye points now, from the last servo command: (degrees right, degrees up) of the
+        body.  Includes gestures (a look-around swings the head too), not just look_at."""
+        u = self.upper
+        return -u.get("head_yaw", 0.0), -(u.get("head_pitch", 0.0) + u.get("neck_pitch", 0.0))
+
     def set_jaw(self, level):
         """0..1 loudness of PIP's own voice"""
         self.jaw = float(np.clip(level, 0.0, 1.0))
 
     def sit(self):
-        if self.mode == "stand":
+        if self.mode in ("stand", "walk", "rise"):
+            self.vx = self.wz = 0.0
             self._set_mode("sit")
 
     def stand(self):
         if self.mode == "sit":
-            self._set_mode("stand")
+            self._set_mode("rise")
 
     def pop_events(self):
         ev, self.events = self.events, []
@@ -104,12 +134,13 @@ class Motion:
         g, gyro = self.robot.imu.update()
         g, gyro = np.asarray(g, float).reshape(1, 3), np.asarray(gyro, float).reshape(1, 3)
         fwd, left, rp, rr = (float(x[0]) for x in tilt_and_rates(g, gyro))
-        tilt = math.hypot(fwd, left)
+        # true angle from upright (0..180): the leans above read ~0 when PIP is upside down
+        tilt = math.degrees(math.acos(max(-1.0, min(1.0, -float(g[0, 2])))))
         p_fall = self.falls.update(fwd, left, rp, rr)
         shake = self.robot.imu.shake() if hasattr(self.robot.imu, "shake") else 0.0
 
         # ---------------- safety states
-        if self.mode in ("stand", "walk", "sit") and p_fall > self.falls.threshold():
+        if self.mode in ("stand", "walk", "sit", "rise") and p_fall > self.falls.threshold():
             self._set_mode("falling")
             self.events.append("fell")
             self.clip = None
@@ -149,9 +180,20 @@ class Motion:
 
         # ---------------- legs
         walking = self.mode == "walk"
-        if self.mode == "sit":
+        if self.mode in ("sit", "rise"):
+            # lower into the sit pose (or back up) smoothly over sit_s seconds
+            step = dt / max(self.sit_s, 0.1)
+            self.sit_k = min(1.0, self.sit_k + step) if self.mode == "sit" else max(0.0, self.sit_k - step)
+            s = 0.5 - 0.5 * math.cos(math.pi * self.sit_k)
             legs = None
-            base = dict(BODY_POSES["sit"])
+            base = {k: v * s for k, v in self.sit_pose.items()}
+            if self.mode == "rise" and self.sit_k <= 0.0:
+                self._reset_walker()
+                self._set_mode("stand")
+                if self.after_rise is not None:
+                    self.vx, self.wz = self.after_rise
+                    self.after_rise = None
+                    self._set_mode("walk")
         else:
             vx, wz = (self.vx, self.wz) if walking else (0.0, 0.0)
             if self.walker is not None:

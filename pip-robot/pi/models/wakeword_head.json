@@ -3,43 +3,41 @@
  "trained_by": "train/train_wakeword_head.py on synthetic voices in simulated rooms",
  "features": "openWakeWord v0.5.1 melspectrogram.onnx + embedding_model.onnx",
  "train_clips": {
-  "wake": 150,
-  "other": 300
+  "wake": 600,
+  "other": 1200
  },
- "windows": 3660,
+ "windows": 10140,
  "windows_check": {
-  "threshold": 0.5,
-  "caught": 0.883,
-  "false_windows": 0.0686
+  "threshold": 0.99,
+  "caught": 0.792,
+  "false_windows": 0.04
  },
  "windows_unseen_voices": {
-  "caught": 0.8,
-  "false_windows": 0.06
+  "caught": 0.589,
+  "false_windows": 0.044
  },
- "stream_unseen_voices": {
-  "1": {
-   "said": 19,
-   "caught": 19,
-   "catch_rate": 1.0,
-   "false_wakes": 4,
-   "false_per_hour": 80.0
-  },
-  "2": {
-   "said": 19,
-   "caught": 18,
-   "catch_rate": 0.947,
-   "false_wakes": 1,
-   "false_per_hour": 20.0
-  }
- },
- "need": 2,
  "own_voice_templates": {
   "said": 25,
-  "caught": 4,
-  "catch_rate": 0.16,
-  "false_wakes": 0,
-  "false_per_hour": 0.0
+  "caught": 16,
+  "catch_rate": 0.64,
+  "false_wakes": 3,
+  "false_per_hour": 45.0
  },
- "template_threshold": 0.022,
- "minutes": 3.5
+ "template_threshold": 0.033,
+ "template_loose": 0.073,
+ "template_head_assist": 0.99,
+ "check_stream": {
+  "threshold": 0.99,
+  "need": 3,
+  "caught": 0.898,
+  "false_per_hour": 27.0
+ },
+ "stream_unseen_voices": {
+  "said": 64,
+  "caught": 48,
+  "catch_rate": 0.75,
+  "false_wakes": 3,
+  "false_per_hour": 18.0
+ },
+ "minutes": 11.5
 }

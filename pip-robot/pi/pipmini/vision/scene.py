@@ -138,8 +138,9 @@ class Light:
         self.dark_level = dark_level if dark_level is not None else 2.5   # log10 units, set by calibration
         self.state = None
 
-    def update(self, img, exposure_us=None, gain=None):
-        """returns a list of events: dark, bright, lights_off, lights_on"""
+    def update(self, img, exposure_us=None, gain=None, steady=True):
+        """returns a list of events: dark, bright, lights_off, lights_on.  Sudden steps only count
+        when the camera is steady: a head turn from a lamp to a dark corner is not the lights."""
         g = grey_small(img)
         b = float(g.mean()) + 1.0
         if exposure_us and gain:
@@ -147,7 +148,7 @@ class Light:
         else:
             lvl = math.log10(b) + 2.0                       # no exposure data: brightness only
         events = []
-        if self.level is not None:
+        if self.level is not None and steady:
             jump = lvl - self.level
             if jump < -0.5:
                 events.append("lights_off")
@@ -170,7 +171,7 @@ class Scene:
         self.light = Light()
         self.motion = Background() if motion == "B" else FrameDiff()
 
-    def update(self, img, self_moving=False, exposure_us=None, gain=None):
-        ev = self.light.update(img, exposure_us, gain)
+    def update(self, img, self_moving=False, exposure_us=None, gain=None, steady=None):
+        ev = self.light.update(img, exposure_us, gain, steady=not self_moving if steady is None else steady)
         m = self.motion.update(img, self_moving=self_moving)
         return dict(events=ev, motion=m, light_level=round(self.light.level, 2), dark=self.light.state == "dark")

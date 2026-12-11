@@ -109,30 +109,48 @@ class Track:
 class FaceTracker:
     """keeps track of the faces in view; tells PIP where to look"""
 
-    def __init__(self, width=C.CAMERA_SIZE[0], height=C.CAMERA_SIZE[1], smooth=0.5, confirm=2, forget_s=1.5):
+    def __init__(self, width=C.CAMERA_SIZE[0], height=C.CAMERA_SIZE[1], smooth=0.5, confirm=2, forget_s=2.0):
         self.w, self.h = width, height
         self.f = C.CAMERA_FOCAL_PX * width / C.CAMERA_SIZE[0]
         self.smooth, self.confirm, self.forget_s = smooth, confirm, forget_s
         self.tracks = []
 
-    def update(self, boxes, now=None):
-        """boxes from a finder, in this picture's pixels; returns the confirmed tracks"""
+    def _body_bearing(self, cx, cy, head):
+        """degrees right and up of PIP's body for a picture point, given where the head points"""
+        return (head[0] + math.degrees(math.atan((cx - self.w / 2) / self.f)),
+                head[1] + math.degrees(math.atan((self.h / 2 - cy) / self.f)))
+
+    def update(self, boxes, now=None, head=(0.0, 0.0)):
+        """boxes from a finder, in this picture's pixels; returns the confirmed tracks.
+        Matching is done in directions from PIP's body, so turning the head towards a face
+        (which moves it across the picture) does not lose it."""
         now = time.time() if now is None else now
-        unmatched = list(range(len(boxes)))
+        dets = []
+        for b in boxes:
+            cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+            ang = math.degrees(math.atan((b[2] - b[0]) / self.f))          # face width in degrees
+            dets.append((b, self._body_bearing(cx, cy, head), ang))
+        unmatched = list(range(len(dets)))
         for t in sorted(self.tracks, key=lambda t: -t.hits):
             best, bj = None, -1
             for j in unmatched:
-                b = boxes[j]
-                cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
-                d = math.hypot(cx - t.centre[0], cy - t.centre[1]) / max(t.size, 1)
-                if d < 1.0 and (best is None or d < best):
+                b, (by, bp), ang = dets[j]
+                d = math.hypot(by - t.body[0], bp - t.body[1]) / max(ang, t.ang, 4.0)
+                if d < 1.2 and (best is None or d < best):
                     best, bj = d, j
             if bj >= 0:
-                t.box = self.smooth * t.box + (1 - self.smooth) * np.array(boxes[bj], float)
+                b, bb, ang = dets[bj]
+                t.box = self.smooth * t.box + (1 - self.smooth) * np.array(b, float)
+                t.body = tuple(self.smooth * np.array(t.body) + (1 - self.smooth) * np.array(bb))
+                t.ang = ang
                 t.last, t.hits = now, t.hits + 1
+                t.raw = b
                 unmatched.remove(bj)
         for j in unmatched:
-            self.tracks.append(Track(boxes[j], now))
+            b, bb, ang = dets[j]
+            t = Track(b, now)
+            t.body, t.ang, t.raw = bb, ang, b
+            self.tracks.append(t)
         self.tracks = [t for t in self.tracks if now - t.last <= self.forget_s]
         return self.confirmed(now)
 
@@ -153,8 +171,9 @@ class FaceTracker:
         return max(tr, key=score)
 
     def bearing(self, t):
-        """degrees to turn right and up to centre the face"""
-        cx, cy = t.centre
+        """degrees to turn right and up to centre the face (from its latest sighting)"""
+        b = getattr(t, "raw", t.box)
+        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
         return math.degrees(math.atan((cx - self.w / 2) / self.f)), math.degrees(math.atan((self.h / 2 - cy) / self.f))
 
     def distance(self, t):
@@ -191,13 +210,14 @@ class Faces:
     def available(self):
         return self.finder is not None
 
-    def update(self, img, now=None):
+    def update(self, img, now=None, head=(0.0, 0.0)):
+        """head: where the head points (degrees right, up of the body) when the frame was taken"""
         now = time.time() if now is None else now
         h, w = img.shape[:2]
         self.tracker.w, self.tracker.h = w, h
         self.tracker.f = C.CAMERA_FOCAL_PX * w / C.CAMERA_SIZE[0]
         boxes = self.finder.find(img) if self.finder else []
-        tracks = self.tracker.update(boxes, now)
+        tracks = self.tracker.update(boxes, now, head)
         if self.cat is not None and self.cat.find(img):
             self.cats_seen_at = now
         return tracks

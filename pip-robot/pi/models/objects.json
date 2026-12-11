@@ -1,0 +1,128 @@
+{
+ "model": "B: CenterNet-style toy finder (pi/pipmini/vision/objects.py)",
+ "trained_by": "train/train_objects.py on simulated rooms (train/visionsim.py)",
+ "classes": [
+  "ball",
+  "block",
+  "cup",
+  "duck",
+  "book",
+  "bottle",
+  "teddy",
+  "banana",
+  "car",
+  "phone"
+ ],
+ "input": [
+  160,
+  120
+ ],
+ "stride": 4,
+ "threshold": 0.4,
+ "pictures": {
+  "train": 24000,
+  "test": 2000
+ },
+ "test": {
+  "found": 0.384,
+  "found_per_class": {
+   "ball": 0.41,
+   "block": 0.3,
+   "cup": 0.26,
+   "duck": 0.59,
+   "book": 0.04,
+   "bottle": 0.34,
+   "teddy": 0.45,
+   "banana": 0.53,
+   "car": 0.52,
+   "phone": 0.29
+  },
+  "false_per_picture": 0.152,
+  "wrong_name_per_picture": 0.134,
+  "find_when_there": {
+   "ball": 0.42,
+   "block": 0.3,
+   "cup": 0.26,
+   "duck": 0.6,
+   "book": 0.04,
+   "bottle": 0.34,
+   "teddy": 0.44,
+   "banana": 0.52,
+   "car": 0.53,
+   "phone": 0.3
+  },
+  "no_false_find_when_absent": 0.974
+ },
+ "log": [
+  {
+   "epoch": 0,
+   "loss": 7.8689,
+   "threshold": 0.3,
+   "test": {
+    "found": 0.012,
+    "false": 0.024,
+    "wrong": 0.013
+   }
+  },
+  {
+   "epoch": 1,
+   "loss": 2.7215,
+   "threshold": 0.35,
+   "test": {
+    "found": 0.111,
+    "false": 0.138,
+    "wrong": 0.076
+   }
+  },
+  {
+   "epoch": 2,
+   "loss": 2.112,
+   "threshold": 0.35,
+   "test": {
+    "found": 0.237,
+    "false": 0.168,
+    "wrong": 0.163
+   }
+  },
+  {
+   "epoch": 3,
+   "loss": 1.8543,
+   "threshold": 0.4,
+   "test": {
+    "found": 0.239,
+    "false": 0.131,
+    "wrong": 0.114
+   }
+  },
+  {
+   "epoch": 4,
+   "loss": 1.7021,
+   "threshold": 0.4,
+   "test": {
+    "found": 0.327,
+    "false": 0.175,
+    "wrong": 0.162
+   }
+  },
+  {
+   "epoch": 5,
+   "loss": 1.5872,
+   "threshold": 0.4,
+   "test": {
+    "found": 0.355,
+    "false": 0.142,
+    "wrong": 0.114
+   }
+  },
+  {
+   "epoch": 6,
+   "loss": 1.4955,
+   "threshold": 0.4,
+   "test": {
+    "found": 0.384,
+    "false": 0.152,
+    "wrong": 0.134
+   }
+  }
+ ]
+}

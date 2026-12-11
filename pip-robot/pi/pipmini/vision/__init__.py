@@ -23,6 +23,32 @@ from ..behaviour.world import Face, Thing
 EYE_HEIGHT = {"stand": 0.27, "walk": 0.27, "sit": 0.19}     # metres, eye above the floor
 
 
+class People:
+    """face tracks come and go (a face turns away, PIP looks elsewhere); people stay.  A new
+    track soon after someone was in view is taken to be the same person (PIP has no face
+    recognition), so PIP doesn't greet the same friend again and again."""
+
+    def __init__(self, same_s=45.0):
+        self.same_s = same_s
+        self.track_to = {}            # face track id -> person id
+        self.last_seen = {}           # person id -> time
+        self.next = 1
+
+    def who(self, track_id, now):
+        pid = self.track_to.get(track_id)
+        if pid is None:
+            in_view = set(self.track_to[t] for t in self.track_to if t != track_id and
+                          now - self.last_seen.get(self.track_to[t], -1e9) < 0.5)
+            recent = [(t, p) for p, t in self.last_seen.items() if p not in in_view and now - t < self.same_s]
+            if recent:
+                pid = max(recent)[1]
+            else:
+                pid, self.next = self.next, self.next + 1
+            self.track_to[track_id] = pid
+        self.last_seen[pid] = now
+        return pid
+
+
 class Vision:
     """camera -> world: faces, things, light, movement, distance.  step() once per frame."""
 
@@ -57,6 +83,8 @@ class Vision:
         self.frame = None
         self.feats = None
         self.laser_tries = self.laser_hits = 0
+        self.people = People()
+        self.candidates = []
         self.dets = []
         self.t_face = self.t_item = self.t_laser = -1e9
         self.timing = {}
@@ -66,8 +94,10 @@ class Vision:
         m = self.motion
         if m is None:
             return False
-        return m.mode == "walk" or m.clip is not None or (m.look_goal is not None and
-                                                           abs(m.look_goal[0] - m.look[0]) > 2)
+        if m.mode not in ("stand", "sit"):
+            return True                       # walking, rising, falling, being carried
+        goal = m.look_goal or (0.0, 0.0)
+        return m.clip is not None or abs(goal[0] - m.look[0]) > 2 or abs(goal[1] - m.look[1]) > 2
 
     def step(self, now=None):
         now = time.monotonic() if now is None else now
@@ -79,8 +109,10 @@ class Vision:
         self.frame = img
         w = self.world
         t0 = time.perf_counter()
-        sc = self.scene.update(img, self_moving=self._self_moving(), exposure_us=meta.get("ExposureTime"),
-                               gain=meta.get("AnalogueGain"))
+        moving = self._self_moving()
+        steady = not moving and (self.motion is None or self.motion.mode in ("stand", "sit"))
+        sc = self.scene.update(img, self_moving=moving, exposure_us=meta.get("ExposureTime"),
+                               gain=meta.get("AnalogueGain"), steady=steady)
         self.timing["scene"] = time.perf_counter() - t0
         w.light = float(np.clip((sc["light_level"] - self.scene.light.dark_level + 0.5) / 2.0, 0, 1))
         w.motion = sc["motion"].get("share", 0.0) if sc["motion"].get("moving") else 0.0
@@ -90,20 +122,22 @@ class Vision:
         if self.faces is not None and now - self.t_face >= self.FACE_EVERY:
             self.t_face = now
             t0 = time.perf_counter()
-            tracks = self.faces.update(img, now)
+            head = self.motion.head_direction() if self.motion is not None else (w.head_yaw, w.head_pitch)
+            tracks = self.faces.update(img, now, head=head)
             self.timing["faces"] = time.perf_counter() - t0
             tr = self.faces.tracker
             faces = []
             for t in tracks:
                 right, up = tr.bearing(t)
-                faces.append(Face(person=t.id, yaw=right, pitch=up, size=t.size / tr.w, name=w.names.get(t.id, "")))
+                pid = self.people.who(t.id, now)
+                faces.append(Face(person=pid, yaw=right, pitch=up, size=t.size / tr.w, name=w.names.get(pid, "")))
             if faces:
                 w.last_face_t = now
             w.faces = faces
         if now - self.t_item >= self.ITEM_EVERY:
             self.t_item = now
             t0 = time.perf_counter()
-            self._items(img)
+            self._items(img, now)
             self.timing["items"] = time.perf_counter() - t0
         if now - self.t_laser >= self.LASER_EVERY:
             self.t_laser = now
@@ -116,10 +150,45 @@ class Vision:
         d = floor_distance(v_bottom, h, self.world.head_pitch)
         return None if d is None or d > 4.0 else round(d, 2)
 
-    def _items(self, img):
+    def _on_a_face(self, box, k):
+        """a face is not a toy (the toy finder never saw people while it learned)"""
+        if self.faces is None:
+            return False
+        cx, cy = (box[0] + box[2]) / 2 * k, (box[1] + box[3]) / 2 * k
+        for t in self.faces.tracker.tracks:
+            b = getattr(t, "raw", t.box)
+            m = 0.25 * (b[2] - b[0])
+            if b[0] - m <= cx <= b[2] + m and b[1] - m <= cy <= b[3] + m:
+                return True
+        return False
+
+    def _confirm(self, things, now, tol=7.0, keep_s=1.6):
+        """only report what was seen twice in a row near the same place (one odd frame is not a toy);
+        bearings are taken from the body, so a head turn between looks doesn't matter"""
+        hy = self.motion.head_direction()[0] if self.motion is not None else self.world.head_yaw
+        kept = []
+        for t in things:
+            by = hy + t.yaw
+            match = None
+            for c in self.candidates:
+                if c["label"] == t.label and abs(c["by"] - by) < tol and abs(c["pitch"] - t.pitch) < tol:
+                    match = c
+                    break
+            if match is None:
+                match = dict(label=t.label, hits=0)
+                self.candidates.append(match)
+            match.update(by=by, pitch=t.pitch, last=now, thing=t)
+            match["hits"] += 1
+            if match["hits"] >= 2:
+                kept.append(t)
+        self.candidates = [c for c in self.candidates if now - c["last"] <= keep_s]
+        return kept
+
+    def _items(self, img, now=0.0):
         things = []
         if self.finder is not None:
             dets, feats = self.finder.detect(img, with_features=True)
+            dets = [d for d in dets if not self._on_a_face(d["box"], img.shape[1] / 160.0)]
             with self.lock:
                 self.dets, self.feats = dets, feats
             for d in dets:
@@ -135,7 +204,7 @@ class Vision:
                 right, up = bearing(*b["centre"])
                 shape = "ball" if b["round"] > 0.75 else "thing"
                 things.append(Thing(label=f"{b['colour']} {shape}", yaw=right, pitch=up, score=0.5))
-        self.world.things = things
+        self.world.things = self._confirm(things, now)
 
     def _grab(self, fresh=False):
         cam = self.robot.camera

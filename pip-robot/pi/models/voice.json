@@ -4,12 +4,12 @@
  "note": "Vosk (B) and faster-whisper (C) could not be downloaded here: check them on the Pi",
  "results": {
   "utterances": 150,
-  "seconds_each": 1.29,
-  "end_found": 0.813,
-  "exact_words": 0.718,
-  "meaning_right": 0.782,
-  "body_commands_right": 0.806,
-  "chat_became_body_command": 0.038,
+  "seconds_each": 1.06,
+  "end_found": 1.0,
+  "exact_words": 0.779,
+  "meaning_right": 0.877,
+  "body_commands_right": 0.906,
+  "chat_became_body_command": 0.0,
   "examples": [
    {
     "text": "hey there",
@@ -24,28 +24,28 @@
     "got": "goodbye"
    },
    {
-    "text": "how are you feeling",
-    "heard": "how are you feeling",
+    "text": "are you okay",
+    "heard": "are you okay",
     "intent": "how_are_you",
     "got": "how_are_you"
    },
    {
-    "text": "what should i call you",
-    "heard": "what should i call you",
+    "text": "tell me your name",
+    "heard": "tell me your name",
     "intent": "name",
     "got": "name"
    },
    {
-    "text": "i went to school today",
-    "heard": "i went to school today",
-    "intent": "chat",
-    "got": "chat"
+    "text": "my name is theo",
+    "heard": "my name is isla",
+    "intent": "introduce",
+    "got": "introduce"
    },
    {
-    "text": "good boy",
-    "heard": "good boy",
+    "text": "good girl",
+    "heard": "move backwards",
     "intent": "praise",
-    "got": "praise"
+    "got": "walk_backward"
    },
    {
     "text": "bad robot",
@@ -54,32 +54,32 @@
     "got": "scold"
    },
    {
-    "text": "that's kind of you",
-    "heard": "that's kind of you",
+    "text": "thanks a lot",
+    "heard": "thanks a lot",
     "intent": "thanks",
     "got": "thanks"
    },
    {
-    "text": "move forward",
-    "heard": "move forward",
+    "text": "take a few steps",
+    "heard": "take a few steps",
     "intent": "walk_forward",
     "got": "walk_forward"
    },
    {
-    "text": "why is the grass green",
-    "heard": "why is the grass green",
+    "text": "are robots alive",
+    "heard": "are robots alive",
     "intent": "chat",
     "got": "chat"
    },
    {
-    "text": "turn to the left",
-    "heard": "turn to the left",
+    "text": "spin left",
+    "heard": "spin left",
     "intent": "turn_left",
     "got": "turn_left"
    },
    {
-    "text": "head right",
-    "heard": "face right",
+    "text": "rotate right",
+    "heard": "rotate right",
     "intent": "turn_right",
     "got": "turn_right"
    }

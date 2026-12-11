@@ -503,10 +503,14 @@ class Engine:
         if cur is None or (best is not cur and scores[best.name] > scores[cur.name] + 0.5):
             if cur is not None and cur.name in ("command", "play", "explore", "obstacle"):
                 self.motion.stop()
+            if cur is not None and cur.name == "sleep" and best.name != "sleep":
+                self.motion.stand()                 # wake up properly: on its feet again
             self.current = best
             self.log.append((round(self.t, 2), "behaviour", best.name))
             best.start(self)
         if not self.current.step(self, dt):
+            if self.current.name == "sleep":
+                self.motion.stand()
             self.current = None
         # head tracking underneath: the nearest face, unless a behaviour is steering the head
         if self.current is None or self.current.name not in ("play",):

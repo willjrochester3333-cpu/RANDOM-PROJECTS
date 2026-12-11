@@ -1,0 +1,28 @@
+"""python3 -m pipmini [--seconds N] [--no-vision] [--no-ears] [--voice espeak|piper|chirps]"""
+import argparse
+
+from .brain import Brain
+from .hw import open_robot
+
+
+def main():
+    ap = argparse.ArgumentParser(description="run PIP")
+    ap.add_argument("--seconds", type=float, default=None)
+    ap.add_argument("--no-vision", action="store_true")
+    ap.add_argument("--no-ears", action="store_true")
+    ap.add_argument("--voice", default="auto")
+    ap.add_argument("--robot", default="real", choices=["real", "mock", "sim"])
+    a = ap.parse_args()
+    robot = open_robot(a.robot)
+    for part, why in getattr(robot, "missing", {}).items():
+        print(f"  {part}: not found ({why}) - carrying on without it")
+    brain = Brain(robot, use_vision=not a.no_vision, use_ears=not a.no_ears, voice_engine=a.voice)
+    print("PIP is awake.  Ctrl+C to stop.")
+    try:
+        brain.run(a.seconds)
+    finally:
+        robot.close()
+
+
+if __name__ == "__main__":
+    main()
