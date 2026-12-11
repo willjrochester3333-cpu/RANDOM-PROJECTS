@@ -87,12 +87,15 @@ class Gait:
         self.phase[idx] = 0.0
         self.amp[idx] = 0.0
 
-    def step(self, dt, vx, wz, lean_fwd=0.0, lean_left=0.0, rate_pitch=0.0, rate_roll=0.0, walking=True):
+    def step(self, dt, vx, wz, lean_fwd=0.0, lean_left=0.0, rate_pitch=0.0, rate_roll=0.0, walking=True,
+             depth=0.0):
         """advance the clock by dt (s) and return leg targets (n, 10) in degrees, in
         config.LEG_JOINTS order.  vx: forward speed (m/s); wz: turn rate (rad/s, + = left);
         lean_fwd, lean_left (deg) and rate_pitch, rate_roll (deg/s, + = tipping forward / left)
-        from the IMU.  walking: False lets the steps die away to standing."""
+        from the IMU.  walking: False lets the steps die away to standing.  depth (m): lower
+        the body by bending the legs (sitting), with the same balance feedback as standing."""
         p = self.p
+        depth = np.broadcast_to(np.asarray(depth, dtype=float), (self.n,))
         vx = np.broadcast_to(np.asarray(vx, dtype=float), (self.n,))
         wz = np.broadcast_to(np.asarray(wz, dtype=float), (self.n,))
         walking = np.broadcast_to(np.asarray(walking), (self.n,))
@@ -119,7 +122,7 @@ class Gait:
             fwd = np.where(in_swing, -0.5 + u - np.sin(2 * np.pi * u) / (2 * np.pi), 0.5 - v)
             up = np.where(in_swing, p["lift"] * 0.5 * (1 - np.cos(2 * np.pi * u)), 0.0) * a
             yaw = np.where(in_swing, -0.5 + u - np.sin(2 * np.pi * u) / (2 * np.pi), 0.5 - v)
-            hp, kn, an = leg_ik_np(fwd * (stride + sign * -diff) * a, up + p["crouch"] * a, lean)
+            hp, kn, an = leg_ik_np(fwd * (stride + sign * -diff) * a, up + p["crouch"] * a + depth, lean)
             hp = hp + p["k_hip"] * lean_fwd
             an = an + p["ankle_off"] * a + p["k_pitch"] * lean_fwd + p["k_pitch_d"] * rate_pitch
             # hip roll: + sway shifts the body to its left (L joint -sway, R joint +sway);

@@ -65,12 +65,12 @@ class PolicyWalker:
         else:
             self.last[idx] = 0.0
 
-    def step(self, dt, vx, wz, grav, gyro, walking=True):
+    def step(self, dt, vx, wz, grav, gyro, walking=True, depth=0.0):
         from .imu_maths import tilt_and_rates
         fwd, left, rp, rr = tilt_and_rates(grav, gyro)
-        base = self.gait.step(dt, vx, wz, fwd, left, rp, rr, walking)
-        if self.net is None:
-            return base
+        base = self.gait.step(dt, vx, wz, fwd, left, rp, rr, walking, depth)
+        if self.net is None or np.any(np.asarray(depth) > 0.002):
+            return base          # model B learned on a standing-height body: sitting uses A's balance
         obs = observe(grav, gyro, self.gait.phase, vx, wz, self.last, self.gait.amp)
         act = self.net(obs)
         self.last = act.astype(np.float32)

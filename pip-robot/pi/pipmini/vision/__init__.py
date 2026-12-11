@@ -20,7 +20,7 @@ from .. import config as C
 from ..behaviour.world import Face, Thing
 
 
-EYE_HEIGHT = {"stand": 0.27, "walk": 0.27, "sit": 0.19}     # metres, eye above the floor
+EYE_HEIGHT = {"stand": 0.27, "walk": 0.27, "sit": 0.23}     # metres, eye above the floor
 
 
 class People:

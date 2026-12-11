@@ -39,9 +39,9 @@ GESTURES = {
                    (0.5, {"head_pitch": 0, "neck_pitch": 0})],
     "talk":       [(0.1, {"jaw": 18}), (0.1, {"jaw": 4})] * 3 + [(0.1, {"jaw": 0})],
 }
-# whole-body poses (legs too), only while standing still
+# whole-body poses (legs too), only while standing still.  (Sitting isn't a fixed pose: it is a
+# crouch with the balance loop running - see controller.load_sit and train/tune_poses.py.)
 BODY_POSES = {
-    "sit": {"hip_pitch": -60, "knee": -70, "ankle": 60, "neck_pitch": 20, "head_pitch": -20},
     "tuck": {"neck_pitch": 90, "head_pitch": 55, "arm": 30},           # protects the head in a fall
     "bow": {"hip_pitch": -20, "neck_pitch": 35, "head_pitch": 20},
 }

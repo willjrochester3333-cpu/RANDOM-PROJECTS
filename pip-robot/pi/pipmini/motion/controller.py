@@ -30,16 +30,23 @@ MAX_VX, MAX_WZ = 0.06, 0.4
 POSES_FILE = os.path.join(C.MODELS, "poses.json")
 
 
+SIT_DEFAULT = {"depth_m": 0.04, "upper": {"head_pitch": 15.0}}
+
+
 def load_sit():
-    """the sit pose and how long to take getting into it (train/tune_poses.py finds them in sim)"""
-    pose, secs = dict(BODY_POSES["sit"]), 1.5
+    """how low to sit, the head/arm pose while sitting, and how long to take getting there.
+    train/tune_poses.py finds these by trial in the randomised simulation (sitting = a crouch
+    with the standing balance loop still running)."""
+    sit, secs = dict(SIT_DEFAULT), 1.5
     try:
         with open(POSES_FILE) as f:
             m = json.load(f)
-        pose, secs = dict(m["sit"]), float(m["transition_s"])
-    except (OSError, ValueError, KeyError):
+        if "depth_m" in m["sit"]:
+            sit = {"depth_m": float(m["sit"]["depth_m"]), "upper": dict(m["sit"].get("upper", {}))}
+            secs = float(m["transition_s"])
+    except (OSError, ValueError, KeyError, TypeError):
         pass
-    return pose, secs
+    return sit, secs
 
 
 class Motion:
@@ -63,7 +70,7 @@ class Motion:
         self.lift_t = 0.0
         self.legs = None
         self.upper = dict(REST_UPPER)
-        self.sit_pose, self.sit_s = load_sit()
+        self.sit_cfg, self.sit_s = load_sit()
         self.sit_k = 0.0                     # 0 standing .. 1 sitting (moves smoothly)
         self.after_rise = None               # a walk asked for while sitting starts once up
 
@@ -180,13 +187,14 @@ class Motion:
 
         # ---------------- legs
         walking = self.mode == "walk"
+        depth, base = 0.0, {}
         if self.mode in ("sit", "rise"):
-            # lower into the sit pose (or back up) smoothly over sit_s seconds
+            # crouch down (or back up) smoothly over sit_s seconds; the balance loop keeps running
             step = dt / max(self.sit_s, 0.1)
             self.sit_k = min(1.0, self.sit_k + step) if self.mode == "sit" else max(0.0, self.sit_k - step)
             s = 0.5 - 0.5 * math.cos(math.pi * self.sit_k)
-            legs = None
-            base = {k: v * s for k, v in self.sit_pose.items()}
+            depth = self.sit_cfg["depth_m"] * s
+            base = {k: v * s for k, v in self.sit_cfg["upper"].items()}
             if self.mode == "rise" and self.sit_k <= 0.0:
                 self._reset_walker()
                 self._set_mode("stand")
@@ -194,14 +202,13 @@ class Motion:
                     self.vx, self.wz = self.after_rise
                     self.after_rise = None
                     self._set_mode("walk")
+            walking = False
+        vx, wz = (self.vx, self.wz) if walking else (0.0, 0.0)
+        if self.walker is not None:
+            out = self.walker.step(dt, vx, wz, g, gyro, walking, depth)
         else:
-            vx, wz = (self.vx, self.wz) if walking else (0.0, 0.0)
-            if self.walker is not None:
-                out = self.walker.step(dt, vx, wz, g, gyro, walking)
-            else:
-                out = self.gait.step(dt, vx, wz, fwd, left, rp, rr, walking)
-            legs = {j: float(v) for j, v in zip(C.LEG_JOINTS, out[0])}
-            base = {}
+            out = self.gait.step(dt, vx, wz, fwd, left, rp, rr, walking, depth)
+        legs = {j: float(v) for j, v in zip(C.LEG_JOINTS, out[0])}
         # ---------------- upper body
         upper = dict(REST_UPPER)
         upper.update({k: v for k, v in base.items() if k in upper})

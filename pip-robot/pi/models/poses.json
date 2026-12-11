@@ -1,29 +1,72 @@
 {
- "model": "sit pose found by CMA-ES on randomised simulated PIPs (train/tune_poses.py)",
+ "model": "sit = balanced crouch (model 2), found by trial in randomised simulation (train/tune_poses.py)",
  "sit": {
+  "depth_m": 0.05,
+  "upper": {}
+ },
+ "transition_s": 1.0,
+ "test": {
+  "scale_0.6": {
+   "model2_balanced_crouch": {
+    "stayed_up": 1.0,
+    "came_down_cm": 5.2,
+    "stood_again": 1.0,
+    "strain": 0.203
+   },
+   "model1_fixed_pose": {
+    "stayed_up": 0.766,
+    "came_down_cm": 3.4,
+    "stood_again": 0.766,
+    "strain": 0.114
+   },
+   "hand_written_pose": {
+    "stayed_up": 0.0,
+    "came_down_cm": 3.8,
+    "stood_again": 0.0,
+    "strain": 0.287
+   },
+   "standing_with_balance": {
+    "stayed_up": 1.0,
+    "came_down_cm": 0.1,
+    "stood_again": 1.0,
+    "strain": 0.269
+   }
+  },
+  "scale_1.0": {
+   "model2_balanced_crouch": {
+    "stayed_up": 0.953,
+    "came_down_cm": 5.2,
+    "stood_again": 0.953,
+    "strain": 0.323
+   },
+   "model1_fixed_pose": {
+    "stayed_up": 0.5,
+    "came_down_cm": 3.8,
+    "stood_again": 0.5,
+    "strain": 0.228
+   },
+   "hand_written_pose": {
+    "stayed_up": 0.0,
+    "came_down_cm": 3.7,
+    "stood_again": 0.0,
+    "strain": 0.305
+   },
+   "standing_with_balance": {
+    "stayed_up": 0.969,
+    "came_down_cm": 0.2,
+    "stood_again": 0.969,
+    "strain": 0.32
+   }
+  }
+ },
+ "model1_pose": {
   "hip_pitch": 39.1,
   "knee": -73.2,
   "ankle": 41.0,
   "neck_pitch": 29.5,
   "head_pitch": 15.5,
-  "arm": 47.7
+  "arm": 47.7,
+  "transition_s": 2.43
  },
- "transition_s": 2.43,
- "test": {
-  "scale_0.6": {
-   "stayed_up": 0.734,
-   "came_down_cm": 3.5,
-   "stood_again": 0.734,
-   "strain": 0.134,
-   "hand_written_pose_stayed_up": 0.0
-  },
-  "scale_1.0": {
-   "stayed_up": 0.406,
-   "came_down_cm": 3.8,
-   "stood_again": 0.391,
-   "strain": 0.239,
-   "hand_written_pose_stayed_up": 0.0
-  }
- },
- "minutes": 8.0
+ "minutes": 2.2
 }

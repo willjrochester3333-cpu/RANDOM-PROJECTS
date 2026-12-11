@@ -184,5 +184,42 @@
     "wrong": 0.135
    }
   }
- ]
+ ],
+ "numpy_check": {
+  "pictures": 300,
+  "ms_per_picture": 53.9,
+  "found": 0.45,
+  "found_per_class": {
+   "ball": 0.65,
+   "block": 0.29,
+   "cup": 0.42,
+   "duck": 0.65,
+   "book": 0.06,
+   "bottle": 0.38,
+   "teddy": 0.37,
+   "banana": 0.55,
+   "car": 0.63,
+   "phone": 0.27
+  },
+  "false_per_picture": 0.307,
+  "wrong_name_per_picture": 0.133,
+  "find_when_there": {
+   "ball": 0.62,
+   "block": 0.29,
+   "cup": 0.43,
+   "duck": 0.67,
+   "book": 0.06,
+   "bottle": 0.38,
+   "teddy": 0.38,
+   "banana": 0.55,
+   "car": 0.66,
+   "phone": 0.27
+  },
+  "no_false_find_when_absent": 0.959
+ },
+ "model_A_colour_blobs": {
+  "found_any_toy": 0.259,
+  "false_per_picture": 3.663,
+  "ms_per_picture": 2.06
+ }
 }
