@@ -135,7 +135,9 @@ class Light:
         self.level = None
         self.slow_level = None
         self.slow = slow
-        self.dark_level = dark_level if dark_level is not None else 2.5   # log10 units, set by calibration
+        if dark_level is None:            # pipmini.tools.calibrate light measures it in your room
+            dark_level = C.load_calibration().get("light", {}).get("dark_level", 2.5)
+        self.dark_level = dark_level      # log10 units
         self.state = None
 
     def update(self, img, exposure_us=None, gain=None, steady=True):

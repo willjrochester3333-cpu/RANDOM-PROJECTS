@@ -92,6 +92,8 @@ class Brain:
                     em.event(ev)
                     self.trace.append((round(self.t, 2), "event", ev))
             ids = {f.person for f in w.faces}
+            if ids:
+                w.last_face_seen = self.t
             for pid in ids - set(self.known_faces):
                 self.known_faces[pid] = self.t
                 em.event("face_seen", person=pid)

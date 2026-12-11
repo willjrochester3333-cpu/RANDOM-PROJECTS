@@ -407,7 +407,11 @@ class Idle(Behaviour):
         if self.t > self.next and not eng.motion.busy():
             feeling = eng.emotions.dominant()[0]
             from ..emotion.expression import STYLE
-            eng.motion.gesture(STYLE[feeling][2] if random.random() < 0.6 else "idle_sway")
+            w = eng.world
+            if not w.faces and w.t - w.last_face_seen > 10.0 and random.random() < 0.5:
+                eng.motion.gesture("look_up")          # grown-ups' faces are high above a little duck
+            else:
+                eng.motion.gesture(STYLE[feeling][2] if random.random() < 0.6 else "idle_sway")
             self.next = self.t + random.uniform(3.0, 8.0)
         return self.t < 15.0
 

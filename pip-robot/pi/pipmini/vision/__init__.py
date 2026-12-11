@@ -114,7 +114,8 @@ class Vision:
         sc = self.scene.update(img, self_moving=moving, exposure_us=meta.get("ExposureTime"),
                                gain=meta.get("AnalogueGain"), steady=steady)
         self.timing["scene"] = time.perf_counter() - t0
-        w.light = float(np.clip((sc["light_level"] - self.scene.light.dark_level + 0.5) / 2.0, 0, 1))
+        # 0.1 at the dark line (models/scene.json / calibration), 1.0 at 1.4 log units brighter
+        w.light = float(np.clip((sc["light_level"] - self.scene.light.dark_level) / 1.5 + 0.1, 0, 1))
         w.motion = sc["motion"].get("share", 0.0) if sc["motion"].get("moving") else 0.0
         for ev in sc["events"]:
             self.events.append({"lights_off": "dark", "dark": "dark", "lights_on": "light",

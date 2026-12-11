@@ -206,6 +206,16 @@ class Faces:
                 self.cat = None
         self.tracker = FaceTracker()
         self.cats_seen_at = -1e9
+        # far faces: small ones vanish when the picture is halved, so when the quick look finds
+        # nothing, look at full size (about 4x the work) - once a second at most
+        self.far = None
+        if self.finder is not None and self.finder.kind == "haar":
+            try:
+                self.far = CascadeFinder("haar", width=C.CAMERA_SIZE[0], min_px=24)
+            except (FileNotFoundError, IOError, ImportError):
+                self.far = None
+        self.far_every, self.last_far = 1.0, -1e9
+        self.far_finds = 0
 
     def available(self):
         return self.finder is not None
@@ -217,6 +227,10 @@ class Faces:
         self.tracker.w, self.tracker.h = w, h
         self.tracker.f = C.CAMERA_FOCAL_PX * w / C.CAMERA_SIZE[0]
         boxes = self.finder.find(img) if self.finder else []
+        if not boxes and self.far is not None and now - self.last_far >= self.far_every:
+            self.last_far = now
+            boxes = self.far.find(img)
+            self.far_finds += bool(boxes)
         tracks = self.tracker.update(boxes, now, head)
         if self.cat is not None and self.cat.find(img):
             self.cats_seen_at = now

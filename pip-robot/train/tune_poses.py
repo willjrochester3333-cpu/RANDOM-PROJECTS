@@ -29,6 +29,10 @@ from pipworld import C
 KEYS = ["hip_pitch", "knee", "ankle", "neck_pitch", "head_pitch", "arm"]
 LO = np.array([-100, -120, -60, -10, -40, -20, 0.6])
 HI = np.array([40, 40, 100, 60, 40, 90, 2.5])
+# second search space: a crouch worked out from the leg geometry (feet stay flat on the floor):
+# how far the hips come down (m), feet forward of the hips (m), body lean (deg), neck, head, arms, time
+IK_LO = np.array([0.0, -0.02, -20, -10, -30, -20, 0.6])
+IK_HI = np.array([0.045, 0.02, 30, 50, 40, 90, 3.0])
 
 
 def full_pose(p):
@@ -38,6 +42,13 @@ def full_pose(p):
         for j in (f"{k}.L", f"{k}.R") if f"{k}.L" in C.JOINTS else (k,):
             q[C.JOINTS.index(j)] = v
     return q, float(p[6])
+
+
+def ik_pose(p):
+    """crouch parameters -> the same 7 numbers as full_pose takes"""
+    from pipmini.motion.kinematics import leg_ik
+    hip, knee, ankle = leg_ik(fwd=float(p[1]), up=float(p[0]), torso_pitch=float(p[2]))
+    return np.array([hip, knee, ankle, p[3], p[4], p[5], p[6]], float)
 
 
 def episode(world, pose, T, hold=3.0, dt=0.02):
@@ -85,6 +96,7 @@ def main():
     ap.add_argument("--robots", type=int, default=32)
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--scale", type=float, default=0.6)
+    ap.add_argument("--space", default="ik", choices=["ik", "joints"])
     args = ap.parse_args()
     import cma
     world = PW.VecWorld(n=args.robots, nthread=args.threads, seed=5, randomize=True, scale=args.scale)
@@ -93,14 +105,17 @@ def main():
     r0 = episode(world, *full_pose(first))
     print(f"hand-written pose: stayed up {r0['up'].mean():.2f}, came down {r0['drop'].mean() * 100:.1f} cm, "
           f"score {score(r0):.3f}", flush=True)
-    x0 = (np.array([0, -40, 30, 10, 0, 0, 1.5]) - LO) / (HI - LO)       # middle-ish of the ranges
-    es = cma.CMAEvolutionStrategy(x0, 0.3, dict(bounds=[0, 1], popsize=10, seed=1, verbose=-9))
+    lo, hi = (IK_LO, IK_HI) if args.space == "ik" else (LO, HI)
+    start = np.array([0.03, 0.0, 5, 10, 0, 0, 1.5]) if args.space == "ik" else np.array([0, -40, 30, 10, 0, 0, 1.5])
+    to_pose = ik_pose if args.space == "ik" else (lambda p: p)
+    x0 = (start - lo) / (hi - lo)
+    es = cma.CMAEvolutionStrategy(x0, 0.25, dict(bounds=[0, 1], popsize=12, seed=1, verbose=-9))
     best, best_s = None, -1e9
     for g in range(args.gens):
         xs = es.ask()
         fs = []
         for x in xs:
-            p = LO + np.asarray(x) * (HI - LO)
+            p = to_pose(lo + np.asarray(x) * (hi - lo))
             s = score(episode(world, *full_pose(p)))
             fs.append(-s)
             if s > best_s:

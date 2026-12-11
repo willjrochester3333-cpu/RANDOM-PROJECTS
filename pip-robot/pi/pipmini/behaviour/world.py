@@ -51,7 +51,8 @@ class World:
     head_pitch: float = 0.0          # degrees up
     ahead: float = None              # metres straight ahead (laser and sonar together)
     names: dict = field(default_factory=dict)   # person id -> name
-    last_face_t: float = -1e9
+    last_face_t: float = -1e9        # vision's clock: when a face was last in view
+    last_face_seen: float = -1e9     # the brain's clock (world.t): the same, for behaviours
     started: float = field(default_factory=time.monotonic)
 
     def nearest_face(self):

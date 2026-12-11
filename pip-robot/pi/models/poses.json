@@ -1,0 +1,29 @@
+{
+ "model": "sit pose found by CMA-ES on randomised simulated PIPs (train/tune_poses.py)",
+ "sit": {
+  "hip_pitch": 39.1,
+  "knee": -73.2,
+  "ankle": 41.0,
+  "neck_pitch": 29.5,
+  "head_pitch": 15.5,
+  "arm": 47.7
+ },
+ "transition_s": 2.43,
+ "test": {
+  "scale_0.6": {
+   "stayed_up": 0.734,
+   "came_down_cm": 3.5,
+   "stood_again": 0.734,
+   "strain": 0.134,
+   "hand_written_pose_stayed_up": 0.0
+  },
+  "scale_1.0": {
+   "stayed_up": 0.406,
+   "came_down_cm": 3.8,
+   "stood_again": 0.391,
+   "strain": 0.239,
+   "hand_written_pose_stayed_up": 0.0
+  }
+ },
+ "minutes": 8.0
+}

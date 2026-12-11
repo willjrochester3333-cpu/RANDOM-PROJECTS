@@ -24,34 +24,34 @@
   "test": 2000
  },
  "test": {
-  "found": 0.384,
+  "found": 0.48,
   "found_per_class": {
-   "ball": 0.41,
-   "block": 0.3,
-   "cup": 0.26,
-   "duck": 0.59,
-   "book": 0.04,
-   "bottle": 0.34,
-   "teddy": 0.45,
-   "banana": 0.53,
-   "car": 0.52,
-   "phone": 0.29
+   "ball": 0.59,
+   "block": 0.36,
+   "cup": 0.41,
+   "duck": 0.7,
+   "book": 0.06,
+   "bottle": 0.43,
+   "teddy": 0.54,
+   "banana": 0.57,
+   "car": 0.58,
+   "phone": 0.41
   },
-  "false_per_picture": 0.152,
-  "wrong_name_per_picture": 0.134,
+  "false_per_picture": 0.224,
+  "wrong_name_per_picture": 0.135,
   "find_when_there": {
-   "ball": 0.42,
-   "block": 0.3,
-   "cup": 0.26,
-   "duck": 0.6,
-   "book": 0.04,
-   "bottle": 0.34,
-   "teddy": 0.44,
-   "banana": 0.52,
-   "car": 0.53,
-   "phone": 0.3
+   "ball": 0.59,
+   "block": 0.35,
+   "cup": 0.41,
+   "duck": 0.71,
+   "book": 0.06,
+   "bottle": 0.43,
+   "teddy": 0.56,
+   "banana": 0.58,
+   "car": 0.58,
+   "phone": 0.41
   },
-  "no_false_find_when_absent": 0.974
+  "no_false_find_when_absent": 0.967
  },
  "log": [
   {
@@ -122,6 +122,66 @@
     "found": 0.384,
     "false": 0.152,
     "wrong": 0.134
+   }
+  },
+  {
+   "epoch": 7,
+   "loss": 1.4224,
+   "threshold": 0.4,
+   "test": {
+    "found": 0.404,
+    "false": 0.132,
+    "wrong": 0.118
+   }
+  },
+  {
+   "epoch": 8,
+   "loss": 1.3554,
+   "threshold": 0.4,
+   "test": {
+    "found": 0.425,
+    "false": 0.141,
+    "wrong": 0.109
+   }
+  },
+  {
+   "epoch": 9,
+   "loss": 1.2958,
+   "threshold": 0.35,
+   "test": {
+    "found": 0.494,
+    "false": 0.318,
+    "wrong": 0.174
+   }
+  },
+  {
+   "epoch": 10,
+   "loss": 1.2411,
+   "threshold": 0.4,
+   "test": {
+    "found": 0.468,
+    "false": 0.194,
+    "wrong": 0.126
+   }
+  },
+  {
+   "epoch": 11,
+   "loss": 1.2048,
+   "threshold": 0.45,
+   "test": {
+    "found": 0.429,
+    "false": 0.128,
+    "wrong": 0.083
+   }
+  },
+  {
+   "epoch": 12,
+   "loss": 1.1748,
+   "threshold": 0.4,
+   "test": {
+    "found": 0.48,
+    "false": 0.224,
+    "wrong": 0.135
    }
   }
  ]

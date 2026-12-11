@@ -162,7 +162,7 @@ class SimCamera:
         raw_mean = float(rgb.mean()) + 1e-3
         want = 0.42 * 255 / raw_mean
         self.k = want if self.k is None else self.k * (want / self.k) ** 0.35     # AE settles over a few frames
-        k = float(np.clip(self.k, 0.2, 40.0))
+        k = float(np.clip(self.k, 0.2, 12.0))        # the sensor can only brighten so much (33 ms, max gain)
         rgb *= k
         if r.laser.on(r.cam_t):
             self._draw_dot(rgb, depth, pos, R, k)
@@ -302,6 +302,7 @@ class SimRobot:
         self.head = self.m.body("head_yaw").id
         self.t = 0.0
         self.cam_t = 0.0
+        self.held_until, self.held_pose = -1.0, None
         self.start = np.array(start, float)          # where PIP stands in the room: x, y, heading (rad)
         self.room = None
         self.people = []
@@ -346,6 +347,9 @@ class SimRobot:
         n = max(1, int(round(dt / PW.DT)))
         self.d.ctrl[self.act] = np.radians([self.servos.targets[j] for j in C.JOINTS])
         for _ in range(n):
+            if self.t < self.held_until:             # a hand holds the body still
+                self.d.qpos[0:7] = self.held_pose
+                self.d.qvel[0:6] = 0.0
             mujoco.mj_step(self.m, self.d)
         self.t += n * PW.DT
         self.cam_t = max(self.cam_t, self.t)
@@ -354,13 +358,17 @@ class SimRobot:
         """a shove: change the torso's velocity (m/s, world x, y)"""
         self.d.qvel[0:2] += dv
 
-    def stand_back_up(self):
-        """someone puts PIP back on its feet"""
-        mujoco.mj_resetData(self.m, self.d)
+    def stand_back_up(self, hold_s=2.0):
+        """someone puts PIP back on its feet and holds it steady for a moment"""
         x, y, yaw = self.pose2d()
-        self.d.qpos[0:2] = [x, y]
-        self.d.qpos[3:7] = [math.cos(yaw / 2), 0, 0, math.sin(yaw / 2)]
+        mujoco.mj_resetData(self.m, self.d)
+        h = self.d.qpos[2]
+        self.d.qpos[0:3] = [x, y, h]
+        a = yaw                                      # pose2d's heading is the turn about z
+        self.d.qpos[3:7] = [math.cos(a / 2), 0, 0, math.sin(a / 2)]
         mujoco.mj_forward(self.m, self.d)
+        self.held_pose = self.d.qpos[0:7].copy()
+        self.held_until = self.t + hold_s
 
     def pose2d(self):
         """(x, y, heading) of the torso on the physics floor; heading 0 = facing -y"""
