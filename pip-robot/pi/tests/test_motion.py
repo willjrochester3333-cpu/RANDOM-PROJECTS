@@ -1,0 +1,96 @@
+"""the 50 Hz motion controller on mock parts: modes, safety and limits"""
+import math
+
+import numpy as np
+
+from pipmini import config as C
+from pipmini.hw.mock import MockRobot
+from pipmini.motion.controller import Motion
+
+
+def ticks(m, secs, dt=0.02):
+    for _ in range(int(round(secs / dt))):
+        m.tick(dt)
+
+
+def tilt_imu(robot, fwd_deg, rate=0.0):
+    a = math.radians(fwd_deg)
+    robot.imu.g = np.array([0.0, -math.sin(a), -math.cos(a)])
+    robot.imu.gyro = np.array([math.radians(rate), 0.0, 0.0])
+
+
+def test_stands_quietly_within_joint_limits():
+    r = MockRobot()
+    m = Motion(r, model="A")
+    ticks(m, 2.0)
+    assert m.mode == "stand" and m.pop_events() == []
+    for pose in r.servos.history:
+        assert C.clamp_pose(pose) == pose
+
+
+def test_walk_moves_the_legs_and_stop_stops():
+    r = MockRobot()
+    m = Motion(r, model="A")
+    m.walk(0.04)
+    ticks(m, 2.0)
+    hips = [p["hip_pitch.L"] for p in r.servos.history[-50:]]
+    assert m.mode == "walk" and max(hips) - min(hips) > 2.0
+    m.stop()
+    ticks(m, 0.1)
+    assert m.mode == "stand"
+
+
+def test_sit_bends_the_legs_and_stands_again():
+    r = MockRobot()
+    m = Motion(r, model="A")
+    m.sit()
+    ticks(m, m.sit_s + 0.5)
+    assert m.mode == "sit" and r.servos.angles["knee.L"] < -30
+    m.stand()
+    ticks(m, m.sit_s + 0.5)
+    assert m.mode == "stand" and abs(r.servos.angles["knee.L"]) < 5
+
+
+def test_walk_while_sitting_gets_up_first():
+    r = MockRobot()
+    m = Motion(r, model="A")
+    m.sit()
+    ticks(m, m.sit_s + 0.5)
+    m.walk(0.03)
+    assert m.mode == "rise"
+    ticks(m, m.sit_s + 0.5)
+    assert m.mode == "walk"
+
+
+def test_fall_detected_then_goes_limp_and_waits_to_be_stood_up():
+    r = MockRobot()
+    m = Motion(r, model="A")
+    ticks(m, 0.5)
+    for k in range(40):                     # tipping over forwards, faster and faster
+        tilt_imu(r, 3.0 * k, rate=150.0)
+        m.tick(0.02)
+    assert "fell" in m.pop_events()
+    ticks(m, 0.6)
+    assert m.mode == "fallen" and r.servos.relaxed
+    tilt_imu(r, 0.0)
+    ticks(m, 1.5)
+    assert m.mode == "stand" and "upright_again" in m.pop_events()
+
+
+def test_upside_down_is_not_upright():
+    r = MockRobot()
+    m = Motion(r, model="A")
+    m.mode = "fallen"
+    r.imu.g = np.array([0.0, 0.0, 1.0])     # lying on its back, upside down
+    ticks(m, 2.0)
+    assert m.mode == "fallen"
+
+
+def test_look_at_turns_the_head_the_right_way():
+    r = MockRobot()
+    m = Motion(r, model="A")
+    m.look_at(30.0, 10.0)                   # 30 deg to PIP's right, 10 deg up
+    ticks(m, 1.0)
+    yaw, pitch = m.head_direction()
+    assert abs(yaw - 30.0) < 1.0 and abs(pitch - 10.0) < 1.0
+    assert r.servos.angles["head_yaw"] < 0  # the joint turns left for +, so right is -

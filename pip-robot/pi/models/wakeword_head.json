@@ -39,5 +39,58 @@
   "false_wakes": 3,
   "false_per_hour": 18.0
  },
- "minutes": 11.5
+ "minutes": 11.5,
+ "stream_rule": {
+  "threshold": 0.97,
+  "need": 3,
+  "kws_threshold": 1e-20,
+  "kws_head_lo": 0.5,
+  "kws_window_s": 0.4,
+  "name": "head 0.97 x3 + PocketSphinx",
+  "chosen_on": "check recording; unseen voices are the test"
+ },
+ "stream_rules_tried": {
+  "head 0.99 x3": {
+   "check (training voices)": {
+    "said": 62,
+    "caught": 0.887,
+    "false_wakes": 4,
+    "false_per_hour": 24.0
+   },
+   "unseen voices": {
+    "said": 61,
+    "caught": 0.689,
+    "false_wakes": 2,
+    "false_per_hour": 12.0
+   }
+  },
+  "head 0.97 x3": {
+   "check (training voices)": {
+    "said": 62,
+    "caught": 0.919,
+    "false_wakes": 4,
+    "false_per_hour": 24.0
+   },
+   "unseen voices": {
+    "said": 61,
+    "caught": 0.721,
+    "false_wakes": 2,
+    "false_per_hour": 12.0
+   }
+  },
+  "head 0.97 x3 + PocketSphinx": {
+   "check (training voices)": {
+    "said": 62,
+    "caught": 0.984,
+    "false_wakes": 4,
+    "false_per_hour": 24.0
+   },
+   "unseen voices": {
+    "said": 61,
+    "caught": 0.803,
+    "false_wakes": 2,
+    "false_per_hour": 12.0
+   }
+  }
+ }
 }

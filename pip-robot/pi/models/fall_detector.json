@@ -1,0 +1,52 @@
+{
+ "model": "fall detector: logistic regression on 0.24 s of IMU (pi/pipmini/motion/falls.py)",
+ "trained_by": "train/train_fall_detector.py on simulated shoves with walking model A",
+ "w": [
+  -0.05389,
+  0.02392,
+  1.40284,
+  0.08978,
+  0.02147,
+  0.65693,
+  0.36576
+ ],
+ "b": -0.74758,
+ "mean": [
+  0.16758,
+  0.02562,
+  0.02968,
+  0.01143,
+  0.3527,
+  0.2415,
+  0.02051
+ ],
+ "std": [
+  0.1169,
+  0.3062,
+  0.13784,
+  0.14888,
+  0.21176,
+  0.10959,
+  0.11776
+ ],
+ "threshold": 0.99,
+ "lead_s": 0.8,
+ "test_learned": {
+  "falls": 118,
+  "caught": 118,
+  "catch_rate": 1.0,
+  "mean_warning_s": 0.315,
+  "false_alarms": 1,
+  "steady_robots": 266,
+  "false_alarms_per_hour": 1.35
+ },
+ "test_rule": {
+  "falls": 118,
+  "caught": 118,
+  "catch_rate": 1.0,
+  "mean_warning_s": 0.287,
+  "false_alarms": 4,
+  "steady_robots": 266,
+  "false_alarms_per_hour": 5.41
+ }
+}

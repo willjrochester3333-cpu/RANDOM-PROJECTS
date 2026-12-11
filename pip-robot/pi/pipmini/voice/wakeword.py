@@ -13,11 +13,19 @@ Three models:
                   with voices it never heard, so it is only the fallback when onnxruntime or the
                   feature files are missing.
 
-A or B firing wakes PIP.  After a wake PIP ignores the wake word for 1.5 s.
+  D  "kws"        PocketSphinx keyword spotting for "hey pip" (its own phone models, trained on
+                  real speech).  Too jumpy to trust alone, but a second opinion: when the head
+                  is fairly sure (not sure enough on its own) and PocketSphinx heard the phrase at
+                  the same moment, PIP wakes.  In the simulated rooms, on voices neither model
+                  had heard, this caught 80% of wake words instead of 72%, with no extra false
+                  wakes (train/test_wakeword_combo.py).
+
+A or B (or A with D) firing wakes PIP.  After a wake PIP ignores the wake word for 1.5 s.
 
 The two feature files (melspectrogram.onnx, embedding_model.onnx, openWakeWord v0.5.1 release,
 CC BY-NC-SA 4.0) are fetched by pi/install.sh into models/oww/.
 """
+import collections
 import json
 import os
 
@@ -109,6 +117,14 @@ class Head:
         self.p = {k: z[k] for k in z.files}
         self.threshold = float(self.p["threshold"])
         self.need = int(self.p["need"]) if "need" in self.p else 1
+        self.rule = {}
+        try:                          # the streaming rule chosen in simulation (may differ from the .npz)
+            with open(os.path.splitext(path)[0] + ".json") as f:
+                self.rule = json.load(f).get("stream_rule", {})
+            self.threshold = float(self.rule.get("threshold", self.threshold))
+            self.need = int(self.rule.get("need", self.need))
+        except (OSError, ValueError):
+            pass
 
     def prob(self, embs):
         """embs: (16, 96) or (n, 16, 96)"""
@@ -117,7 +133,7 @@ class Head:
         h = np.maximum(x @ p["w1"] + p["b1"], 0)
         h = np.maximum(h @ p["w2"] + p["b2"], 0)
         z = (h @ p["w3"] + p["b3"]).reshape(-1)
-        out = 1.0 / (1.0 + np.exp(-z))
+        out = 1.0 / (1.0 + np.exp(-np.clip(z, -60.0, 60.0)))
         return out if np.ndim(embs) == 3 else float(out[0])
 
 
@@ -221,11 +237,49 @@ class CNN:
         return 1.0 / (1.0 + np.exp(-z))
 
 
+# ------------------------------------------------------------------ model D: PocketSphinx second opinion
+class Keyword:
+    """PocketSphinx keyword spotting for "hey pip"; feed() returns True when it heard the phrase"""
+
+    def __init__(self, threshold=1e-20, phrase="hey pip"):
+        from pocketsphinx import Decoder
+        self.dec = Decoder(keyphrase=phrase, kws_threshold=float(threshold), loglevel="FATAL")
+        self.dec.start_utt()
+        self.utt_s, self.quiet_s = 0.0, 0.0
+
+    @staticmethod
+    def available():
+        try:
+            import pocketsphinx  # noqa: F401
+            return True
+        except ImportError:
+            return False
+
+    def feed(self, block):
+        block = np.asarray(block, np.float32)
+        pcm = (np.clip(block, -1, 1) * 32767).astype(np.int16)
+        self.dec.process_raw(pcm.tobytes(), False, False)
+        secs = len(block) / RATE
+        self.utt_s += secs
+        self.quiet_s = self.quiet_s + secs if np.abs(block).max() < 0.02 else 0.0
+        if self.dec.hyp() is not None:
+            self._restart()
+            return True
+        if self.utt_s > 30.0 and self.quiet_s > 1.0:       # start afresh in a pause now and then
+            self._restart()
+        return False
+
+    def _restart(self):
+        self.dec.end_utt()
+        self.dec.start_utt()
+        self.utt_s = 0.0
+
+
 # ------------------------------------------------------------------ streaming detector
 class WakeWord:
     """feed() microphone blocks; it returns True when "hey PIP" was just heard"""
 
-    def __init__(self, use=("head", "templates"), head_path=HEAD_FILE, template_path=TEMPLATE_FILE,
+    def __init__(self, use=("head", "templates", "kws"), head_path=HEAD_FILE, template_path=TEMPLATE_FILE,
                  cnn_path=CNN_FILE, features=None):
         if features is None and ("head" in use or "templates" in use) and SpeechFeatures.available():
             features = SpeechFeatures()
@@ -241,6 +295,18 @@ class WakeWord:
         wants_cnn = "cnn" in use or (not self.use_head and self.tpl is None)      # the last resort
         if wants_cnn and cnn_path and os.path.exists(cnn_path):
             self.cnn = CNN(cnn_path)
+        self.kws = None               # model D: only as a second opinion for the head
+        rule = self.head.rule if self.head is not None else {}
+        self.kws_lo = float(rule.get("kws_head_lo", 0.5))
+        self.kws_win = float(rule.get("kws_window_s", 0.4))
+        if "kws" in use and self.use_head and Keyword.available():
+            try:
+                self.kws = Keyword(rule.get("kws_threshold", 1e-20))
+            except Exception:         # no English model in this pocketsphinx install
+                self.kws = None
+        self.samples = 0              # stream clock
+        self.kws_hits = collections.deque(maxlen=8)
+        self.recent = collections.deque(maxlen=16)        # (time, head probability)
         self.embs = np.zeros((CONTEXT, 96), np.float32)
         self.n_embs = 0
         self.streak = 0
@@ -254,17 +320,26 @@ class WakeWord:
 
     def which(self):
         return [n for n, on in (("head", self.use_head), ("templates", self.tpl is not None),
-                                ("cnn", self.cnn is not None)) if on]
+                                ("kws", self.kws is not None), ("cnn", self.cnn is not None)) if on]
 
     def feed(self, block):
         block = np.asarray(block, np.float32)
         self.cooldown = max(0.0, self.cooldown - len(block) / RATE)
+        self.samples += len(block)
         fired = False
+        kws_now = self.kws is not None and self.kws.feed(block)
+        if kws_now:
+            self.kws_hits.append(self.samples)
         if self.features is not None and (self.use_head or self.tpl is not None):
             for e in self.features.feed(block):
                 self.embs = np.concatenate([self.embs[1:], e[None]])
                 self.n_embs += 1
                 fired = self._check_embedding() or fired
+        if kws_now and not fired and self.cooldown <= 0:
+            # PocketSphinx finished the phrase a little after the head's peak: look back
+            win = self.kws_win * RATE
+            if any(p >= self.kws_lo and self.samples - t <= win for t, p in self.recent):
+                fired = self._fire()
         if self.cnn is not None:
             n = len(block)
             self.buf = np.concatenate([self.buf[n:], block]) if n < len(self.buf) else block[-len(self.buf):]
@@ -276,6 +351,8 @@ class WakeWord:
 
     def _fire(self):
         self.streak, self.cooldown = 0, COOLDOWN_S
+        self.recent.clear()
+        self.kws_hits.clear()
         return True
 
     def _check_embedding(self):
@@ -284,6 +361,7 @@ class WakeWord:
             return False
         if self.head is not None:
             self.last_prob = self.head.prob(self.embs)
+            self.recent.append((self.samples, self.last_prob))
         if self.use_head:
             if self.last_prob >= self.head.threshold:
                 self.streak += 1
@@ -291,6 +369,9 @@ class WakeWord:
                     return self._fire()
             else:
                 self.streak = 0
+            if self.kws is not None and self.last_prob >= self.kws_lo and \
+                    any(abs(self.samples - t) <= self.kws_win * RATE for t in self.kws_hits):
+                return self._fire()
         if self.tpl is not None:
             self.last_dist = self.tpl.distance(self.embs)
             if self.last_dist < self.tpl.threshold:
