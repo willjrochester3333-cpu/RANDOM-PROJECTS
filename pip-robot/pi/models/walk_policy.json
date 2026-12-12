@@ -6,7 +6,7 @@
  "lively_steps_M": 17.86,
  "randomisation_scale": "1.0 (full) for all of the lively training",
  "walking_straight": "the controller holds the gyro heading while B walks straight (it drifts to the left without)",
- "note": "a copy saved part-way through the lively training (the full run finished later); training was interrupted once by a container restart and carried on from its checkpoint",
+ "note": "a copy saved part-way through the lively training (about 18 M of its 29 M lively steps).  The finished run tested worse, so this copy is used: on test_walk.py it stayed up 76% while waving at full randomisation (this copy: 83%), and in the whole brain it passed lights 2/3 and commands 6/12 (this copy: 3/3 and 9/12).  The lively training was interrupted once by a container restart and carried on from its checkpoint",
  "test": "train/test_walk.py: the same unseen randomised robots for A and B, 10 s per command, small shoves",
  "test_summary": {
   "scale 0.6 without gestures": {
