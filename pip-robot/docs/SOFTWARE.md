@@ -278,6 +278,12 @@ One command there was acted on wrongly: "turn right" was heard as "come on", so 
 forward instead.  The same run before the last fixes had found the two bugs below about
 sitting and being stood back up (shove 2/4, and "sit down" undone by a toy).
 
+Walking model B (`--walk B`) in the same wider run: greet 4/4, toy 4/4, shove 4/4, quiet 4/4,
+wall 4/4, lights 3/4 and commands 6/16.  Every command it failed, it failed in the hearing
+(4 missed "hey PIP"s and 6 mishearings, one acted on wrongly: "turn right" heard as "come
+here"), not in the walking, so that difference from A is mostly chance.  The lights miss may
+not be: light is only judged while PIP is still, and B fidgets more when it stands.
+
 The four commands that failed: twice "hey PIP" wasn't heard ("how are you", "tell me a
 joke"), and twice PIP had heard right ("sit down", "turn left") but its check wasn't sure,
 so it asked "say that again?".  In the test nobody says it again.  PIP never did the wrong
