@@ -44,9 +44,10 @@ UPPER_HI = np.array([25.0, 25.0, 45.0, 20.0, 140.0, 140.0])
 
 
 class WalkEnv:
-    def __init__(self, n, nthread, seed, scale=1.0, gait_params=None):
+    def __init__(self, n, nthread, seed, scale=1.0, gait_params=None, lively=False):
         self.w = VecWorld(n=n, nthread=nthread, seed=seed, randomize=True, scale=scale)
         self.n = n
+        self.lively = lively              # commands like the brain gives (see new_commands)
         self.rng = np.random.default_rng(seed + 7)
         self.gait = G.Gait(n, G.load_params() if gait_params is None else gait_params)
         self.vx, self.wz = np.zeros(n), np.zeros(n)
@@ -67,9 +68,22 @@ class WalkEnv:
         march = (r >= 0.15) & (r < 0.25)
         vx[stand | march] = 0.0
         wz[stand] = 0.0
+        hold = self.rng.integers(150, 300, k)
+        if self.lively:
+            # the brain's behaviours back off obstacles, and re-aim at a toy or a face several times a
+            # second; "steady" training held one forward command for 3 to 6 s, and inside the whole
+            # brain that network drifted and never got closer to a toy
+            back = (r >= 0.25) & (r < 0.33)
+            vx[back] = self.rng.uniform(-0.02, -0.008, k)[back]
+            wz[back] = 0.0
+            steer = (self.rng.random(k) < 0.5) & (self.vx[idx] > 0.005) & ~stand & ~march & ~back
+            vx[steer] = self.vx[idx][steer]
+            wz[steer] = np.clip(self.wz[idx][steer] + self.rng.normal(0, 0.15, k)[steer], -0.4, 0.4)
+            quick = steer | (self.rng.random(k) < 0.3)
+            hold = np.where(quick, self.rng.integers(10, 60, k), hold)
         self.vx[idx], self.wz[idx] = vx, wz
         self.walking[idx] = ~stand
-        self.next_cmd[idx] = self.steps[idx] + self.rng.integers(150, 300, k)
+        self.next_cmd[idx] = self.steps[idx] + hold
 
     def reset(self, idx=None):
         idx = np.arange(self.n) if idx is None else np.asarray(idx)
@@ -79,6 +93,7 @@ class WalkEnv:
         self.gait.reset(idx)
         self.last[idx] = 0.0
         self.steps[idx] = 0
+        self.vx[idx] = self.wz[idx] = 0.0
         self.new_commands(idx)
         self.next_push[idx] = self.rng.integers(100, 400, len(idx))
         self.upper[idx] = 0.0
@@ -126,13 +141,19 @@ class WalkEnv:
         use = self.w.torque_use()[:, C.LEG_INDEX]
         # speed: a narrow bonus for matching it, plus pay for progress (the first run's narrow
         # bonus alone gave nothing for walking slowly, so the network learned to stand still)
-        fwd = self.vx > 0.005
-        progress = np.where(fwd, np.clip(f / np.maximum(self.vx, 1e-3), -0.5, 1.2), 0.0)
+        if self.lively:                   # backwards counts too
+            moving = np.abs(self.vx) > 0.005
+            progress = np.where(moving, np.clip(f / np.where(moving, self.vx, 1.0), -0.5, 1.2), 0.0)
+        else:
+            fwd = self.vx > 0.005
+            progress = np.where(fwd, np.clip(f / np.maximum(self.vx, 1e-3), -0.5, 1.2), 0.0)
         turning = np.abs(self.wz) > 0.05
         turn_progress = np.where(turning, np.clip(w / np.where(turning, self.wz, 1.0), -0.5, 1.2), 0.0)
+        # lively: stricter about turning when asked to go straight (the steady network drifted 4 deg/s)
+        turn_sig = np.where(turning, 0.25, 0.1) if self.lively else 0.25
         r = (1.0 * np.exp(-((f - self.vx) / 0.02) ** 2)
              + 1.0 * progress
-             + 0.5 * np.exp(-((w - self.wz) / 0.25) ** 2)
+             + 0.5 * np.exp(-((w - self.wz) / turn_sig) ** 2)
              + 0.6 * turn_progress
              + 0.3 * np.exp(-(l / 0.015) ** 2)
              + 0.5 * np.exp(-(tilt / 8.0) ** 2)
@@ -142,6 +163,9 @@ class WalkEnv:
              - 0.5 * np.maximum(use - 0.8, 0.0).sum(1))
         stand = ~self.walking
         r = r + np.where(stand, 0.3 * np.exp(-(np.hypot(f, l) / 0.005) ** 2), 0.0)
+        if self.lively:                   # marching on the spot should stay on the spot (it crept 1.4 cm/s)
+            march = self.walking & (np.abs(self.vx) < 1e-6)
+            r = r + np.where(march, 0.3 * np.exp(-(np.hypot(f, l) / 0.008) ** 2), 0.0)
         fell = (up < np.cos(np.radians(40))) | (self.w.height() < 0.06) | bad
         r = np.where(fell, -10.0, r)
         self.last = act.astype(np.float32)
@@ -211,10 +235,13 @@ def main():
                          "the critic, which isn't saved, learns alone for the first --warmup rounds")
     ap.add_argument("--init-std", type=float, default=0.084, help="action noise to carry on with")
     ap.add_argument("--warmup", type=int, default=30)
+    ap.add_argument("--commands", choices=["steady", "lively"], default="steady",
+                    help="steady: one command held 3 to 6 s; lively: also backwards, quick re-aims and "
+                         "short holds, like the brain's behaviours give")
     args = ap.parse_args()
     torch.manual_seed(args.seed)
     torch.set_num_threads(1)
-    env = WalkEnv(args.envs, args.threads, args.seed)
+    env = WalkEnv(args.envs, args.threads, args.seed, lively=args.commands == "lively")
     net = ActorCritic()
     opt = torch.optim.Adam(net.parameters(), lr=3e-4)
     norm, pnorm = RunningNorm(OBS_SIZE), RunningNorm(PRIV_SIZE)

@@ -45,9 +45,25 @@ COMMANDS = [
 WALK = os.environ.get("PIP_WALK", "auto")        # walking model; --walk sets it (workers inherit it)
 
 
+def can_stand(r, dist, side, z):
+    """someone could stand dist metres ahead of PIP (not in the furniture), and PIP could see their
+    head from where it stands (nothing tall in between)"""
+    p = r.room_point_ahead(dist, side)
+    if not all(np.hypot(p[0] - c[0], p[1] - c[1]) > rad + 0.2 for c, rad in r.room.keepout):
+        return False
+    eye, _ = r.eye_pose()
+    d = np.array([p[0], p[1], z]) - eye
+    L = float(np.linalg.norm(d))
+    hit, _ = r.room.ray(eye, d / L, toys=False)
+    return hit is None or hit > L - 0.15
+
+
 def make(seed, people=(), toys=(), ears=True):
     r = S.SimRobot(seed=seed)
-    r.start = np.array(S.free_start(r.room, r.rng, clear=1.6))
+    for _ in range(40):
+        r.start = np.array(S.free_start(r.room, r.rng, clear=1.6))
+        if all(can_stand(r, *p) for p in people):
+            break
     for kind, dist, side in toys:
         r.put_toy(kind, r.room_point_ahead(dist, side)[:2])
     for dist, side, z in people:

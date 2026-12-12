@@ -208,7 +208,7 @@ its chin, goes limp to save its gears, and asks to be stood up.
 |---|---|---|---|---|
 | **Faces** | **A**: OpenCV Haar finder | settings tuned on real face photos (LFW) placed in rendered rooms ([`test_faces.py`](../train/test_faces.py)) | 55% of faces found per picture (31% of small, far ones), 0.01 false per picture, 15 ms | **yes** |
 | | **B**: OpenCV LBP finder | the same | 33%, 0.003 false, 32 ms | backup |
-| | + far look, glimpse check, tracker, people memory | whole-brain tests | a face 1.0 to 1.45 m up, 1 to 1.4 m away: found and greeted once in 3 of 3 runs | **yes** |
+| | + far look, glimpse check, tracker, people memory | whole-brain tests | a face 0.45 to 1.45 m up, 0.8 to 1.4 m away: found and greeted once in 11 of 11 runs | **yes** |
 | **Toys and things** | **A**: colour blobs | 80 random settings tried on rendered rooms | 26% found, 3.7 false per picture | backup |
 | | **B**: a small neural detector (CenterNet-style) for 10 kinds of thing | trained on 24,000 rendered pictures of randomised rooms ([`train_objects.py`](../train/train_objects.py)) | 48% found per picture (ball 59%, duck 70%, car 58%, book 6%), 0.22 false per picture; with the two-sightings rule, a toy is reported once it is seen twice | **yes** |
 | | **TeachMe A**: names you teach it, by likeness to the views you showed | | rendered rooms, unseen: right name in 22% of sightings, another taught name in 5%, an untaught thing named in 5% | backup |
@@ -264,13 +264,18 @@ back into the microphone.  Each scenario is scored:
 | lights | lights off: PIP notices and goes to sleep | 3/3 | **3/3** |
 | shove | a hard push: stays up, or falls safely, asks for help and thanks you | 2/3 | **3/3** |
 | quiet | 40 s alone: never wakes itself with its own voice | 3/3 | **3/3** |
+| wall | "walk forward ten steps" half a metre from a wall: PIP stops at least 6 cm short (it got no closer than 13 cm), backs off and turns away | 0/3 (never noticed the wall; it stopped 9 cm short only because its ten steps ran out) | **3/3** |
 
-Across every run, pleasure never fell below 0.45 (floor 0.25), and PIP was happy
-(above 0.3) 100% of the time.
+Across every run, pleasure never fell below 0.44 (floor 0.25), and PIP was happy
+(above 0.3) 100% of the time.  On 8 more rooms each, greet passed 8/8 and toy 8/8, and on
+8 more walls, wall passed 8/8 (closest 15 to 19 cm).
 
-The four commands that failed: twice "hey PIP" wasn't heard, and twice PIP wasn't sure what it
-had heard and asked "say that again?" (once it had heard right; once it had heard "can you nod"
-for "can you dance").  In the test nobody says it again.  PIP never did the wrong thing.  All results, run by run: [`brain_test.json`](../pi/models/brain_test.json).
+The four commands that failed: twice "hey PIP" wasn't heard ("how are you", "tell me a
+joke"), and twice PIP had heard right ("sit down", "turn left") but its check wasn't sure,
+so it asked "say that again?".  In the test nobody says it again.  PIP never did the wrong
+thing.  Which commands fail changes from room to room (an earlier run missed "can you
+dance" instead of "turn left"), so think of it as about 2 in 3 commands working first time,
+and nearly all of the rest asking again rather than doing the wrong thing.  All results, run by run: [`brain_test.json`](../pi/models/brain_test.json).
 
 **Bugs the simulation found, all fixed:**
 - **Sitting toppled PIP over.**  A fixed pose has no balance feedback, so sitting is now a
@@ -308,6 +313,23 @@ for "can you dance").  In the test nobody says it again.  PIP never did the wron
   now measured with the gyro: PIP keeps turning until it has turned far enough.
 - **Repeated maths was 50× slower than it should be** under load (thread oversubscription).
   This is fixed.
+- **"Walk forward ten steps" could walk PIP into a wall.**  The ultrasonic sensor was read
+  only once a second, the obstacle reflex only fired under 12 cm, and a spoken command
+  outranked it.  The sensor is now read every frame and the reflex outranks commands: at
+  20 cm PIP stops, backs off a little and turns until it has 40 cm of room for 0.4 s (one
+  missed echo reads as "far", so a single reading isn't trusted).  In 11 rooms it never got
+  closer to the wall than 13 cm.
+- **A wave while looking at someone put the head twice as far up** (44° instead of 22°), and
+  once tipped PIP over backwards.  A gesture now starts from the pose without the head's aim.
+- **The test itself had a bug**: the simulated room's walls and furniture weren't in place
+  until the first picture was taken, so its "is the way clear?" checks always said yes.  One
+  run started PIP inside a cabinet; another put the person behind a tall one, where no robot
+  could see them.  The room is now built at once, and test people only stand where they could
+  really stand and be seen.
+
+**Still a limit:** the ultrasonic sensor sits at chest height and its beam misses things lower
+than about 10 cm in front of PIP's feet, such as slippers and cables (the camera finds toys,
+but not other low clutter).  PIP may bump into those; if it falls, it asks to be picked up.
 
 ## 7. What to check first on the real robot
 
