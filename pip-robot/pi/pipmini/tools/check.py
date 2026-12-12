@@ -3,6 +3,9 @@ check.py - test PIP's parts one at a time, as you build it
 
     python3 -m pipmini.tools.check            everything, asking before anything moves
     python3 -m pipmini.tools.check camera     just one part (servos imu sonar leds laser camera mic speaker)
+    python3 -m pipmini.tools.check --skip sonar     everything but the parts not fitted yet
+
+Ctrl+C stops it at any point: the servos go limp and the LEDs and laser go off.
 
 Servos move only a few degrees around their centre, slowly.  Hold PIP in the air (or put it on
 a box with its legs hanging) before the servo test.
@@ -127,28 +130,45 @@ PARTS = dict(imu=check_imu, sonar=check_sonar, leds=check_leds, camera=check_cam
              speaker=check_speaker, laser=check_laser, servos=check_servos)
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("parts", nargs="*", default=list(PARTS))
-    a = ap.parse_args()
-    from ..hw import open_robot
-    robot = open_robot("real", want=tuple(a.parts))
+    ap.add_argument("parts", nargs="*", default=list(PARTS), help=" ".join(PARTS))
+    ap.add_argument("--skip", nargs="+", default=[], metavar="PART", help="parts to leave out, e.g. --skip sonar")
+    a = ap.parse_args(argv)
+    bad = [p for p in a.parts + a.skip if p not in PARTS]
+    if bad:
+        ap.error(f"unknown part {' '.join(bad)}: the parts are {' '.join(PARTS)}")
+    parts = [p for p in a.parts if p not in a.skip]
+    from .. import hw
+    robot = hw.open_robot("real", want=tuple(parts))
     results = {}
-    for name in a.parts:
-        if name in robot.missing:
-            results[name] = f"not found: {robot.missing[name]}"
-            print(f"{name}: {results[name]}")
-            continue
-        print(f"{name}:")
-        try:
-            results[name] = PARTS[name](robot)
-        except Exception as e:                       # report and carry on with the next part
-            results[name] = f"error: {type(e).__name__}: {e}"
-        print(f"  -> {results[name]}")
-    robot.close()
+    try:
+        for name in parts:
+            if name in robot.missing:
+                results[name] = f"not found: {robot.missing[name]}"
+                print(f"{name}: {results[name]}")
+                continue
+            print(f"{name}:")
+            try:
+                results[name] = PARTS[name](robot)
+            except Exception as e:                   # report and carry on with the next part
+                results[name] = f"error: {type(e).__name__}: {e}"
+            print(f"  -> {results[name]}")
+    except KeyboardInterrupt:
+        print("\nstopped (Ctrl+C)")
+    finally:
+        for off in (lambda: robot.servos.relax(), lambda: robot.leds.show([]), lambda: robot.laser.off()):
+            try:
+                off()
+            except Exception:
+                pass
+        robot.close()
     print("\nsummary:")
     for k, v in results.items():
         print(f"  {k:8s} {v}")
+    for k in parts:
+        if k not in results:
+            print(f"  {k:8s} not tested")
 
 
 if __name__ == "__main__":

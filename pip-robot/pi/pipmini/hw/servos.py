@@ -14,6 +14,7 @@ Safety built in:
 - at switch-on (and after relax) the servos start one at a time, legs first, 60 ms apart, so 16
   servos don't all lurch at once and pull the battery down.
 """
+import atexit
 import time
 
 from .. import config as C
@@ -96,6 +97,8 @@ class Servos:
                 self.oe = DigitalOutputDevice(enable_gpio, active_high=False, initial_value=False)
             except Exception:
                 self.oe = None          # OE not wired or gpiozero missing: outputs stay enabled
+        if board is None:
+            atexit.register(self.close)  # however a program ends (Ctrl+C too), the servos go limp
 
     def move(self, targets, dt=None):
         """targets: {joint: deg}; clipped to safe ranges and speed-limited"""

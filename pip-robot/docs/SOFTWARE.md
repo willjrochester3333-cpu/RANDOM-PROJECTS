@@ -21,7 +21,7 @@ what to check first.
 | Trained models | [`pi/models/`](../pi/models/): each has a `.json` model card with its test results |
 | Installer | [`pi/install.sh`](../pi/install.sh) |
 | Set-up tools | [`pi/pipmini/tools/`](../pi/pipmini/tools/) |
-| Tests on any computer | [`pi/tests/`](../pi/tests/): 76 checks on stand-in parts (4 are skipped on purpose: the backup keyword rules only cover body commands) |
+| Tests on any computer | [`pi/tests/`](../pi/tests/): 78 checks on stand-in parts (4 are skipped on purpose: the backup keyword rules only cover body commands) |
 | Simulators and trainers | [`train/`](../train/): run these on a PC, not the Pi |
 
 ## 1. What PIP does
@@ -114,6 +114,9 @@ Do these once, in this order, with PIP built and powered.  Everything they learn
    ```bash
    python3 -m pipmini.tools.check
    ```
+   Not fitted everything yet?  Leave parts out, e.g. `python3 -m pipmini.tools.check --skip sonar`,
+   or test just one, e.g. `python3 -m pipmini.tools.check leds`.  Ctrl+C stops any tool at
+   any point; the servos go limp and the LEDs and laser go off.
 2. **Line up the servos.**  For each joint you nudge a trim until the part sits as in the
    horn-angle pictures in [WIRING.md](WIRING.md), and check it moves the right way (the tool
    says which way is right, e.g. "the foot swings BACK"):
