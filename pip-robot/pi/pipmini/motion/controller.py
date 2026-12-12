@@ -62,6 +62,8 @@ class Motion:
         self.clip, self.clip_t, self.clip_name = None, 0.0, None
         self.look = [0.0, 0.0]               # head yaw, head pitch target (deg)
         self.look_goal = None
+        self.heading = 0.0                   # degrees turned left since start (from the gyro), for
+        #                                      keeping track of where things are while PIP turns
         self.jaw = 0.0
         self.falls = FallDetector()
         self.events = []
@@ -112,7 +114,7 @@ class Motion:
 
     def look_at(self, yaw, pitch=0.0):
         """turn the head towards (yaw degrees right of the body, pitch degrees up); None to look ahead"""
-        self.look_goal = None if yaw is None else (float(np.clip(yaw, -70, 70)), float(np.clip(pitch, -30, 40)))
+        self.look_goal = None if yaw is None else (float(np.clip(yaw, -70, 70)), float(np.clip(pitch, -45, 40)))
 
     def head_direction(self):
         """where the eye points now, from the last servo command: (degrees right, degrees up) of the
@@ -148,6 +150,7 @@ class Motion:
         g, gyro = self.robot.imu.update()
         g, gyro = np.asarray(g, float).reshape(1, 3), np.asarray(gyro, float).reshape(1, 3)
         fwd, left, rp, rr = (float(x[0]) for x in tilt_and_rates(g, gyro))
+        self.heading += math.degrees(float(gyro[0, 2])) * dt          # body z is up: + = turning left
         # true angle from upright (0..180): the leans above read ~0 when PIP is upside down
         tilt = math.degrees(math.acos(max(-1.0, min(1.0, -float(g[0, 2])))))
         p_fall = self.falls.update(fwd, left, rp, rr)

@@ -13,6 +13,7 @@ Ears (below) runs the microphone side in its own thread:
 and reports sudden loud noises.  While PIP itself is talking, it does not listen for the wake word
 (it would hear its own voice).
 """
+import collections
 import queue
 import threading
 import time
@@ -40,6 +41,7 @@ class Ears:
         from .asr import Recorder
         self.wake, self.asr, self.und = wake, asr, understander
         self.recorder = Recorder()
+        self.recent = collections.deque(maxlen=13)          # the last second of sound (80 ms blocks)
         self.state = "wait"
         self.open_mic = listen_without_wake_word
         self.noise = 0.003
@@ -64,6 +66,7 @@ class Ears:
                 self.wake.feed(np.zeros_like(block))        # keep its clock going, hear nothing
                 return None
             self.recorder.background(block)
+            self.recent.append((block, e))
             heard = self.wake is not None and self.wake.available() and self.wake.feed(block)
             if heard or self.open_mic and e > 4 * self.noise:
                 self.state = "record"
@@ -72,6 +75,13 @@ class Ears:
                 self.log.append((round(now, 2), "wake" if heard else "speech"))
                 if not heard:
                     self.recorder.feed(block)
+                else:
+                    # "hey PIP walk forward" in one breath: the wake word is only sure a moment
+                    # after it ends, so keep the speech that ran straight on from it (none if the
+                    # speaker paused for PIP to look up)
+                    for b in self._still_talking():
+                        self.recorder.feed(b)
+                self.recent.clear()
             return None
         r = self.recorder.feed(block)
         if r is None:
@@ -82,6 +92,17 @@ class Ears:
             return ""
         self._queue(r, now)
         return r
+
+    def _still_talking(self, hold=2):
+        """the blocks since the last pause, if the newest ones are speech; else nothing"""
+        quiet = max(self.recorder.ratio * self.recorder.noise, 0.006)
+        blocks = list(self.recent)
+        if len(blocks) < hold or any(e <= quiet for _, e in blocks[-hold:]):
+            return []
+        start = len(blocks)
+        while start > 0 and blocks[start - 1][1] > quiet:
+            start -= 1
+        return [b for b, _ in blocks[start:]]
 
     def _queue(self, audio, now):
         if self.worker is None:              # no thread (tests): understand it now

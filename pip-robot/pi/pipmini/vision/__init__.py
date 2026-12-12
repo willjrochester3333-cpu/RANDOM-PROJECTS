@@ -20,6 +20,14 @@ from .. import config as C
 from ..behaviour.world import Face, Thing
 
 
+TOY_NAMES = frozenset(("ball", "duck", "teddy", "block", "car"))
+
+
+def same_kind(a, b):
+    """the same name, or both toys (the toy finder mixes up which toy more often than whether)"""
+    return a == b or (a in TOY_NAMES and b in TOY_NAMES)
+
+
 EYE_HEIGHT = {"stand": 0.27, "walk": 0.27, "sit": 0.23}     # metres, eye above the floor
 
 
@@ -181,28 +189,44 @@ class Vision:
                 return True
         return False
 
-    def _confirm(self, things, now, tol=7.0, keep_s=1.6):
-        """only report what was seen twice in a row near the same place (one odd frame is not a toy);
-        bearings are taken from the body, so a head turn between looks doesn't matter"""
+    def _confirm(self, things, now, tol=7.0, keep_s=1.6, remember_s=2.0):
+        """only report what was seen twice near the same place (one odd frame is not a toy).
+        Places are kept fixed to the room (body bearing minus how far PIP has turned, from the
+        gyro), so turning the head or the body between looks doesn't matter.  The toy finder
+        often calls the same toy by different toy names from frame to frame (teddy, car, ball),
+        so any toy name matches any other and the name with the most votes is the one reported.
+        A confirmed thing is remembered for a moment after it drops out of the picture (one
+        missed frame should not end a game), with .age saying how long ago it was seen."""
         hy, hp = self.motion.head_direction() if self.motion is not None else (self.world.head_yaw,
                                                                                self.world.head_pitch)
-        kept = []
+        heading = float(getattr(self.motion, "heading", 0.0) or 0.0)
         for t in things:
-            by = hy + t.yaw
-            t.body_yaw, t.body_pitch = by, hp + t.pitch
+            by, bp = hy + t.yaw, hp + t.pitch
+            az = by - heading                           # fixed to the room
             match = None
             for c in self.candidates:
-                if c["label"] == t.label and abs(c["by"] - by) < tol and abs(c["pitch"] - t.pitch) < tol:
+                if same_kind(c["label"], t.label) and abs(c["az"] - az) < tol and abs(c["bp"] - bp) < tol:
                     match = c
                     break
             if match is None:
-                match = dict(label=t.label, hits=0)
+                match = dict(label=t.label, hits=0, votes={})
                 self.candidates.append(match)
-            match.update(by=by, pitch=t.pitch, last=now, thing=t)
+            match["votes"][t.label] = match["votes"].get(t.label, 0.0) + t.score
+            match["label"] = max(match["votes"], key=match["votes"].get)
+            match.update(az=az, bp=bp, last=now, thing=t)
             match["hits"] += 1
-            if match["hits"] >= 2:
-                kept.append(t)
-        self.candidates = [c for c in self.candidates if now - c["last"] <= keep_s]
+        self.candidates = [c for c in self.candidates
+                           if now - c["last"] <= (remember_s if c["hits"] >= 2 else keep_s)]
+        kept = []
+        for c in self.candidates:
+            if c["hits"] < 2:
+                continue
+            t = c["thing"]
+            t.label = c["label"]
+            t.age = round(now - c["last"], 3)
+            t.body_yaw, t.body_pitch = c["az"] + heading, c["bp"]
+            t.yaw, t.pitch = t.body_yaw - hy, t.body_pitch - hp      # from where the head points now
+            kept.append(t)
         return kept
 
     def _items(self, img, now=0.0):

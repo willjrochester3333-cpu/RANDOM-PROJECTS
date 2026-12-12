@@ -214,8 +214,11 @@ class Obstacle(Behaviour):
 
 class Greet(Behaviour):
     name = "greet"
+    t = 0.0
 
     def utility(self, eng):
+        if eng.current is self and self.t < 2.5:
+            return 5.0                          # finish saying hello once started
         f = eng.world.nearest_face()
         if f is None or f.person in eng.greeted:
             return 0.0
@@ -254,7 +257,19 @@ class Comfort(Behaviour):
 
 
 class Play(Behaviour):
+    """go to a toy and play with it.  The head keeps looking where the toy is (from the body, kept
+    fixed to the room with the gyro, so it stays right while PIP turns); PIP turns on the spot until
+    the toy is ahead, then walks to it, then bounces about beside it.
+
+    Checking it is a toy: while PIP looks straight at a real toy the toy finder sees it most of the
+    time.  A pattern on the floor that looked like a toy from one angle mostly isn't seen again, so
+    if it is seen in under a third of the looks it was not a toy; that spot is ignored for a while."""
     name = "play"
+    LOST_S = 1.0           # not seen for this long: stand still and look for it
+    CHECK_S = 3.0          # look at it this long before judging whether it is a toy
+    SEEN_SHARE = 0.35      # ... and it must be in the picture at least this share of that time
+    BORED_S = 30.0         # a spot that turned out not to be a toy is ignored this long
+    PLAY_S = 6.0           # bouncing about next to the toy
 
     def utility(self, eng):
         toy = eng.toy()
@@ -265,33 +280,55 @@ class Play(Behaviour):
 
     def start(self, eng):
         self.t = 0.0
-        self.said = False
+        # back to the same game after a short interruption: no new hello to the toy
+        self.said = eng.t - eng.last_play_t < 10.0
+        self.target = None                  # (room bearing, body pitch) of the toy being played with
+        self.looked = self.seen = 0.0
+        self.near_t = 0.0
+        eng.stop_head_gestures()
 
     def step(self, eng, dt):
         self.t += dt
-        toy = eng.toy()
+        eng.last_play_t = eng.t
+        toy = eng.toy(near=self.target)
         if toy is None:
             eng.motion.stop()
             return False
+        heading = float(getattr(eng.motion, "heading", 0.0) or 0.0)
+        w = eng.world
+        # where it is from the body (fixed to the room by the vision, so it doesn't drift as PIP turns)
+        body = toy.body_yaw if toy.body_yaw is not None else w.head_yaw + toy.yaw
+        up = toy.body_pitch if toy.body_pitch is not None else w.head_pitch + toy.pitch
+        self.target = (body - heading, up)
         if not self.said:
             eng.emotions.event("toy_seen")
             eng.say("toy")
             eng.motion.gesture("bounce")
             self.said = True
-        w = eng.world
-        # where it is from the body (taken when it was seen, so it doesn't drift as the head moves)
-        body = toy.body_yaw if toy.body_yaw is not None else w.head_yaw + toy.yaw
-        up = toy.body_pitch if toy.body_pitch is not None else w.head_pitch + toy.pitch
         eng.motion.look_at(body, up)
-        # step towards it if it is ahead and not too close
+        # is it really a toy?
+        hy, hp = eng.motion.head_direction()
+        if abs(body - hy) < 20 and abs(up - hp) < 15:
+            self.looked += dt
+            self.seen += dt if toy.age < 0.4 else 0.0
+        if self.looked >= self.CHECK_S and self.seen < self.SEEN_SHARE * self.looked:
+            eng.ignore_spot(toy, self.BORED_S)
+            eng.motion.stop()
+            return False
         near = toy.distance is not None and toy.distance < 0.15
-        if abs(body) < 15 and not near and w.body in ("stand", "walk"):
+        if toy.age > self.LOST_S:
+            eng.motion.stop()                                   # look for it where it was
+        elif abs(body) < 15 and not near and w.body in ("stand", "walk"):
             eng.motion.walk(0.03, -0.01 * body)
         elif abs(body) >= 15:
             eng.motion.walk(0.0, -0.015 * body)
         else:
             eng.motion.stop()
-        if self.t > 20.0:
+            if near:
+                self.near_t += dt
+                if not eng.motion.busy() and random.random() < 0.1:
+                    eng.motion.gesture(random.choice(["bounce", "wiggle", "bob"]))
+        if self.near_t > self.PLAY_S or self.t > 30.0:
             eng.emotions.event("played")
             eng.motion.stop()
             return False
@@ -439,6 +476,8 @@ class Engine:
         self.sleep_requested = False
         self.glimpse_until = -1e9
         self.gaze = None                      # where to look when there is no face (behaviours set it)
+        self.ignored = []                     # (room bearing, body pitch, until): not toys after all
+        self.last_play_t = -1e9
         self.log = []
         self.t = 0.0
 
@@ -450,12 +489,37 @@ class Engine:
         self.log.append((round(self.t, 2), "say", text))
         self.speak(text)
 
-    def toy(self):
-        for label in TOYS:
-            t = self.world.best_thing(label)
-            if t is not None:
-                return t
-        return None
+    def toy(self, near=None):
+        """the most likely toy in view (or just seen), leaving out spots that turned out not to be
+        toys; near=(room bearing, pitch) keeps to the one being played with while it is there"""
+        heading = float(getattr(self.motion, "heading", 0.0) or 0.0)
+        self.ignored = [x for x in self.ignored if x[2] > self.t]
+        best, stick = None, None
+        for t in self.world.things:
+            if t.label not in TOYS:
+                continue
+            if t.body_yaw is not None:
+                az = t.body_yaw - heading
+                if any(abs(az - a) < 12 and abs(t.body_pitch - p) < 12 for a, p, _ in self.ignored):
+                    continue
+                if near is not None and abs(az - near[0]) < 15 and abs(t.body_pitch - near[1]) < 15:
+                    if stick is None or t.score > stick.score:
+                        stick = t
+            if best is None or t.score > best.score:
+                best = t
+        return stick or best
+
+    def ignore_spot(self, thing, secs):
+        if thing.body_yaw is None:
+            return
+        heading = float(getattr(self.motion, "heading", 0.0) or 0.0)
+        self.ignored.append((thing.body_yaw - heading, thing.body_pitch, self.t + secs))
+        self.log.append((round(self.t, 2), "event", f"not a toy after all ({thing.label})"))
+
+    def stop_head_gestures(self):
+        """a look-around swings the head on its own; stop it before aiming the head somewhere"""
+        if getattr(self.motion, "clip_name", None) in ("look_around", "look_up", "idle_sway"):
+            self.motion.cancel_gesture()
 
     def find(self, word):
         """the thing in view that a spoken word means (a class the eye knows, or a taught name)"""
@@ -525,12 +589,15 @@ class Engine:
                 self.motion.stand()
             self.current = None
         # head tracking underneath: the nearest face, unless a behaviour is steering the head
-        if self.current is None or self.current.name not in ("play",):
+        if self.searching is not None:
+            self.motion.look_at(None)               # the search's look-around steers the head
+        elif self.current is None or self.current.name not in ("play",):
             f = w.nearest_face()
             if f is not None:
                 # aim at where the face is from the body (the tracker's estimate).  Adding the
                 # picture offset to where the head points instead re-adds a stale offset every
                 # tick until the next sighting, and the head overshoots to its stops.
+                self.stop_head_gestures()
                 if f.body_yaw is not None:
                     self.motion.look_at(f.body_yaw, f.body_pitch)
                 else:
@@ -538,8 +605,7 @@ class Engine:
                     self.motion.look_at(ly + f.yaw * 0.5, lp + f.pitch * 0.5)
             elif w.glimpse is not None and (self.current is None or self.current.name in GLANCE_OK):
                 # a face flashed past while the head was turning: stop and look properly
-                if self.motion.clip_name in ("look_around", "look_up", "idle_sway"):
-                    self.motion.cancel_gesture()
+                self.stop_head_gestures()
                 self.motion.look_at(*w.glimpse)
                 self.glimpse_until = self.t + 1.5
             elif not w.faces and self.t > self.glimpse_until:

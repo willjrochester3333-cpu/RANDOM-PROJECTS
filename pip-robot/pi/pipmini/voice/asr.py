@@ -158,7 +158,7 @@ def build_grammar(phrases, path=JSGF_FILE, words_path=WORDS_FILE):
         known = lambda w: True                                  # noqa: E731
     keep = sorted({p for p in (clean(x) for x in phrases) if p and all(known(w) for w in p.split())})
     with open(path, "w") as f:
-        f.write("#JSGF V1.0;\ngrammar pip;\npublic <cmd> = [hey pip] ( " + " | ".join(keep) + " ) [please] [pip];\n")
+        f.write("#JSGF V1.0;\ngrammar pip;\npublic <cmd> = [hey] [pip] ( " + " | ".join(keep) + " ) [please] [pip];\n")
     words = sorted({w for p in keep for w in p.split()} | {"hey", "pip", "please"})
     with open(words_path, "w") as f:
         json.dump(words, f)

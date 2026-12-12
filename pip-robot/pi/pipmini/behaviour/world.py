@@ -27,6 +27,7 @@ class Thing:
     distance: float = None    # metres, from the laser when it was measured
     body_yaw: float = None    # degrees right of the body when it was seen (head turn included)
     body_pitch: float = None  # degrees up from the body
+    age: float = 0.0          # seconds since it was last in the picture (kept a moment when missed)
 
 
 @dataclass
