@@ -270,6 +270,13 @@ Across every run, pleasure never fell below 0.44 (floor 0.25), and PIP was happy
 (above 0.3) 100% of the time.  On 8 more rooms each, greet passed 8/8 and toy 8/8, and on
 8 more walls, wall passed 8/8 (closest 15 to 19 cm).
 
+A wider run in 4 new rooms of each kind (16 commands), after the last fixes: greet 4/4,
+lights 4/4, shove 4/4, quiet 4/4, wall 4/4, toy 3/4 (the toy finder didn't see a block often
+enough while PIP looked straight at it, so PIP decided it wasn't a toy) and commands 10/16.
+One command there was acted on wrongly: "turn right" was heard as "come on", so PIP walked
+forward instead.  The same run before the last fixes had found the two bugs below about
+sitting and being stood back up (shove 2/4, and "sit down" undone by a toy).
+
 The four commands that failed: twice "hey PIP" wasn't heard ("how are you", "tell me a
 joke"), and twice PIP had heard right ("sit down", "turn left") but its check wasn't sure,
 so it asked "say that again?".  In the test nobody says it again.  PIP never did the wrong
