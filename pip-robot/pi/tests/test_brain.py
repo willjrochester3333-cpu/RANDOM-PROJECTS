@@ -166,6 +166,22 @@ def test_something_close_ahead_stops_even_a_walk_command():
     assert b.engine.current is None or b.engine.current.name != "obstacle"
 
 
+def test_come_here_stops_at_the_person_without_backing_away():
+    b, clock = make()
+    run(b, clock, 0.5)
+    hear(b, "come here", "come_here")
+    run(b, clock, 1.0)
+    assert b.motion.mode == "walk" and b.motion.vx > 0
+    b.world.sonar = b.world.sonar_steady = 0.15                  # someone's legs, 15 cm away
+    run(b, clock, 0.3)
+    assert b.motion.vx == 0.0 and b.engine.command.move is None
+    said = [x[2] for x in b.trace if x[1] == "say"]
+    assert any("here i am" in s.lower() or "made it" in s.lower() for s in said)
+    for _ in range(10):                                          # no backing off, no turning away
+        run(b, clock, 0.1)
+        assert b.motion.vx >= 0.0 and b.motion.wz == 0.0
+
+
 def test_one_stray_echo_does_not_stop_a_walk():
     b, clock = make()
     run(b, clock, 0.5)

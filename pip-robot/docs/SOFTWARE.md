@@ -21,7 +21,7 @@ what to check first.
 | Trained models | [`pi/models/`](../pi/models/): each has a `.json` model card with its test results |
 | Installer | [`pi/install.sh`](../pi/install.sh) |
 | Set-up tools | [`pi/pipmini/tools/`](../pi/pipmini/tools/) |
-| Tests on any computer | [`pi/tests/`](../pi/tests/): 70 checks on stand-in parts (4 are skipped on purpose: the backup keyword rules only cover body commands) |
+| Tests on any computer | [`pi/tests/`](../pi/tests/): 72 checks on stand-in parts (4 are skipped on purpose: the backup keyword rules only cover body commands) |
 | Simulators and trainers | [`train/`](../train/): run these on a PC, not the Pi |
 
 ## 1. What PIP does
@@ -32,7 +32,7 @@ updates PIP's feelings and picks the behaviour that matters most right now:
 | Behaviour | When | What PIP does |
 |---|---|---|
 | fallen | it fell | tucks its chin, goes limp, asks to be stood up, thanks you after |
-| obstacle | it's walking forward and something is within 20 cm of its chest | stops (even in the middle of a command), backs off a little, and turns until there is 40 cm of room ahead |
+| obstacle | it's walking forward and something is within 20 cm of its chest | stops (even in the middle of a command), backs off a little, and turns until there is 40 cm of room ahead.  If you'd said "come here", it's probably your legs: PIP just stops and says "Here I am!" |
 | command | you said "hey PIP" and something | walks, turns, sits, dances, answers, finds a toy, learns a name ... |
 | greet | a face it hasn't greeted | waves and says hello (once per person) |
 | comfort | you sound sad | leans in, says something kind |

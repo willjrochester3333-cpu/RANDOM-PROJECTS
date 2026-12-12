@@ -89,6 +89,7 @@ class Command(Behaviour):
         self.pending = None
         self.t = 0.0
         self.move = None
+        self.intent = None         # what the move is for ("come_here", ...)
         self.turn_goal = None      # (heading at the start, degrees to turn)
 
     def utility(self, eng):
@@ -146,7 +147,7 @@ class Command(Behaviour):
                 deg = min(360.0, max(10.0, abs(float(n)))) if n else self.TURN_DEG
                 self.turn_goal = (float(getattr(eng.motion, "heading", 0.0)), deg)
                 secs = min(20.0, deg / self.TURN_DEG_PER_S + 1.0)
-            self.move, self.t = (vx, wz, secs), 0.0
+            self.move, self.t, self.intent = (vx, wz, secs), 0.0, it
             eng.say(it)
         elif it == "stop":
             self.move = None
@@ -233,8 +234,15 @@ class Obstacle(Behaviour):
 
     def start(self, eng):
         self.t, self.phase = 0.0, "back"
-        eng.command.move = eng.command.turn_goal = None     # a walk command doesn't carry on afterwards
+        cmd = eng.command
+        came = cmd.move is not None and cmd.intent == "come_here"
+        cmd.move = cmd.turn_goal = None                     # a walk command doesn't carry on afterwards
         eng.motion.stop()
+        if came:              # walking to someone who called: it's most likely their legs, so PIP has
+            self.phase = "done"                             # arrived (no backing away or turning its back)
+            eng.emotions.event("task_done")
+            eng.say("arrived")
+            return
         eng.emotions.event("obstacle")
         eng.say("obstacle")
         self.turn = random.choice([-0.35, 0.35])
@@ -242,6 +250,8 @@ class Obstacle(Behaviour):
 
     def step(self, eng, dt):
         self.t += dt
+        if self.phase == "done":
+            return False
         if self.phase == "back":
             if self.t < self.BACK_S:
                 eng.motion.walk(-0.015, 0.0)

@@ -25,6 +25,7 @@ REPLIES = {
     "turn_right": ["Turning right!", "Right we go!"],
     "stop": ["Stopping!", "Okay, I'll stay here!", "Freeze! Hehe."],
     "come_here": ["Coming!", "On my way to you!"],
+    "arrived": ["Here I am!", "Made it! Hi!", "Ta-da! Here I am!"],
     "follow_me": ["I'll follow you! Not too fast!", "Lead the way!"],
     "sit_down": ["Sitting down!", "Time for a little sit."],
     "stand_up": ["Up I get!", "Standing tall!"],
