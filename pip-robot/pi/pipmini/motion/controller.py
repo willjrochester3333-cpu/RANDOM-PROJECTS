@@ -27,6 +27,7 @@ from .policy import PolicyWalker, POLICY_FILE
 from .poses import BODY_POSES, GESTURES, REST_UPPER, Clip
 
 MAX_VX, MAX_WZ = 0.06, 0.4
+HOLD_K, HOLD_MAX = 1.5, 0.2         # walking straight with model B: steer back (rad/s per rad, at most)
 HEAD_UP_MAX, HEAD_DOWN_MAX, HEAD_YAW_MAX = 45.0, 60.0, 80.0    # deg: head + neck together
 # while stepping, arm and head-nod gestures are played half as big: on the walking test
 # (train/test_walk.py, model A, widest build variation) that took the share of PIPs still up
@@ -71,6 +72,7 @@ class Motion:
         self.look_goal = None
         self.heading = 0.0                   # degrees turned left since start (from the gyro), for
         #                                      keeping track of where things are while PIP turns
+        self.hold = None                     # the heading to keep while walking straight (model B)
         self.jaw = 0.0
         self.falls = FallDetector()
         self.events = []
@@ -238,6 +240,14 @@ class Motion:
                     self._set_mode("walk")
             walking = False
         vx, wz = (self.vx, self.wz) if walking else (0.0, 0.0)
+        if self.walker is not None and walking and wz == 0.0 and vx != 0.0:
+            # model B drifts to one side when told to walk straight, so keep the heading the gyro
+            # had when the straight walk began.  (Model A barely drifts, or turns, so it goes as is.)
+            if self.hold is None:
+                self.hold = self.heading
+            wz = float(np.clip(HOLD_K * math.radians(self.hold - self.heading), -HOLD_MAX, HOLD_MAX))
+        else:
+            self.hold = None
         if self.walker is not None:
             out = self.walker.step(dt, vx, wz, g, gyro, walking, depth)
         else:

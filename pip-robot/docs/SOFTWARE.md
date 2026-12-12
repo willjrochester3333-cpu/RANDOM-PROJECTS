@@ -21,7 +21,7 @@ what to check first.
 | Trained models | [`pi/models/`](../pi/models/): each has a `.json` model card with its test results |
 | Installer | [`pi/install.sh`](../pi/install.sh) |
 | Set-up tools | [`pi/pipmini/tools/`](../pi/pipmini/tools/) |
-| Tests on any computer | [`pi/tests/`](../pi/tests/): 74 checks on stand-in parts (4 are skipped on purpose: the backup keyword rules only cover body commands) |
+| Tests on any computer | [`pi/tests/`](../pi/tests/): 75 checks on stand-in parts (4 are skipped on purpose: the backup keyword rules only cover body commands) |
 | Simulators and trainers | [`train/`](../train/): run these on a PC, not the Pi |
 
 ## 1. What PIP does

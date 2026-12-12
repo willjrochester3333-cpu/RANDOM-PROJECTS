@@ -189,3 +189,30 @@ def test_servos_wake_one_at_a_time_legs_first(monkeypatch):
     servos.relax()
     servos.move(pose)
     assert len(servos.angles) == 1                                  # after going limp: again
+
+
+def test_model_b_holds_its_heading_when_walking_straight():
+    import pytest
+    r = MockRobot()
+    m = Motion(r, model="B")
+    if m.model != "B":
+        pytest.skip("no walking network file")
+    seen = []
+    real = m.walker.step
+
+    def spy(dt, vx, wz, *rest):
+        seen.append(wz)
+        return real(dt, vx, wz, *rest)
+    m.walker.step = spy
+    ticks(m, 0.5)
+    m.walk(0.04)
+    r.imu.gyro = np.array([0.0, 0.0, 0.15])          # drifting left at 0.15 rad/s (9 deg/s)
+    ticks(m, 2.0)
+    assert seen[-1] < -0.1                           # so it steers right, back the way it was going
+    m.walk(0.04, 0.3)                                # asked to turn: it turns as asked
+    ticks(m, 0.2)
+    assert seen[-1] == 0.3
+    m.walk(0.04)                                     # straight again: holds the new heading,
+    r.imu.gyro = np.zeros(3)                         # not the old one
+    ticks(m, 0.2)
+    assert seen[-1] == 0.0
