@@ -60,10 +60,17 @@ def check_imu(robot):
 
 
 def check_sonar(robot):
-    vals = [robot.sonar.read() for _ in range(10)]
-    vals = [v for v in vals if v is not None]
+    vals = []
+    for _ in range(15):                  # 1.5 s of readings
+        time.sleep(0.1)
+        v = robot.sonar.read()
+        if v is not None:
+            vals.append(v)
+    if getattr(robot.sonar, "pings", 1) and not getattr(robot.sonar, "echoes", 1):
+        return ("no echo at all: is it plugged in?  5 V and GND, TRIG to GPIO 23 (pin 16), "
+                "ECHO through the divider to GPIO 24 (pin 18)")
     if not vals:
-        return "no echo: check TRIG on GPIO 23, ECHO through the divider to GPIO 24"
+        return "it answers, but sees nothing within 2 m: put your hand 20 cm in front and run again"
     print(f"  distance ahead: {np.median(vals) * 100:.0f} cm (put your hand 20 cm in front and run again)")
     return "ok"
 
@@ -93,6 +100,9 @@ def check_camera(robot):
     img = robot.camera.frame()
     if img is None:
         return "no picture"
+    about = getattr(robot.camera, "about", None)
+    if about:
+        print(f"  {about()}")
     path = os.path.expanduser("~/pip_camera.jpg")
     try:
         import cv2

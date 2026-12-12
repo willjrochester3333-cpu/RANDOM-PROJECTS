@@ -17,18 +17,82 @@ from .. import config as C
 
 # ------------------------------------------------------------------ HC-SR04 ultrasonic
 class Sonar:
-    """distance straight ahead of the chest, in metres (None when nothing echoes back)"""
+    """distance straight ahead of the chest, in metres (None when nothing echoes back).
 
-    def __init__(self, trig=C.SONAR_TRIG, echo=C.SONAR_ECHO):
-        from gpiozero import DistanceSensor
-        self.dev = DistanceSensor(echo=echo, trigger=trig, max_distance=2.0, queue_len=3)
+    A thread pings 15 times a second.  read() never waits: it gives the middle of the echoes
+    from the last 0.3 s, or None if there were none (nothing within range, or no sensor).
+    (gpiozero's DistanceSensor waits for ever when nothing echoes, e.g. with the sensor
+    unplugged, which froze whatever asked it.)"""
+    SPEED_OF_SOUND = 343.26          # m/s
+    FRESH_S = 0.3
+
+    def __init__(self, trig=C.SONAR_TRIG, echo=C.SONAR_ECHO, max_distance=2.0, hz=15.0, pin_factory=None):
+        import collections
+        from gpiozero import InputDevice, OutputDevice
+        self.max_distance = max_distance
+        self.trig = OutputDevice(trig, initial_value=False, pin_factory=pin_factory)
+        self.echo = InputDevice(echo, pull_up=False, pin_factory=pin_factory)
+        self.factory = self.echo.pin_factory
+        self._rise = self._fall = None
+        self._edge = threading.Event()
+        self.echo.pin.edges = "both"
+        self.echo.pin.bounce = None
+        self.echo.pin.when_changed = self._changed
+        self.recent = collections.deque(maxlen=3)      # (time, metres or None)
+        self.pings = self.echoes = 0                   # for tools.check: is anything answering?
+        self.lock = threading.Lock()
+        self.stopping = threading.Event()
+        self.thread = threading.Thread(target=self._run, args=(1.0 / hz,), daemon=True, name="sonar")
+        self.thread.start()
+
+    def _changed(self, ticks, state):
+        if state:
+            self._rise = ticks
+        else:
+            self._fall = ticks
+            self._edge.set()
+
+    def ping(self):
+        """one measurement: metres (may be beyond max_distance), or None if no echo came back"""
+        if self.echo.pin.state:                        # the last echo hasn't ended yet
+            self._edge.wait(0.06)
+        self._edge.clear()
+        self._rise = self._fall = None
+        self.trig.on()
+        time.sleep(0.00001)
+        self.trig.off()
+        if not self._edge.wait(0.06) or self._rise is None or self._fall is None:
+            return None
+        return self.factory.ticks_diff(self._fall, self._rise) * self.SPEED_OF_SOUND / 2.0
+
+    def _run(self, period):
+        while not self.stopping.wait(period):
+            try:
+                d = self.ping()
+            except Exception:                         # noqa: BLE001 - a bad ping is just no reading
+                d = None
+            with self.lock:
+                self.pings += 1
+                self.echoes += d is not None
+                self.recent.append((time.monotonic(), d))
 
     def read(self):
-        d = self.dev.distance
-        return None if d is None or d >= 1.99 else float(d)
+        now = time.monotonic()
+        with self.lock:
+            ds = sorted(d for t, d in self.recent if d is not None and now - t < self.FRESH_S)
+        if not ds:
+            return None
+        d = ds[len(ds) // 2]
+        return None if d >= self.max_distance - 0.01 else float(d)
 
     def close(self):
-        self.dev.close()
+        self.stopping.set()
+        self.thread.join(0.5)
+        for dev in (self.trig, self.echo):
+            try:
+                dev.close()
+            except Exception:                         # noqa: BLE001
+                pass
 
 
 # ------------------------------------------------------------------ LED strip on SPI (pin 19)
@@ -125,6 +189,16 @@ class Camera:
         self.cam.start()
         self.meta = {}
         time.sleep(0.5)
+
+    def about(self):
+        """which camera and sensor mode (for tools.check): the field of view depends on both"""
+        try:
+            model = self.cam.camera_properties.get("Model", "?")
+            cfg = self.cam.camera_configuration()
+            mode = (cfg.get("sensor") or {}).get("output_size") or (cfg.get("raw") or {}).get("size")
+            return f"camera {model}, sensor mode {mode}, pictures {cfg['main']['size']}"
+        except Exception as e:                        # noqa: BLE001
+            return f"camera details unavailable ({type(e).__name__})"
 
     def frame(self, fresh=False):
         """the next frame; fresh=True waits for one whose exposure started after this call

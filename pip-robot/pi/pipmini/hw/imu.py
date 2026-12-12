@@ -30,8 +30,19 @@ class MPU6050:
         if smbus is None:
             from smbus2 import SMBus
             smbus = SMBus(bus)
-        self.bus, self.addr = smbus, addr
-        self.bus.write_byte_data(addr, PWR_MGMT_1, 0x01)     # wake, PLL on the gyro clock
+        self.bus = smbus
+        # 0x68 normally; 0x69 on boards with the AD0 pin pulled high
+        tries = [addr] + ([0x69] if addr == 0x68 else [])
+        for a in tries:
+            try:
+                self.bus.write_byte_data(a, PWR_MGMT_1, 0x01)   # wake, PLL on the gyro clock
+                break
+            except OSError:
+                if a == tries[-1]:
+                    raise OSError(f"no answer at I2C address {' or '.join(hex(t) for t in tries)} on bus {bus}: "
+                                  f"check its VCC, GND, SDA and SCL wires (sudo i2cdetect -y {bus} should "
+                                  f"list 68)") from None
+        self.addr = addr = a
         self.bus.write_byte_data(addr, SMPLRT_DIV, 4)        # 1 kHz / 5 = 200 Hz
         self.bus.write_byte_data(addr, CONFIG, 0x03)         # 44 Hz low-pass
         self.bus.write_byte_data(addr, GYRO_CONFIG, 0x08)    # +-500 deg/s

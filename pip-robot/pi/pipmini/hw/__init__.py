@@ -37,7 +37,7 @@ class RealRobot:
         self.kind = "real"
 
     def close(self):
-        for name in ("servos", "leds", "laser", "camera", "mic"):
+        for name in ("servos", "leds", "laser", "camera", "mic", "sonar"):
             part = getattr(self, name, None)
             if part is not None and hasattr(part, "close"):
                 try:

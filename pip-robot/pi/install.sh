@@ -39,7 +39,7 @@ step "system packages (a few minutes)"
 sudo apt update
 sudo apt install -y python3-venv python3-pip python3-numpy python3-opencv opencv-data \
   python3-picamera2 python3-spidev python3-smbus2 python3-lgpio python3-gpiozero \
-  espeak-ng libportaudio2 libsndfile1 alsa-utils unzip wget build-essential cmake
+  espeak-ng libportaudio2 libsndfile1 alsa-utils unzip wget build-essential cmake i2c-tools
 
 step "switch on I2C (servo board, motion sensor) and SPI (eye LEDs)"
 sudo raspi-config nonint do_i2c 0
