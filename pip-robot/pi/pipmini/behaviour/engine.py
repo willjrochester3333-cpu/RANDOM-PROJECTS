@@ -79,6 +79,8 @@ class Fallen(Behaviour):
 
 class Command(Behaviour):
     name = "command"
+    ASK_AGAIN_GAP_S = 30.0     # asked "say that again?" this recently: just tilt the head.  A false
+    #                            wake in the middle of people talking shouldn't keep interrupting them
 
     def __init__(self):
         self.pending = None
@@ -114,7 +116,9 @@ class Command(Behaviour):
         it, slots = h.intent, h.slots
         if not getattr(h, "sure", True) and it != "chat":
             eng.motion.gesture("head_tilt")             # probably misheard: ask rather than act on it
-            eng.say("unknown")
+            if eng.t - eng.last_asked_again > self.ASK_AGAIN_GAP_S:
+                eng.say("unknown")
+                eng.last_asked_again = eng.t
             return
         w = eng.world
         face = w.nearest_face()
@@ -487,6 +491,7 @@ class Engine:
         self.glimpse_until = -1e9
         self.gaze = None                      # where to look when there is no face (behaviours set it)
         self.ignored = []                     # (room bearing, body pitch, until): not toys after all
+        self.last_asked_again = -1e9
         self.last_play_t = -1e9
         self.last_play_target = None
         self.log = []

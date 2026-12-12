@@ -84,6 +84,13 @@ def test_a_probable_mishearing_is_asked_again_not_acted_on():
     said = [x[2] for x in b.trace if x[1] == "say"]
     assert b.motion.mode != "walk" and b.motion.vx == 0.0
     assert any("again" in s.lower() or "catch" in s.lower() for s in said)
+    for _ in range(2):                  # more mishearings soon after: a head tilt, no more words
+        b.heard_q.append(Heard(text="turn left", intent="turn_left", slots={}, confidence=1.0, t=b.t,
+                               fit=-0.5, sure=False))
+        run(b, clock, 3.0)
+    said = [x[2] for x in b.trace if x[1] == "say"]
+    assert sum("again" in s.lower() or "catch" in s.lower() or "hmm" in s.lower() for s in said) == 1
+    assert b.motion.wz == 0.0
 
 
 def test_play_turns_to_a_toy_then_walks_up_to_it():
