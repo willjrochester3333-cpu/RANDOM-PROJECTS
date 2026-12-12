@@ -21,7 +21,7 @@ what to check first.
 | Trained models | [`pi/models/`](../pi/models/): each has a `.json` model card with its test results |
 | Installer | [`pi/install.sh`](../pi/install.sh) |
 | Set-up tools | [`pi/pipmini/tools/`](../pi/pipmini/tools/) |
-| Tests on any computer | [`pi/tests/`](../pi/tests/): 72 checks on stand-in parts (4 are skipped on purpose: the backup keyword rules only cover body commands) |
+| Tests on any computer | [`pi/tests/`](../pi/tests/): 74 checks on stand-in parts (4 are skipped on purpose: the backup keyword rules only cover body commands) |
 | Simulators and trainers | [`train/`](../train/): run these on a PC, not the Pi |
 
 ## 1. What PIP does
@@ -33,7 +33,7 @@ updates PIP's feelings and picks the behaviour that matters most right now:
 |---|---|---|
 | fallen | it fell | tucks its chin, goes limp, asks to be stood up, thanks you after |
 | obstacle | it's walking forward and something is within 20 cm of its chest | stops (even in the middle of a command), backs off a little, and turns until there is 40 cm of room ahead.  If you'd said "come here", it's probably your legs: PIP just stops and says "Here I am!" |
-| command | you said "hey PIP" and something | walks, turns, sits, dances, answers, finds a toy, learns a name ... |
+| command | you said "hey PIP" and something | walks, turns, sits, dances, answers, finds a toy, learns a name ...  After "sit down" it stays sitting for a minute (after "stop", staying put for 20 s) unless you tell it to move |
 | greet | a face it hasn't greeted | waves and says hello (once per person) |
 | comfort | you sound sad | leans in, says something kind |
 | play | it sees a toy | bounces, looks at it, walks over |
@@ -326,6 +326,14 @@ and nearly all of the rest asking again rather than doing the wrong thing.  All 
   run started PIP inside a cabinet; another put the person behind a tall one, where no robot
   could see them.  The room is now built at once, and test people only stand where they could
   really stand and be seen.
+
+- **PIP sat down when told, then got up 1.7 s later to play with a toy it saw.**  Now, after
+  "sit down" (for a minute) or "stop" (20 s), nothing but you gets it moving again.
+- **After being stood back up from a fall, PIP thought it was still being held, for good.**
+  Its "put down" check needed the accelerometer within 0.08 g of 1 g for 0.8 s in a row, and
+  just standing there wobbles it by up to 0.18 g.  It now smooths the accelerometer over 0.3 s
+  and checks the gyro is calm.  (The simulator also had a bug here: a hand holding PIP still
+  made its accelerometer read free fall.)
 
 **Still a limit:** the ultrasonic sensor sits at chest height and its beam misses things lower
 than about 10 cm in front of PIP's feet, such as slippers and cables (the camera finds toys,

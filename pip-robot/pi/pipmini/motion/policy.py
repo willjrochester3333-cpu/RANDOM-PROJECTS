@@ -15,7 +15,9 @@ import numpy as np
 from .. import config as C
 from .gait import Gait
 
-POLICY_FILE = os.path.join(C.MODELS, "walk_policy.npz")
+# PIP_WALK_POLICY=path tries another walking network (from train/train_walk_ppo.py) without
+# replacing the installed one
+POLICY_FILE = os.environ.get("PIP_WALK_POLICY") or os.path.join(C.MODELS, "walk_policy.npz")
 OBS_SIZE = 21
 ACT_SCALE = 12.0               # deg: the network's +-1 output is +-12 deg on each leg servo
 
