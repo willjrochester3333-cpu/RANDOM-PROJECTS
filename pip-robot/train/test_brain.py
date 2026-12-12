@@ -188,7 +188,8 @@ def shove(seed, pads):
         run(r, b, 2.0, log=pads)
         r.stand_back_up()
         run(r, b, 6.0, log=pads)
-        thanked = any("up" in x[2].lower() and ("thank" in x[2].lower() or "yay" in x[2].lower()) for x in said(b))
+        from pipmini.behaviour.talk import REPLIES
+        thanked = any(x[2] in REPLIES["helped_up"] for x in said(b))     # any of its thank-yous
     ok = (not fell and r.upright() > 0.8) or (fell and thanked and r.upright() > 0.8 and b.motion.mode != "fallen")
     r.close()
     return dict(ok=bool(ok), fell=fell, thanked=thanked, mode=b.motion.mode)

@@ -25,6 +25,7 @@ import random
 from . import talk
 from .world import World
 
+STAY_PUT = ("play", "explore", "seek")      # behaviours that would walk PIP off on its own
 COMMAND_MOVES = {                  # intent -> (forward m/s, turn rad/s, seconds)
     "walk_forward": (0.04, 0.0, 4.0), "walk_backward": (-0.015, 0.0, 3.0),
     "turn_left": (0.0, 0.35, 3.0), "turn_right": (0.0, -0.35, 3.0), "come_here": (0.04, 0.0, 5.0),
@@ -84,6 +85,8 @@ class Command(Behaviour):
 
     TURN_DEG = 60.0            # "turn left": this far, measured with the gyro, however fast the legs turn
     TURN_DEG_PER_S = 6.0       # ... giving up after the time this slow a turn would take
+    STAY_SEATED_S = 60.0       # after "sit down", nothing but you gets PIP up for this long
+    STAY_AFTER_STOP_S = 20.0   # after "stop", it stays put this long
 
     def __init__(self):
         self.pending = None
@@ -148,18 +151,23 @@ class Command(Behaviour):
                 self.turn_goal = (float(getattr(eng.motion, "heading", 0.0)), deg)
                 secs = min(20.0, deg / self.TURN_DEG_PER_S + 1.0)
             self.move, self.t, self.intent = (vx, wz, secs), 0.0, it
+            eng.stay_until = -1e9
             eng.say(it)
         elif it == "stop":
             self.move = None
             eng.motion.stop()
+            eng.stay_until = eng.t + self.STAY_AFTER_STOP_S        # "Okay, I'll stay here!"
             eng.say("stop")
         elif it == "sit_down":
             eng.motion.sit()
+            eng.stay_until = eng.t + self.STAY_SEATED_S
             eng.say("sit_down")
         elif it == "stand_up":
             eng.motion.stand()
+            eng.stay_until = -1e9
             eng.say("stand_up")
         elif it == "dance":
+            eng.stay_until = -1e9
             eng.dance_requested = 12.0
             eng.say("dance")
         elif it == "follow_me":
@@ -544,6 +552,7 @@ class Engine:
         self.gaze = None                      # where to look when there is no face (behaviours set it)
         self.ignored = []                     # (room bearing, body pitch, until): not toys after all
         self.last_asked_again = -1e9
+        self.stay_until = -1e9                # told to sit (or stop): no wandering off until then
         self.last_play_t = -1e9
         self.last_play_target = None
         self.log = []
@@ -641,6 +650,9 @@ class Engine:
         self.t += dt
         w = self.world
         scores = {b.name: b.utility(self) for b in self.behaviours}
+        if self.t < self.stay_until:          # "sit down" means stay sitting: a toy, a look-about or
+            for name in STAY_PUT:              # missing someone mustn't get PIP up again a second later
+                scores[name] = 0.0
         best = max(self.behaviours, key=lambda b: scores[b.name])
         cur = self.current
         if cur is None or (best is not cur and scores[best.name] > scores[cur.name] + 0.5):

@@ -78,6 +78,8 @@ class Motion:
         self.t_mode = 0.0
         self.upright_for = 0.0
         self.lift_t = 0.0
+        self.acc_s = None                    # accelerometer, smoothed (g), and gyro speed, smoothed (rad/s):
+        self.gyro_s = 0.0                    # standing on the floor they're calm; in someone's hands they aren't
         self.legs = None
         self.upper = dict(REST_UPPER)
         self.upper_base = dict(REST_UPPER)      # the upper body before head aim and jaw are added
@@ -166,6 +168,15 @@ class Motion:
         tilt = math.degrees(math.acos(max(-1.0, min(1.0, -float(g[0, 2])))))
         p_fall = self.falls.update(fwd, left, rp, rr)
         shake = self.robot.imu.shake() if hasattr(self.robot.imu, "shake") else 0.0
+        k = min(1.0, dt / 0.3)
+        acc = getattr(self.robot.imu, "acc", None)
+        if acc is not None:
+            acc = np.asarray(acc, float).reshape(3)
+            self.acc_s = acc.copy() if self.acc_s is None else self.acc_s + (acc - self.acc_s) * k
+            calm = abs(float(np.linalg.norm(self.acc_s)) - 1.0)     # servo wobble averages out
+        else:
+            calm = shake
+        self.gyro_s += (float(np.linalg.norm(gyro)) - self.gyro_s) * k
 
         # ---------------- safety states
         if self.mode in ("stand", "walk", "sit", "rise") and p_fall > self.falls.threshold():
@@ -197,7 +208,9 @@ class Motion:
         else:
             self.lift_t = 0.0
         if self.mode == "held":
-            if shake < 0.08 and tilt < 10 and self.t_mode > 1.0:
+            # put down: upright and calm for 0.8 s.  (The raw jolt reading wobbles by up to 0.18 g
+            # while PIP just stands there, so it once kept PIP "held" on the floor for good.)
+            if calm < 0.05 and self.gyro_s < 0.35 and tilt < 10 and self.t_mode > 1.0:
                 self.upright_for += dt
                 if self.upright_for > 0.8:
                     self.upright_for = 0.0

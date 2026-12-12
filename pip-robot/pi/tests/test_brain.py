@@ -109,6 +109,25 @@ def test_play_turns_to_a_toy_then_walks_up_to_it():
     assert b.motion.vx == 0                                               # and stops beside it
 
 
+def test_sit_down_means_stay_sitting_even_when_a_toy_turns_up():
+    from pipmini.behaviour.world import Thing
+    b, clock = make()
+    run(b, clock, 0.5)
+    hear(b, "sit down", "sit_down")
+    run(b, clock, 2.0)
+    assert b.motion.mode == "sit"
+    b.world.things = [Thing(label="ball", yaw=0.0, pitch=-10.0, score=0.8, distance=0.5, body_yaw=0.0,
+                            body_pitch=-30.0)]
+    for _ in range(20):
+        run(b, clock, 0.5)
+        assert b.motion.mode == "sit" and b.motion.vx == 0.0  # still sitting: you asked it to,
+        cur = b.engine.current                                 # and no game or wander starts
+        assert cur is None or cur.name not in ("play", "explore", "seek")
+    hear(b, "stand up", "stand_up")
+    run(b, clock, 3.0)
+    assert b.motion.mode != "sit"
+
+
 def test_a_toy_that_is_never_seen_again_is_given_up_and_ignored():
     from pipmini.behaviour.world import Thing
     b, clock = make()

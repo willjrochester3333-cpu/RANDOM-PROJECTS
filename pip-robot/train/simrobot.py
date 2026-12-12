@@ -79,6 +79,8 @@ class SimIMU:
         self.g = R.T @ np.array([0.0, 0.0, -1.0])
         self.gyro = d.sensordata[self.r.s_gyro].copy()
         self.acc = d.sensordata[self.r.s_acc] / 9.81
+        if self.r.t < self.r.held_until:     # a hand holds PIP: it feels 1 g, not the free fall the
+            self.acc = R.T @ np.array([0.0, 0.0, 1.0]) + self.r.rng.normal(0, 0.02, 3)   # pinned body reads
         return self.g, self.gyro
 
     def lean(self):

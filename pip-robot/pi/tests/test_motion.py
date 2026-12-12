@@ -112,6 +112,28 @@ def test_a_gesture_keeps_the_head_aimed_where_it_was():
     assert m.upper.get("jaw", 0.0) < 1.0     # and the jaw doesn't stay open for the whole wave
 
 
+def test_picked_up_then_put_down_even_with_servo_wobble():
+    r = MockRobot()
+    m = Motion(r, model="A")
+    ticks(m, 1.0)
+    rng = np.random.default_rng(0)
+    for _ in range(15):                                   # lifted: big jolts
+        r.imu.acc = np.array([0.0, 0.0, 1.0]) + rng.normal(0, 0.5, 3)
+        r.imu.gyro = rng.normal(0, 1.0, 3)
+        m.tick(0.02)
+    assert m.mode == "held" and "picked_up" in m.pop_events()
+    for _ in range(100):                                  # carried about for 2 s: stays held
+        r.imu.acc = np.array([0.0, 0.0, 1.0]) + rng.normal(0, 0.3, 3)
+        r.imu.gyro = np.array([0.0, 0.0, 1.2]) + rng.normal(0, 0.3, 3)
+        m.tick(0.02)
+    assert m.mode == "held"
+    for _ in range(150):                                  # on the floor: still, but the servos wobble it
+        r.imu.acc = np.array([0.0, 0.0, 1.0]) + rng.normal(0, 0.1, 3)
+        r.imu.gyro = rng.normal(0, 0.05, 3)
+        m.tick(0.02)
+    assert m.mode == "stand" and "put_down" in m.pop_events()
+
+
 def test_gestures_are_gentler_while_walking():
     def biggest_arm(walk):
         r = MockRobot()
