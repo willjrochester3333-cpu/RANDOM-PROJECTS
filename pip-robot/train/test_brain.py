@@ -30,6 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import simrobot as S  # noqa: E402  (sets the render and maths-thread settings first)
 import numpy as np  # noqa: E402
+from test_voice import BODY  # noqa: E402
 from pipmini import config as C  # noqa: E402
 from pipmini.brain import Brain  # noqa: E402
 
@@ -110,8 +111,12 @@ def command(seed, pads):
            "dance": bool(events(b, "dance"))}.get(want, bool(said(b, t_say + 1.0)))
     woke = bool(events(b, "wake_word"))
     ok = got == want and did and r.upright() > 0.8
+    # a probable mishearing should make PIP ask again rather than do the wrong thing
+    asked = any("again" in x[2].lower() or "catch" in x[2].lower() for x in said(b, t_say))
+    wrong = got is not None and got != want and got in BODY and not asked
     r.close()
     return dict(ok=bool(ok), said=text, wanted=want, wake_heard=woke, understood=got, done=bool(did),
+                asked_again=bool(asked), wrong_action=bool(wrong),
                 moved_cm=round(moved * 100, 1), turned_deg=round(turned, 1), heard=[h[2] for h in heard])
 
 
@@ -210,6 +215,10 @@ def main():
     p = np.array(pads) if pads else np.array([0.0])
     from pipmini.emotion.core import CHEER_FLOOR
     summary = {k: f"{v['passed']}/{v['runs']}" for k, v in results.items()}
+    if "command" in results:
+        rows = results["command"]["details"]
+        summary["command_wrong_actions"] = sum(bool(r.get("wrong_action")) for r in rows)
+        summary["command_asked_again"] = sum(bool(r.get("asked_again")) for r in rows)
     out = dict(test="train/test_brain.py: the whole brain on a simulated PIP in random rooms",
                summary=summary, cheerful=dict(lowest_pleasure=round(float(p.min()), 3),
                                               mean_pleasure=round(float(p.mean()), 3),

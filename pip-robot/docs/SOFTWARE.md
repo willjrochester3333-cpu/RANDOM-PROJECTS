@@ -213,7 +213,8 @@ its chin, goes limp to save its gears, and asks to be stood up.
 | | **B**: your own voice (5 recordings, `enroll`) | dynamic time warping on the same features | 64% caught | after `enroll` |
 | | **C**: a small network from scratch | synthetic voices only | 2% on unseen voices: it only knows the voices it trained on | last resort |
 | **Words** | **A**: PocketSphinx with PIP's grammar | tested on 150 unseen synthetic voices in rooms ([`test_voice.py`](../train/test_voice.py)) | end of speech found 100%; exact words 78%; meaning right 88%; body commands right 91% | **yes** |
-| | **B**: Vosk small English; **C**: faster-whisper | | could not be downloaded here: try them on the Pi with `mic_test --asr vosk` | options |
+| | **A's check**: is the answer really what was said? The grammar's match is compared with a free decode of the same sound as any speech sounds | the limit was picked on 300 utterances by training voices, costing a wrong movement 3, a wrong answer 1, asking again 1 ([`tune_asr_check.py`](../train/tune_asr_check.py)) | 200 utterances by unseen voices: of the commands PIP acts on, **92% are right** (82% without the check); wrong movements halve (8 to 4); 71% of mishearings become "say that again?", but so do 21% of commands it heard right | **yes** |
+| | **B**: Vosk small English; **C**: faster-whisper | | could not be downloaded here: try them on the Pi with `mic_test --asr vosk` | B if installed |
 | **Meaning** | a learned classifier over words and letter patterns, plus keyword rules | 32,400 generated phrasings with simulated recognition slips ([`train_intent.py`](../train/train_intent.py)) | unseen phrasings with slips: 80% right (rules alone: 60%); chat never mistaken for a movement command | **yes** |
 | **Voice** | Piper (natural, optional), eSpeak (clear, robotic), chirps (duck noises) | | eSpeak renders a sentence in about 10 ms | best available |
 
@@ -312,6 +313,8 @@ Run from `train/`.  Each one writes its model and card to `pi/models/`:
 | `test_faces.py`, `test_scene.py`, `test_depth.py` | vision checks | |
 | `train_wakeword_head.py`, `test_wakeword_combo.py` | wake word | 15 min |
 | `train_intent.py`, `test_voice.py` | understanding | |
+| `tune_asr_check.py` | when to ask "say that again?" | 15 min |
+| `tune_teachme.py` | names you teach it | 4 min |
 | `tune_emotions.py` | feelings | |
 | `test_brain.py --runs 3` | everything together | 15 to 25 min |
 

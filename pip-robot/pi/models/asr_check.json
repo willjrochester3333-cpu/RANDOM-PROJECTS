@@ -1,0 +1,125 @@
+{
+ "model": "ASR check: grammar match against a free phone decode (asr.SphinxASR.transcribe(score=True))",
+ "trained_by": "train/tune_asr_check.py: picks the limit on simulated training voices in noisy rooms",
+ "rule": "fit (x100 log score per frame) below the limit: PIP asks 'say that again?' instead of acting",
+ "limit": -0.03,
+ "costs": "wrong body move 3, wrong answer 1, asking again when right 1, asking again after chat 0.5",
+ "results": {
+  "limit": -0.03,
+  "train": {
+   "utterances": 300,
+   "commands": 208,
+   "chat": 73,
+   "right_before": 0.615,
+   "right_asked_again": 0.273,
+   "wrong_caught": 0.712,
+   "wrong_body_moves_before": 23,
+   "wrong_body_moves_after": 8,
+   "chat_asked_again": 0.315,
+   "acted_right_share_after": 0.802,
+   "cost_per_utterance": 0.298
+  },
+  "train_no_check": {
+   "utterances": 300,
+   "commands": 208,
+   "chat": 73,
+   "right_before": 0.615,
+   "right_asked_again": 0.0,
+   "wrong_caught": 0.0,
+   "wrong_body_moves_before": 23,
+   "wrong_body_moves_after": 23,
+   "chat_asked_again": 0.0,
+   "acted_right_share_after": 0.615,
+   "cost_per_utterance": 0.457
+  },
+  "test": {
+   "utterances": 200,
+   "commands": 151,
+   "chat": 46,
+   "right_before": 0.815,
+   "right_asked_again": 0.211,
+   "wrong_caught": 0.714,
+   "wrong_body_moves_before": 8,
+   "wrong_body_moves_after": 4,
+   "chat_asked_again": 0.043,
+   "acted_right_share_after": 0.924,
+   "cost_per_utterance": 0.22
+  },
+  "test_no_check": {
+   "utterances": 200,
+   "commands": 151,
+   "chat": 46,
+   "right_before": 0.815,
+   "right_asked_again": 0.0,
+   "wrong_caught": 0.0,
+   "wrong_body_moves_before": 8,
+   "wrong_body_moves_after": 8,
+   "chat_asked_again": 0.0,
+   "acted_right_share_after": 0.815,
+   "cost_per_utterance": 0.22
+  }
+ },
+ "examples_wrong_on_test": [
+  {
+   "said": "sit please",
+   "heard": "tell a",
+   "got": "tell_joke",
+   "fit": -0.062
+  },
+  {
+   "said": "rise",
+   "heard": "rise",
+   "got": "chat",
+   "fit": -0.037
+  },
+  {
+   "said": "how old are you",
+   "heard": "hey i love you",
+   "got": "praise",
+   "fit": -0.032
+  },
+  {
+   "said": "tell me what you see",
+   "heard": "bust a move please pip",
+   "got": "dance",
+   "fit": -0.018
+  },
+  {
+   "said": "time to get up",
+   "heard": "time to get up",
+   "got": "stand_up",
+   "fit": -0.04
+  },
+  {
+   "said": "time please",
+   "heard": "hey what can",
+   "got": "what_do_you_see",
+   "fit": -0.065
+  },
+  {
+   "said": "good duck",
+   "heard": "i'm",
+   "got": "user_sad",
+   "fit": -0.052
+  },
+  {
+   "said": "what's your favourite colour",
+   "heard": "what's your favourite colour",
+   "got": "name",
+   "fit": 0.051
+  },
+  {
+   "said": "nap time",
+   "heard": "that's kind",
+   "got": "thanks",
+   "fit": -0.031
+  },
+  {
+   "said": "call me leo",
+   "heard": "tell me a",
+   "got": "tell_joke",
+   "fit": -0.038
+  }
+ ],
+ "minutes": 15.7
+}

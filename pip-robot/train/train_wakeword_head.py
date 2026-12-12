@@ -47,6 +47,22 @@ def squeeze(a, limit=1.4):
     return a
 
 
+def voice_change(a, f):
+    """play a clip f times faster: higher and quicker for f > 1, lower and slower for f < 1, as if a
+    smaller or bigger speaker said it (shifts the pitch and the formants together)"""
+    n = int(len(a) / f)
+    return np.interp(np.arange(n) * f, np.arange(len(a)), a).astype(np.float32)
+
+
+def augment(clips, rng, lo=0.86, hi=1.16):
+    """each clip once more with a changed voice (never close to the original speed)"""
+    out = list(clips)
+    for a in clips:
+        f = rng.uniform(lo, 0.96) if rng.random() < 0.5 else rng.uniform(1.04, hi)
+        out.append(voice_change(a, f))
+    return out
+
+
 def place_end(a, rng, end_gap):
     """put clip a so it ends end_gap seconds before the window ends"""
     off = WIN - int(end_gap * RATE) - len(a)
@@ -151,6 +167,10 @@ def main():
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--epochs", type=int, default=40)
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--augment", action="store_true", help="add a changed-voice copy of every training clip")
+    ap.add_argument("--pos", type=int, default=600, help="'hey PIP' clips from training voices")
+    ap.add_argument("--neg", type=int, default=1200, help="other clips from training voices")
+    ap.add_argument("--out", default=os.path.join(C.MODELS, "wakeword_head.npz"))
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
     torch.manual_seed(0)
@@ -158,8 +178,8 @@ def main():
     t0 = time.time()
     q = 0.25 if args.quick else 1.0
     feat = WW.SpeechFeatures(threads=args.threads)
-    pos_tr = make_clips(POSITIVE, int(600 * q), "train", rng)
-    neg_tr = make_clips(CONFUSABLE + SENTENCES, int(1200 * q), "train", rng)
+    pos_tr = make_clips(POSITIVE, int(args.pos * q), "train", rng)
+    neg_tr = make_clips(CONFUSABLE + SENTENCES, int(args.neg * q), "train", rng)
     babble = make_clips(SENTENCES, int(120 * q), "train", rng)
     pos_te = make_clips(POSITIVE, int(160 * q), "test", rng)
     neg_te = make_clips(CONFUSABLE + SENTENCES, int(320 * q), "test", rng)
@@ -167,7 +187,11 @@ def main():
           f"({time.time() - t0:.0f}s)", flush=True)
     # hold out a fifth of the training clips (by clip) to set the alarm level
     nv_p, nv_n = len(pos_tr) // 5, len(neg_tr) // 5
-    a_tr, y_tr = make_windows(pos_tr[nv_p:], neg_tr[nv_n:], babble, rng)
+    fit_p, fit_n = pos_tr[nv_p:], neg_tr[nv_n:]
+    if args.augment:                       # only the clips it learns from, never the check clips
+        fit_p, fit_n = augment(fit_p, rng), augment(fit_n, rng)
+    a_tr, y_tr = make_windows(fit_p, fit_n, babble, rng, k_pos=4 if args.augment else 8,
+                              k_neg=2 if args.augment else 4)
     a_va, y_va = make_windows(pos_tr[:nv_p], neg_tr[:nv_n], babble, rng, k_pos=4, k_neg=4, n_noise=400)
     a_te, y_te = make_windows(pos_te, neg_te, babble, rng, k_pos=4, k_neg=4, n_noise=400)
     X_tr, X_va, X_te = embed_all(feat, a_tr), embed_all(feat, a_va), embed_all(feat, a_te)
@@ -229,7 +253,7 @@ def main():
     win_test = dict(caught=round(float((pt[y_te == 1] >= thr).mean()), 3),
                     false_windows=round(float((pt[y_te == 0] >= thr).mean()), 4))
     print("windows at the chosen level: check", win_check, "unseen voices", win_test, flush=True)
-    path = os.path.join(C.MODELS, "wakeword_head.npz")
+    path = args.out
     sd = {k: v.detach().numpy() for k, v in net.state_dict().items()}
     save = dict(mean=mean.astype(np.float32), std=std.astype(np.float32),
                 w1=sd["l1.weight"].T.copy(), b1=sd["l1.bias"], w2=sd["l2.weight"].T.copy(), b2=sd["l2.bias"],
@@ -300,6 +324,7 @@ def main():
                 trained_by="train/train_wakeword_head.py on synthetic voices in simulated rooms",
                 features="openWakeWord v0.5.1 melspectrogram.onnx + embedding_model.onnx",
                 train_clips=dict(wake=len(pos_tr), other=len(neg_tr)), windows=len(X_tr),
+                voice_change_copies=bool(args.augment),
                 windows_check=win_check, windows_unseen_voices=win_test,
                 own_voice_templates=stream_tpl, template_threshold=round(tpl.threshold, 4),
                 template_loose=round(loose, 4), template_head_assist=round(assist, 3),

@@ -41,9 +41,9 @@ def recording(split, seed, minutes):
     return TH.make_stream(pos, neg, rng, minutes)
 
 
-def run(rule, audio, marks, features):
+def run(rule, audio, marks, features, head_path=None):
     use = ("head", "kws") if rule["kws"] else ("head",)
-    w = WW.WakeWord(use=use, features=features)
+    w = WW.WakeWord(use=use, features=features, **({"head_path": head_path} if head_path else {}))
     features.reset()
     w.head.threshold, w.head.need = rule["threshold"], rule["need"]
     if rule["kws"]:
@@ -68,6 +68,7 @@ def run(rule, audio, marks, features):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=10.0)
+    ap.add_argument("--head", default=os.path.join(C.MODELS, "wakeword_head.npz"))
     args = ap.parse_args()
     t0 = time.time()
     features = WW.SpeechFeatures()
@@ -76,14 +77,14 @@ def main():
     print(f"recordings ready ({time.time() - t0:.0f}s)", flush=True)
     res = {}
     for name, rule in RULES.items():
-        res[name] = {k: run(rule, a, m, features) for k, (a, m) in recs.items()}
+        res[name] = {k: run(rule, a, m, features, args.head) for k, (a, m) in recs.items()}
         print(name, json.dumps(res[name]), f"({time.time() - t0:.0f}s)", flush=True)
 
     def merit(r):       # chosen on the check recording only
         c = r["check (training voices)"]
         return c["caught"] - 0.02 * max(0.0, c["false_per_hour"] - 2) - 0.002 * c["false_per_hour"]
     best = max(res, key=lambda k: merit(res[k]))
-    path = os.path.join(C.MODELS, "wakeword_head.json")
+    path = os.path.splitext(args.head)[0] + ".json"
     meta = json.load(open(path))
     rule = {k: v for k, v in RULES[best].items() if k != "kws"}
     meta["stream_rule"] = dict(rule, name=best, chosen_on="check recording; unseen voices are the test")
