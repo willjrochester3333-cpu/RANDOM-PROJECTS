@@ -20,6 +20,7 @@ import argparse
 import json
 import math
 import os
+import random
 import sys
 import time
 import traceback
@@ -90,6 +91,8 @@ def command(seed, pads):
     text, want = COMMANDS[seed % len(COMMANDS)]
     r, b = make(seed, ears=True)
     run(r, b, 3.0, log=pads)
+    # like a person would, wait for PIP to finish what it is saying (it doesn't listen meanwhile)
+    run(r, b, 8.0, log=pads, until=lambda: not b.voice.busy(0.5))
     x0, y0, h0 = r.pose2d()
     t_say = r.t + 0.5
     n = r.say_to_pip("hey pip", at=t_say, loudness=rng.uniform(0.2, 0.5))
@@ -195,6 +198,7 @@ def main():
         for i in range(n):
             seed = args.seed + 17 * i + zlib.crc32(name.encode()) % 7      # the same rooms every time
             t1 = time.time()
+            random.seed(seed)                            # the brain's own dice too: runs repeat exactly
             try:
                 res = fn(seed, pads)
             except Exception as e:                       # a crash is a failure, with the reason

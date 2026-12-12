@@ -27,6 +27,7 @@ from .policy import PolicyWalker, POLICY_FILE
 from .poses import BODY_POSES, GESTURES, REST_UPPER, Clip
 
 MAX_VX, MAX_WZ = 0.06, 0.4
+HEAD_UP_MAX, HEAD_DOWN_MAX, HEAD_YAW_MAX = 45.0, 60.0, 80.0    # deg: head + neck together
 POSES_FILE = os.path.join(C.MODELS, "poses.json")
 
 
@@ -102,6 +103,12 @@ class Motion:
 
     def busy(self):
         return self.clip is not None
+
+    def cancel_gesture(self):
+        """stop the gesture where it is: the head stays pointing the same way, then look_at takes over"""
+        if self.clip is not None:
+            self.look = list(self.head_direction())
+            self.clip, self.clip_name = None, None
 
     def look_at(self, yaw, pitch=0.0):
         """turn the head towards (yaw degrees right of the body, pitch degrees up); None to look ahead"""
@@ -225,6 +232,11 @@ class Motion:
             upper["head_pitch"] = upper.get("head_pitch", 0.0) - self.look[1]
         if self.jaw > 0.02:
             upper["jaw"] = max(upper.get("jaw", 0.0), 22.0 * self.jaw)
+        # however gestures and looking add up, keep the head where it can't tip PIP over
+        tip = upper.get("head_pitch", 0.0) + upper.get("neck_pitch", 0.0)       # + = down
+        if self.mode not in ("falling", "fallen") and not -HEAD_UP_MAX <= tip <= HEAD_DOWN_MAX:
+            upper["head_pitch"] = upper.get("head_pitch", 0.0) + (min(HEAD_DOWN_MAX, max(-HEAD_UP_MAX, tip)) - tip)
+        upper["head_yaw"] = max(-HEAD_YAW_MAX, min(HEAD_YAW_MAX, upper.get("head_yaw", 0.0)))
         self.upper = upper
         self._move_pose(base, legs, upper)
         return self.mode

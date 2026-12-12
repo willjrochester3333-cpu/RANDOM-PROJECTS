@@ -1,0 +1,87 @@
+{
+ "models": "A: pair, nominal; A+cal: pair, calibrated; B: triple, calibrated; C: fusion",
+ "tested_by": "train/test_depth.py in simulated rooms with crooked laser mounts",
+ "robots": 4,
+ "shots_per_motion": 240,
+ "results": {
+  "still": {
+   "A": {
+    "readings": 0.675,
+    "readings_under_1m": 0.757,
+    "median_error_pct": 30.1,
+    "p90_error_pct": 49.9,
+    "wrong_by_20pct": 0.852
+   },
+   "A+cal": {
+    "readings": 0.733,
+    "readings_under_1m": 0.799,
+    "median_error_pct": 1.3,
+    "p90_error_pct": 4.7,
+    "wrong_by_20pct": 0.023
+   },
+   "B": {
+    "readings": 0.783,
+    "readings_under_1m": 0.834,
+    "median_error_pct": 1.2,
+    "p90_error_pct": 4.9,
+    "wrong_by_20pct": 0.016
+   }
+  },
+  "turning slowly": {
+   "A": {
+    "readings": 0.5,
+    "readings_under_1m": 0.542,
+    "median_error_pct": 30.4,
+    "p90_error_pct": 53.3,
+    "wrong_by_20pct": 0.833
+   },
+   "A+cal": {
+    "readings": 0.546,
+    "readings_under_1m": 0.6,
+    "median_error_pct": 1.0,
+    "p90_error_pct": 5.8,
+    "wrong_by_20pct": 0.038
+   },
+   "B": {
+    "readings": 0.713,
+    "readings_under_1m": 0.794,
+    "median_error_pct": 1.0,
+    "p90_error_pct": 5.5,
+    "wrong_by_20pct": 0.018
+   }
+  },
+  "walking": {
+   "A": {
+    "readings": 0.421,
+    "readings_under_1m": 0.465,
+    "median_error_pct": 30.1,
+    "p90_error_pct": 66.6,
+    "wrong_by_20pct": 0.832
+   },
+   "A+cal": {
+    "readings": 0.467,
+    "readings_under_1m": 0.541,
+    "median_error_pct": 1.4,
+    "p90_error_pct": 37.6,
+    "wrong_by_20pct": 0.125
+   },
+   "B": {
+    "readings": 0.6,
+    "readings_under_1m": 0.643,
+    "median_error_pct": 1.3,
+    "p90_error_pct": 7.0,
+    "wrong_by_20pct": 0.069
+   }
+  },
+  "obstacle_25cm_sonar": {
+   "caught": 1.0,
+   "false": 0.0,
+   "cases": 18
+  },
+  "obstacle_25cm_fused": {
+   "caught": 1.0,
+   "false": 0.0,
+   "cases": 18
+  }
+ }
+}

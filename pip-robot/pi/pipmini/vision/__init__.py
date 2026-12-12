@@ -28,14 +28,24 @@ class People:
     track soon after someone was in view is taken to be the same person (PIP has no face
     recognition), so PIP doesn't greet the same friend again and again."""
 
-    def __init__(self, same_s=45.0):
-        self.same_s = same_s
+    def __init__(self, same_s=45.0, same_place_deg=15.0):
+        self.same_s, self.same_place = same_s, same_place_deg
         self.track_to = {}            # face track id -> person id
         self.last_seen = {}           # person id -> time
+        self.last_body = {}           # person id -> (degrees right, up of the body) when last seen
         self.next = 1
 
-    def who(self, track_id, now):
+    def who(self, track_id, now, body=None):
         pid = self.track_to.get(track_id)
+        if pid is None and body is not None:
+            # a second track in nearly the same direction moments later is the same face (the
+            # head moved and the first track lost it), not a new friend
+            near = [(math.hypot(b[0] - body[0], b[1] - body[1]), p) for p, b in self.last_body.items()
+                    if now - self.last_seen[p] < 2.0]
+            near = [x for x in near if x[0] < self.same_place]
+            if near:
+                pid = min(near)[1]
+                self.track_to[track_id] = pid
         if pid is None:
             in_view = set(self.track_to[t] for t in self.track_to if t != track_id and
                           now - self.last_seen.get(self.track_to[t], -1e9) < 0.5)
@@ -46,6 +56,8 @@ class People:
                 pid, self.next = self.next, self.next + 1
             self.track_to[track_id] = pid
         self.last_seen[pid] = now
+        if body is not None:
+            self.last_body[pid] = tuple(body)
         return pid
 
 
@@ -115,7 +127,9 @@ class Vision:
                                gain=meta.get("AnalogueGain"), steady=steady)
         self.timing["scene"] = time.perf_counter() - t0
         # 0.1 at the dark line (models/scene.json / calibration), 1.0 at 1.4 log units brighter
-        w.light = float(np.clip((sc["light_level"] - self.scene.light.dark_level) / 1.5 + 0.1, 0, 1))
+        # the room's light over the last few seconds, not this picture: a glance at a dark corner
+        # or up at an unlit ceiling is not bedtime
+        w.light = float(np.clip((sc["room_level"] - self.scene.light.dark_level) / 1.5 + 0.1, 0, 1))
         w.motion = sc["motion"].get("share", 0.0) if sc["motion"].get("moving") else 0.0
         for ev in sc["events"]:
             self.events.append({"lights_off": "dark", "dark": "dark", "lights_on": "light",
@@ -130,12 +144,16 @@ class Vision:
             faces = []
             for t in tracks:
                 right, up = tr.bearing(t)
-                pid = self.people.who(t.id, now)
-                faces.append(Face(person=pid, yaw=right, pitch=up, size=t.size / tr.w, name=w.names.get(pid, "")))
+                pid = self.people.who(t.id, now, body=t.body)
+                faces.append(Face(person=pid, yaw=right, pitch=up, size=t.size / tr.w, name=w.names.get(pid, ""),
+                                  body_yaw=t.body[0], body_pitch=t.body[1]))
             if faces:
                 w.last_face_t = now
             w.faces = faces
-        if now - self.t_item >= self.ITEM_EVERY:
+            w.glimpse = None if faces else tr.glimpse(now)
+        # more often while looking down at the floor, where the toys are
+        item_every = self.ITEM_EVERY * (0.6 if self.motion is not None and self.motion.head_direction()[1] < -10 else 1.0)
+        if now - self.t_item >= item_every:
             self.t_item = now
             t0 = time.perf_counter()
             self._items(img, now)
@@ -166,10 +184,12 @@ class Vision:
     def _confirm(self, things, now, tol=7.0, keep_s=1.6):
         """only report what was seen twice in a row near the same place (one odd frame is not a toy);
         bearings are taken from the body, so a head turn between looks doesn't matter"""
-        hy = self.motion.head_direction()[0] if self.motion is not None else self.world.head_yaw
+        hy, hp = self.motion.head_direction() if self.motion is not None else (self.world.head_yaw,
+                                                                               self.world.head_pitch)
         kept = []
         for t in things:
             by = hy + t.yaw
+            t.body_yaw, t.body_pitch = by, hp + t.pitch
             match = None
             for c in self.candidates:
                 if c["label"] == t.label and abs(c["by"] - by) < tol and abs(c["pitch"] - t.pitch) < tol:

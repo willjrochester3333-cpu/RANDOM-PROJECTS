@@ -31,10 +31,15 @@ GESTURES = {
     "wave":       [(0.3, {"arm.L": 140})] + [(0.2, {"arm.L": 110}), (0.2, {"arm.L": 145})] * 3 + [(0.4, {"arm.L": 0})],
     "nod":        [(0.2, {"head_pitch": 15}), (0.2, {"head_pitch": -5})] * 2 + [(0.2, {"head_pitch": 0})],
     "shake":      [(0.18, {"head_yaw": 25}), (0.18, {"head_yaw": -25})] * 2 + [(0.2, {"head_yaw": 0})],
-    # head_pitch and neck_pitch below 0 look up: grown-ups' faces are 30 degrees up from PIP's eye
-    "look_around": [(0.6, {"head_yaw": 45}), (0.6, {"head_yaw": 45, "head_pitch": -25, "neck_pitch": -8}),
-                    (1.8, {"head_yaw": -45, "head_pitch": -25, "neck_pitch": -8}),
-                    (0.6, {"head_yaw": -45, "head_pitch": 5, "neck_pitch": 0}), (0.6, {"head_yaw": 0, "head_pitch": 0})],
+    # a slow scan high then low.  head_pitch and neck_pitch below 0 look up: grown-ups' faces are
+    # 30-40 degrees up from PIP's eye; toys on the floor half a metre away are 20-40 degrees down,
+    # below the camera's view when PIP looks straight ahead.  Slow enough for the detectors to
+    # see each thing in two or three pictures as the head sweeps past.
+    "look_around": [(0.6, {"head_yaw": 45}), (0.5, {"head_yaw": 45, "head_pitch": -25, "neck_pitch": -8}),
+                    (2.4, {"head_yaw": -45, "head_pitch": -25, "neck_pitch": -8}),
+                    (0.6, {"head_yaw": -45, "head_pitch": 22, "neck_pitch": 6}),
+                    (2.6, {"head_yaw": 45, "head_pitch": 22, "neck_pitch": 6}),
+                    (0.7, {"head_yaw": 0, "head_pitch": 0, "neck_pitch": 0})],
     "look_up":    [(0.5, {"head_pitch": -28, "neck_pitch": -10}), (1.2, {"head_pitch": -28, "neck_pitch": -10}),
                    (0.5, {"head_pitch": 0, "neck_pitch": 0})],
     "talk":       [(0.1, {"jaw": 18}), (0.1, {"jaw": 4})] * 3 + [(0.1, {"jaw": 0})],

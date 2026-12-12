@@ -1,6 +1,10 @@
 """
 train_walk_ppo.py - teach walking model B (pi/pipmini/motion/policy.py) by reinforcement learning.
 
+Run 1 lesson: rewarding only a close speed match taught the network to stand still (safe, and
+walking slowly earned nothing), so the reward also pays for progress towards the commanded
+speed and turn (test_walk.py checks both staying up and speed).
+
 The robot learns by doing, like NVIDIA Isaac Lab, but on a CPU: 128 simulated PIPs (each with
 different masses, servos, floor grip, horn errors and delays) try to follow random commands
 (stand, march, walk at 0-6 cm/s, turn).  Every 20 ms each one's network adds corrections to
@@ -120,8 +124,16 @@ class WalkEnv:
         up = self.w.upright()
         tilt = np.degrees(np.arccos(np.clip(up, -1, 1)))
         use = self.w.torque_use()[:, C.LEG_INDEX]
-        r = (1.0 * np.exp(-((f - self.vx) / 0.015) ** 2)
-             + 0.5 * np.exp(-((w - self.wz) / 0.2) ** 2)
+        # speed: a narrow bonus for matching it, plus pay for progress (the first run's narrow
+        # bonus alone gave nothing for walking slowly, so the network learned to stand still)
+        fwd = self.vx > 0.005
+        progress = np.where(fwd, np.clip(f / np.maximum(self.vx, 1e-3), -0.5, 1.2), 0.0)
+        turning = np.abs(self.wz) > 0.05
+        turn_progress = np.where(turning, np.clip(w / np.where(turning, self.wz, 1.0), -0.5, 1.2), 0.0)
+        r = (1.0 * np.exp(-((f - self.vx) / 0.02) ** 2)
+             + 1.0 * progress
+             + 0.5 * np.exp(-((w - self.wz) / 0.25) ** 2)
+             + 0.6 * turn_progress
              + 0.3 * np.exp(-(l / 0.015) ** 2)
              + 0.5 * np.exp(-(tilt / 8.0) ** 2)
              + 0.3

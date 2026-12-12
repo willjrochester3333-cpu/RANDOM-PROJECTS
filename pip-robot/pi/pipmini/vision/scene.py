@@ -176,4 +176,5 @@ class Scene:
     def update(self, img, self_moving=False, exposure_us=None, gain=None, steady=None):
         ev = self.light.update(img, exposure_us, gain, steady=not self_moving if steady is None else steady)
         m = self.motion.update(img, self_moving=self_moving)
-        return dict(events=ev, motion=m, light_level=round(self.light.level, 2), dark=self.light.state == "dark")
+        return dict(events=ev, motion=m, light_level=round(self.light.level, 2),
+                    room_level=round(self.light.slow_level, 2), dark=self.light.state == "dark")

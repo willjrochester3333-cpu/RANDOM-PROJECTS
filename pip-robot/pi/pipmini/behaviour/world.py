@@ -14,6 +14,8 @@ class Face:
     pitch: float              # degrees up (+)
     size: float               # face width / image width (bigger = nearer)
     name: str = ""
+    body_yaw: float = None    # degrees right of the body (head turn included), from the tracker
+    body_pitch: float = None  # degrees up from the body
 
 
 @dataclass
@@ -23,6 +25,8 @@ class Thing:
     pitch: float
     score: float
     distance: float = None    # metres, from the laser when it was measured
+    body_yaw: float = None    # degrees right of the body when it was seen (head turn included)
+    body_pitch: float = None  # degrees up from the body
 
 
 @dataclass
@@ -53,6 +57,7 @@ class World:
     names: dict = field(default_factory=dict)   # person id -> name
     last_face_t: float = -1e9        # vision's clock: when a face was last in view
     last_face_seen: float = -1e9     # the brain's clock (world.t): the same, for behaviours
+    glimpse: object = None           # (degrees right, up of the body) of a face seen only once, or None
     started: float = field(default_factory=time.monotonic)
 
     def nearest_face(self):

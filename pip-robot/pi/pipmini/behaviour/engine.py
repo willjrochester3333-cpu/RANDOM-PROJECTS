@@ -41,6 +41,7 @@ EMOTION_EVENT_FOR = {"praise": "praise", "scold": "scold", "greeting": "greeting
 
 # what the eye's toy finder calls things (vision/objects.py), and words people use for them
 TOYS = ("ball", "duck", "teddy", "block", "car")
+GLANCE_OK = ("explore", "idle", "seek", "greet")       # behaviours a glimpsed face may interrupt
 SAME_AS = {"mug": "cup", "teddy bear": "teddy", "bear": "teddy", "toy duck": "duck", "rubber duck": "duck",
            "brick": "block", "lego": "block", "mobile": "phone", "drink": "bottle", "football": "ball"}
 
@@ -278,9 +279,11 @@ class Play(Behaviour):
             eng.motion.gesture("bounce")
             self.said = True
         w = eng.world
-        eng.motion.look_at(w.head_yaw + toy.yaw, w.head_pitch + toy.pitch)
-        # step towards it if it is ahead and not too close (turning by where it is from the body)
-        body = w.head_yaw + toy.yaw
+        # where it is from the body (taken when it was seen, so it doesn't drift as the head moves)
+        body = toy.body_yaw if toy.body_yaw is not None else w.head_yaw + toy.yaw
+        up = toy.body_pitch if toy.body_pitch is not None else w.head_pitch + toy.pitch
+        eng.motion.look_at(body, up)
+        # step towards it if it is ahead and not too close
         near = toy.distance is not None and toy.distance < 0.15
         if abs(body) < 15 and not near and w.body in ("stand", "walk"):
             eng.motion.walk(0.03, -0.01 * body)
@@ -333,8 +336,9 @@ class Explore(Behaviour):
 
     def step(self, eng, dt):
         self.t += dt
-        if self.phase == 0 and self.t > 3.0:
+        if self.phase == 0 and self.t > 3.0 and not eng.motion.busy():
             self.phase, self.t = 1, 0.0
+            eng.gaze = (0.0, -15.0)          # walk watching the floor ahead, like a duckling
         if self.phase == 1:
             d = eng.world.sonar
             if d is None or d > 0.3:
@@ -343,6 +347,7 @@ class Explore(Behaviour):
                 eng.motion.walk(0.0, 0.3)
             if self.t > 6.0:
                 eng.motion.stop()
+                eng.gaze = None
                 eng.emotions.set_drive("novelty", eng.emotions.drive["novelty"] + 0.1)
                 return False
         return True
@@ -432,6 +437,8 @@ class Engine:
         self.follow = 0.0
         self.searching = None
         self.sleep_requested = False
+        self.glimpse_until = -1e9
+        self.gaze = None                      # where to look when there is no face (behaviours set it)
         self.log = []
         self.t = 0.0
 
@@ -510,6 +517,7 @@ class Engine:
             if cur is not None and cur.name == "sleep" and best.name != "sleep":
                 self.motion.stand()                 # wake up properly: on its feet again
             self.current = best
+            self.gaze = None
             self.log.append((round(self.t, 2), "behaviour", best.name))
             best.start(self)
         if not self.current.step(self, dt):
@@ -520,9 +528,22 @@ class Engine:
         if self.current is None or self.current.name not in ("play",):
             f = w.nearest_face()
             if f is not None:
-                self.motion.look_at(w.head_yaw + f.yaw * 0.8, w.head_pitch + f.pitch * 0.8)
-            elif not w.faces:
-                self.motion.look_at(None)
+                # aim at where the face is from the body (the tracker's estimate).  Adding the
+                # picture offset to where the head points instead re-adds a stale offset every
+                # tick until the next sighting, and the head overshoots to its stops.
+                if f.body_yaw is not None:
+                    self.motion.look_at(f.body_yaw, f.body_pitch)
+                else:
+                    ly, lp = self.motion.look
+                    self.motion.look_at(ly + f.yaw * 0.5, lp + f.pitch * 0.5)
+            elif w.glimpse is not None and (self.current is None or self.current.name in GLANCE_OK):
+                # a face flashed past while the head was turning: stop and look properly
+                if self.motion.clip_name in ("look_around", "look_up", "idle_sway"):
+                    self.motion.cancel_gesture()
+                self.motion.look_at(*w.glimpse)
+                self.glimpse_until = self.t + 1.5
+            elif not w.faces and self.t > self.glimpse_until:
+                self.motion.look_at(*self.gaze) if self.gaze else self.motion.look_at(None)
         if self.searching is not None:
             thing, left = self.searching
             left -= dt

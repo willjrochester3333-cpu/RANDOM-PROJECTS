@@ -135,8 +135,9 @@ class FaceTracker:
             best, bj = None, -1
             for j in unmatched:
                 b, (by, bp), ang = dets[j]
+                # within two face widths (8 deg at least): the head's own movement blurs bearings
                 d = math.hypot(by - t.body[0], bp - t.body[1]) / max(ang, t.ang, 4.0)
-                if d < 1.2 and (best is None or d < best):
+                if d < 2.0 and (best is None or d < best):
                     best, bj = d, j
             if bj >= 0:
                 b, bb, ang = dets[bj]
@@ -157,6 +158,13 @@ class FaceTracker:
     def confirmed(self, now=None):
         now = time.time() if now is None else now
         return [t for t in self.tracks if t.hits >= self.confirm and now - t.last <= self.forget_s]
+
+    def glimpse(self, now=None, within=0.6):
+        """a face seen once but not yet confirmed (it flashed past while the head was turning):
+        its direction from the body (degrees right, up), or None.  PIP looks there to check."""
+        now = time.time() if now is None else now
+        fresh = [t for t in self.tracks if t.hits < self.confirm and now - t.last <= within]
+        return max(fresh, key=lambda t: t.last).body if fresh else None
 
     def primary(self, now=None):
         """the face to look at: big, central and long-seen wins"""
@@ -227,7 +235,14 @@ class Faces:
         self.tracker.w, self.tracker.h = w, h
         self.tracker.f = C.CAMERA_FOCAL_PX * w / C.CAMERA_SIZE[0]
         boxes = self.finder.find(img) if self.finder else []
-        if not boxes and self.far is not None and now - self.last_far >= self.far_every:
+        # look harder (every frame) just after a glimpse, and more often when looking up, where
+        # grown-ups' faces are: far away, small and often dimly lit against the ceiling light
+        every = self.far_every
+        if self.tracker.glimpse(now, within=1.5) is not None:
+            every = 0.0
+        elif head[1] > 15.0:
+            every = 0.3
+        if not boxes and self.far is not None and now - self.last_far >= every:
             self.last_far = now
             boxes = self.far.find(img)
             self.far_finds += bool(boxes)
