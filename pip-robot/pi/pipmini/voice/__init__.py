@@ -147,11 +147,27 @@ class Ears:
 
     def _work(self):
         while True:
-            audio, t = self.jobs.get()
+            job = self.jobs.get()
+            if job is None:                  # close(): finish
+                return
+            audio, t = job
             try:
                 self._understand(audio, t)
             except Exception as e:           # a bad recognition must not stop PIP listening
                 self.log.append((round(t, 2), "error", repr(e)))
+
+    def close(self, timeout=3.0):
+        """stop the speech worker (after the job it is on), so nothing is mid-decode when PIP exits"""
+        worker = getattr(self, "worker", None)
+        if worker is None or not worker.is_alive():
+            return
+        while True:                          # drop waiting jobs, then the "finish" mark
+            try:
+                self.jobs.get_nowait()
+            except queue.Empty:
+                break
+        self.jobs.put(None)
+        worker.join(timeout)
 
     def run_forever(self, stop):
         self.worker = threading.Thread(target=self._work, daemon=True, name="asr")

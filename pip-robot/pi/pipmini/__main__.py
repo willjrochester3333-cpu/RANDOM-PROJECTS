@@ -1,6 +1,7 @@
 """python3 -m pipmini [--seconds N] [--no-vision] [--no-ears] [--voice espeak|piper|chirps]
                    [--asr auto|sphinx|vosk|whisper] [--walk auto|A|B]"""
 import argparse
+import signal
 
 from .brain import Brain
 from .hw import open_robot
@@ -25,6 +26,8 @@ def main():
         print(f"  {part}: not found ({why}) - carrying on without it")
     brain = Brain(robot, use_vision=not a.no_vision, use_ears=not a.no_ears, voice_engine=a.voice, asr=a.asr,
                   motion_model=a.walk)
+    # "sudo systemctl stop pip" sends SIGTERM: stop the same way as Ctrl+C (servos go limp)
+    signal.signal(signal.SIGTERM, lambda *_: brain.stop_flag.set())
     print("PIP is awake.  Ctrl+C to stop.")
     try:
         brain.run(a.seconds)

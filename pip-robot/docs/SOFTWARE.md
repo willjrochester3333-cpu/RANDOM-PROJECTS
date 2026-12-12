@@ -21,7 +21,7 @@ what to check first.
 | Trained models | [`pi/models/`](../pi/models/): each has a `.json` model card with its test results |
 | Installer | [`pi/install.sh`](../pi/install.sh) |
 | Set-up tools | [`pi/pipmini/tools/`](../pi/pipmini/tools/) |
-| Tests on any computer | [`pi/tests/`](../pi/tests/): 75 checks on stand-in parts (4 are skipped on purpose: the backup keyword rules only cover body commands) |
+| Tests on any computer | [`pi/tests/`](../pi/tests/): 76 checks on stand-in parts (4 are skipped on purpose: the backup keyword rules only cover body commands) |
 | Simulators and trainers | [`train/`](../train/): run these on a PC, not the Pi |
 
 ## 1. What PIP does
@@ -75,14 +75,15 @@ sudo apt install -y git
 ```
 
 ```bash
-git clone -b claude/funny-tesla-vlfkab https://github.com/willjrochester3333-cpu/RANDOM-PROJECTS.git
+git clone --depth 1 -b claude/funny-tesla-vlfkab https://github.com/willjrochester3333-cpu/RANDOM-PROJECTS.git
 ```
 
 ```bash
 cd RANDOM-PROJECTS/pip-robot/pi && bash install.sh
 ```
 
-The install takes about 10 minutes.  It:
+(`--depth 1` fetches just the latest files, about 60 MB, not the whole history.)  The install
+takes about 10 minutes.  It:
 - installs the system packages;
 - turns on I²C and SPI;
 - makes a Python environment in `~/pip-venv`;

@@ -209,3 +209,19 @@ def test_one_stray_echo_does_not_stop_a_walk():
     b.world.sonar, b.world.sonar_steady = 0.1, 1.2               # one short reading after a long one
     run(b, clock, 0.3)
     assert b.engine.current.name == "command" and b.motion.vx > 0
+
+
+def test_run_stops_its_threads_then_relaxes_the_servos():
+    # a thread still inside a model when Python exits can abort it (seen on Python 3.11), and
+    # the motion thread must not move the servos again once they are relaxed
+    import threading
+    import time
+    r = MockRobot()
+    b = Brain(r, use_vision=False, use_ears=False, voice_engine="chirps", motion_model="A")
+    b.run(0.6)
+    assert r.servos.relaxed
+    alive = [t.name for t in threading.enumerate() if t.name in ("motion", "vision", "ears", "asr", "voice")]
+    assert alive == []
+    n = len(r.servos.history)
+    time.sleep(0.1)
+    assert len(r.servos.history) == n

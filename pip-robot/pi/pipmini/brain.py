@@ -155,7 +155,16 @@ class Brain:
         except KeyboardInterrupt:
             pass
         finally:
+            # stop every thread before Python exits: one still inside a model (onnxruntime) when the
+            # interpreter shuts down can abort it, and the motion thread must not move the servos
+            # again after they are relaxed
             stop.set()
+            for th in threads:
+                th.join(timeout=3.0)
+            if self.ears is not None and hasattr(self.ears, "close"):
+                self.ears.close()
+            if hasattr(self.voice, "stop"):
+                self.voice.stop()
             self.robot.leds.show([])
             self.robot.servos.relax()
 

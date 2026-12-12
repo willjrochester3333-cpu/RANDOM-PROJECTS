@@ -266,9 +266,25 @@ class Voice:
             self.speaking = False
             self.last_end = self.clock()
 
+    def stop(self, timeout=3.0):
+        """finish the sentence being said, drop the rest and end the thread"""
+        th = self.thread
+        if th is None or not th.is_alive():
+            return
+        while True:
+            try:
+                self.q.get_nowait()
+            except queue.Empty:
+                break
+        self.q.put(None)
+        th.join(timeout)
+
     def _run(self):
         while True:
-            text, style = self.q.get()
+            job = self.q.get()
+            if job is None:                  # stop()
+                return
+            text, style = job
             try:
                 self._speak_one(text, style)
             except Exception:
