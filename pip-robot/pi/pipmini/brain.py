@@ -27,7 +27,7 @@ from .motion.controller import Motion, run_forever as motion_forever
 
 class Brain:
     def __init__(self, robot, clock=None, use_vision=True, use_ears=True, voice_engine="auto", motion_model="auto",
-                 chat=None):
+                 chat=None, asr="auto"):
         self.robot = robot
         self.clock = clock or time.monotonic
         self.world = World()
@@ -46,8 +46,9 @@ class Brain:
         self.ears = None
         if use_ears:
             from .voice import Ears
+            from .voice.asr import make_asr
             self.ears = Ears(robot.mic, on_heard=self.heard_q.append, on_event=self.ear_events.append,
-                             voice=self.voice)
+                             voice=self.voice, asr=make_asr(asr) if asr != "auto" else None)
         self.known_faces = {}             # track id -> first seen
         self.face_gone_at = None
         self.loud_until = 0.0

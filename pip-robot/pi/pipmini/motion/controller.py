@@ -28,6 +28,11 @@ from .poses import BODY_POSES, GESTURES, REST_UPPER, Clip
 
 MAX_VX, MAX_WZ = 0.06, 0.4
 HEAD_UP_MAX, HEAD_DOWN_MAX, HEAD_YAW_MAX = 45.0, 60.0, 80.0    # deg: head + neck together
+# while stepping, arm and head-nod gestures are played half as big: on the walking test
+# (train/test_walk.py, model A, widest build variation) that took the share of PIPs still up
+# after 10 s of walking with gestures from 34% to 61%.  Head turns (looking about) stay full size.
+GENTLE_WHILE_WALKING = 0.5
+GENTLE_JOINTS = ("neck_pitch", "head_pitch", "arm.L", "arm.R")
 POSES_FILE = os.path.join(C.MODELS, "poses.json")
 
 
@@ -224,7 +229,12 @@ class Motion:
         upper.update({k: v for k, v in base.items() if k in upper})
         if self.clip is not None:
             self.clip_t += dt
-            upper.update(self.clip.at(self.clip_t))
+            pose = self.clip.at(self.clip_t)
+            if walking:
+                k = GENTLE_WHILE_WALKING
+                pose = {j: (REST_UPPER.get(j, 0.0) + k * (v - REST_UPPER.get(j, 0.0)) if j in GENTLE_JOINTS else v)
+                        for j, v in pose.items()}
+            upper.update(pose)
             if self.clip_t >= self.clip.duration:
                 self.clip, self.clip_name = None, None
         if self.look_goal is not None or abs(self.look[0]) > 0.5 or abs(self.look[1]) > 0.5:

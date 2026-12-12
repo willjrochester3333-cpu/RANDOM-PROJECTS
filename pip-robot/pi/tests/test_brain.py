@@ -73,3 +73,42 @@ def test_stays_cheerful_while_scolded():
         hear(b, "bad robot", "scold")
         run(b, clock, 1.0)
     assert b.emotions.pad()[0] >= 0.25
+
+
+def test_a_probable_mishearing_is_asked_again_not_acted_on():
+    b, clock = make()
+    run(b, clock, 0.5)
+    b.heard_q.append(Heard(text="walk forward", intent="walk_forward", slots={}, confidence=1.0, t=b.t,
+                           fit=-0.5, sure=False))
+    run(b, clock, 1.0)
+    said = [x[2] for x in b.trace if x[1] == "say"]
+    assert b.motion.mode != "walk" and b.motion.vx == 0.0
+    assert any("again" in s.lower() or "catch" in s.lower() for s in said)
+
+
+def test_play_turns_to_a_toy_then_walks_up_to_it():
+    from pipmini.behaviour.world import Thing
+    b, clock = make()
+    run(b, clock, 0.5)
+    toy = Thing(label="ball", yaw=0.0, pitch=-10.0, score=0.8, distance=0.5, body_yaw=40.0, body_pitch=-30.0)
+    b.world.things = [toy]
+    run(b, clock, 0.5)
+    assert b.engine.current.name == "play" and b.motion.wz < 0          # turns right, towards it
+    toy.body_yaw = 3.0
+    run(b, clock, 0.5)
+    assert b.motion.vx > 0                                                # then walks to it
+    toy.distance = 0.1
+    run(b, clock, 0.5)
+    assert b.motion.vx == 0                                               # and stops beside it
+
+
+def test_a_toy_that_is_never_seen_again_is_given_up_and_ignored():
+    from pipmini.behaviour.world import Thing
+    b, clock = make()
+    run(b, clock, 0.5)
+    ghost = Thing(label="block", yaw=0.0, pitch=-10.0, score=0.6, distance=0.6, body_yaw=0.0, body_pitch=-25.0)
+    ghost.age = 0.8                                                       # only glimpsed, not seen again
+    b.world.things = [ghost]
+    run(b, clock, 6.0)
+    assert b.engine.current is None or b.engine.current.name != "play"
+    assert b.engine.toy() is None                                         # that spot is ignored for a while

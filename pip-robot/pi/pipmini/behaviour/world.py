@@ -37,6 +37,8 @@ class Heard:
     slots: dict
     confidence: float
     t: float
+    fit: float = None         # how well the words fit the sound (PocketSphinx check), None if unknown
+    sure: bool = True         # False: probably misheard, ask again rather than act on it
 
 
 @dataclass

@@ -50,3 +50,23 @@ folder do not come from Microduck:
 - the simulation, docs, helper scripts and the viewer page's code, which only describe PIP.
 
 The viewer page loads [three.js](https://threejs.org/) r147 (MIT License) from the jsDelivr CDN.
+
+## The software and what it uses
+
+PIP's own software (`pi/`, `train/`) and the models it trained (`pi/models/`) are part of this
+project.  It uses these, each under its own licence; none of their files are kept in this
+repository except where noted:
+
+| What | Used for | Licence |
+|---|---|---|
+| [openWakeWord](https://github.com/dscripka/openWakeWord) speech-feature models (`melspectrogram.onnx`, `embedding_model.onnx`) | hearing "hey PIP" | code Apache-2.0; the pre-trained models **CC BY-NC-SA 4.0**: another reason to keep PIP non-commercial.  The installer downloads them. |
+| [PocketSphinx](https://github.com/cmusphinx/pocketsphinx) and its US English model | speech to words, keyword spotting | BSD-2-Clause |
+| [Vosk](https://alphacephei.com/vosk/) and its small English model | speech to words (optional, downloaded by the installer) | Apache-2.0 |
+| [OpenCV](https://opencv.org/) and its Haar / LBP face finders | faces, pictures | Apache-2.0 (finders: BSD/Intel licence) |
+| [ONNX Runtime](https://onnxruntime.ai/), [NumPy](https://numpy.org/) | running the models | MIT, BSD |
+| [eSpeak NG](https://github.com/espeak-ng/espeak-ng) | PIP's voice (and synthetic voices in training) | GPL-3.0 (run as a separate program) |
+| [Piper](https://github.com/rhasspy/piper) (optional) | a more natural voice | MIT; check the licence of the voice you pick |
+| [MBROLA](https://github.com/numediart/MBROLA) voices, [Flite](https://github.com/festvox/flite) | more synthetic voices, in training only | their own licences (non-commercial for some MBROLA voices) |
+| [MuJoCo](https://mujoco.org/) | the physics simulation, in training only | Apache-2.0 |
+| [PyTorch](https://pytorch.org/), [CMA-ES (`cma`)](https://github.com/CMA-ES/pycma), [scikit-learn](https://scikit-learn.org/) | training only | BSD |
+| [Labeled Faces in the Wild](http://vis-www.cs.umass.edu/lfw/) photos, via [scikit-image](https://scikit-image.org/)'s data | faces pasted into rendered rooms, in simulation only | for research use; not kept in this repository |

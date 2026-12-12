@@ -9,6 +9,7 @@ teach.py - show PIP a thing and tell it what it's called (items model C: things 
 You can also just say "hey PIP, this is my red mug" while holding it up.
 """
 import argparse
+import math
 import time
 
 from ..vision import objects as O
@@ -34,10 +35,22 @@ def main():
         return
     from ..hw.devices import Camera
     cam = Camera()
-    box = (50, 30, 110, 90)                       # the middle of the 160 x 120 view
+
+    def look(img):
+        """(box, kind, features) of the thing in the middle of the view, as the robot does it"""
+        if finder is None:
+            return (50, 30, 110, 90), -1, None
+        dets, feats = finder.detect(img, with_features=True)
+        near = [d for d in dets if math.hypot(d["centre"][0] - 80, d["centre"][1] - 60) < 40]
+        if near:
+            d = min(near, key=lambda d: math.hypot(d["centre"][0] - 80, d["centre"][1] - 60))
+            return d["box"], d["cls"], feats
+        return (50, 30, 110, 90), -1, feats            # the middle of the 160 x 120 view
+
     if a.what:
         img = cam.frame()
-        print(tm.recognise(img, box))
+        box, kind, feats = look(img)
+        print(tm.recognise(img, box, feats, kind=kind))
         return
     if not a.name:
         ap.error("give a name, e.g.  teach 'my red mug'")
@@ -45,8 +58,10 @@ def main():
     for i in range(a.views):
         time.sleep(0.8)
         img = cam.frame()
-        tm.teach(a.name, img, box)
-        print(f"  picture {i + 1}/{a.views}")
+        box, kind, feats = look(img)
+        tm.teach(a.name, img, box, feats, kind=kind)
+        seen = f" (the toy finder thinks it's a {finder.classes[kind]})" if kind >= 0 else ""
+        print(f"  picture {i + 1}/{a.views}{seen}")
     tm.save()
     print("PIP now knows:", ", ".join(tm.known()))
     cam.close()

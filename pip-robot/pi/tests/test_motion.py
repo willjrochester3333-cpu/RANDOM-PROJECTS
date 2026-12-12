@@ -94,3 +94,25 @@ def test_look_at_turns_the_head_the_right_way():
     yaw, pitch = m.head_direction()
     assert abs(yaw - 30.0) < 1.0 and abs(pitch - 10.0) < 1.0
     assert r.servos.angles["head_yaw"] < 0  # the joint turns left for +, so right is -
+
+
+def test_gestures_are_gentler_while_walking():
+    def biggest_arm(walk):
+        r = MockRobot()
+        m = Motion(r, model="A")
+        if walk:
+            m.walk(0.03)
+        ticks(m, 0.5)
+        m.gesture("bounce")
+        ticks(m, 0.3)
+        return max(m.upper["arm.L"], m.upper["arm.R"])
+    still, walking = biggest_arm(False), biggest_arm(True)
+    assert still > 15.0 and abs(walking - 0.5 * still) < 1.0
+
+
+def test_heading_follows_the_gyro():
+    r = MockRobot()
+    m = Motion(r, model="A")
+    r.imu.gyro = np.array([0.0, 0.0, math.radians(30.0)])      # turning left at 30 deg/s
+    ticks(m, 1.0)
+    assert abs(m.heading - 30.0) < 1.5

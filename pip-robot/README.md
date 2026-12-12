@@ -16,7 +16,7 @@ depth and shows its moods.
 |---|---|
 | Size | 302 mm tall, 137 × 138 mm footprint, about 709 g |
 | Motion | 16 × 9 g servos (yours) on one PCA9685 board: 5 in each leg, plus neck, head nod, head turn, jaw and two arms |
-| Brain | your Raspberry Pi 5: wake word, speech recognition, a small language model, vision and voice, all on board |
+| Brain | your Raspberry Pi 5, all on board: wake word, speech, faces and toys, laser depth, walking and balance, and 13 cheerful feelings, each made and tested in simulation ([software](docs/SOFTWARE.md)) |
 | Senses | OV5647 camera + your laser for depth; HC-SR04 ultrasonic; MPU-6050 IMU; microphone |
 | Face and voice | an eye ring lit by your LEDs, an opening jaw, your speaker on a USB sound card |
 | Power | 2S 1000 mAh LiPo in the backpack: about 20 min of walking or 40 min of sitting and talking |
@@ -61,6 +61,7 @@ its feet.
 | Path | What |
 |---|---|
 | [`docs/DESIGN.md`](docs/DESIGN.md) | the design: what you asked for, mechanics, electronics, software, depth, physics results, build plan |
+| [`docs/SOFTWARE.md`](docs/SOFTWARE.md) | the software: install, first-time set-up, every model and how well it did in simulation |
 | [`docs/WIRING.md`](docs/WIRING.md) | power, servo channels and horn angles, sensors, the Pi pin map: every connection without solder |
 | [`docs/BOM.md`](docs/BOM.md) / [`BOM.csv`](docs/BOM.csv) | every part with its UK price, link, place in the robot and how it connects |
 | [`blender/build_pip.py`](blender/build_pip.py) | builds the rigged robot in Blender at true scale (one bone per servo) and checks that everything fits |
@@ -68,12 +69,28 @@ its feet.
 | [`blender/render_pip.py`](blender/render_pip.py) | makes the images in `renders/` (the get-up strip comes from `sim/replay_getup.py`) |
 | [`blender/check_clearance.py`](blender/check_clearance.py) | measures how far each joint can move before parts collide |
 | [`sim/`](sim/) | MuJoCo physics checks: holding torques, hopping, flips and the forward roll (2-D); falls and getting up (3-D, all 16 joints) |
-| [`pi/`](pi/) | code for the robot's Raspberry Pi: a test for the eye LED strip |
+| [`pi/`](pi/) | the robot's software (`pipmini`), its trained models (`pi/models/`, each with a test card), set-up tools, tests and the installer; also the eye LED strip test |
+| [`train/`](train/) | the simulators, trainers and tests that made the models (physics, rendered rooms, synthetic voices, the whole brain) |
 | [`viewer/`](viewer/) | a 3D viewer page: turn PIP Mini, try its poses and moods, move each joint, X-ray it |
 | `blender/legacy/`, `renders/legacy/` | the first PIP design, from before the Microduck style |
 
 The bigger PIP (42 cm, Feetech bus servos, AI HAT+ 2) is still in the git history, at commit
 `db8f123`.
+
+## The software
+
+Everything runs on the Pi with no internet.  Each job (walking, sitting, fall warning, faces,
+toys, movement, distance, wake word, speech, meaning, feelings) has two or more models, made the
+way NVIDIA Isaac Sim is used: by trial and error in simulation.  Simulated PIPs, each built a
+little differently, fell over thousands of times in MuJoCo; the eye learned from thousands of
+rendered rooms; the ears from thousands of synthetic voices in simulated rooms.  Then the whole
+brain ran on a simulated PIP and the bugs it showed were fixed.
+
+PIP is always cheerful: its 13 feelings are all pleasant or kind, and bad moments (a fall, a
+telling-off) turn into "whoops!" and "I'll do better!".
+
+Install it with three commands on Raspberry Pi OS Lite, then set it up and run it:
+[SOFTWARE.md](docs/SOFTWARE.md).
 
 ## Turn PIP Mini around in 3D
 

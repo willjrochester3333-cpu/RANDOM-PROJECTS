@@ -153,6 +153,9 @@ board this small the connectors take more room than the boards.
 
 ## 5. Software and AI (all on board)
 
+The full software, its models and their test results are in [`SOFTWARE.md`](SOFTWARE.md).  In
+short:
+
 ```mermaid
 flowchart TB
     subgraph SENSE["senses"]
@@ -160,15 +163,16 @@ flowchart TB
         LAS["laser dot<br/>depth"]
         US["ultrasonic<br/>obstacles"]
         MIC["sound card mic"]
-        IMU["MPU-6050<br/>tilt, falls"]
+        IMU["MPU-6050<br/>tilt, falls, turning"]
     end
-    subgraph MIND["Raspberry Pi 5"]
-        WAKE["wake word<br/>'hey PIP'"] --> STT["speech to text<br/>whisper.cpp"]
-        STT --> LLM["small language model<br/>llama.cpp, 1B-class"]
-        LLM --> BT["behaviour engine<br/>moods, tricks, safety"]
-        VIS["vision<br/>faces, objects"] --> BT
-        BT --> TTS["text to speech<br/>Piper"]
-        BT --> MOT["motion<br/>gaits, poses, balance"]
+    subgraph MIND["Raspberry Pi 5 (no internet needed)"]
+        WAKE["wake word 'hey PIP'<br/>learned head + keyword spotter"] --> STT["speech to text<br/>PocketSphinx + PIP's grammar<br/>(Vosk if installed)"]
+        STT --> INT["meaning<br/>learned intent model + rules"]
+        INT --> BT["behaviour engine<br/>11 behaviours, 10 times a second"]
+        VIS["vision<br/>faces, toys, movement, light"] --> BT
+        EMO["feelings<br/>13, always cheerful"] <--> BT
+        BT --> TTS["voice<br/>Piper / eSpeak / chirps"]
+        BT --> MOT["motion, 50 times a second<br/>step pattern + balance,<br/>gestures, fall warning"]
     end
     MIC --> WAKE
     CAM --> VIS
@@ -177,29 +181,31 @@ flowchart TB
     IMU --> MOT
     MOT --> SERVO["16 servos<br/>via the PCA9685"]
     TTS --> SPK["speaker + jaw"]
-    BT --> FACE["eye LEDs"]
+    EMO --> FACE["eye LEDs"]
 ```
 
-- **OS:** Raspberry Pi OS (64-bit).  Motion, vision, voice and behaviour run as separate Python
-  processes that talk over a small local message bus.  Motion gets its own CPU core.
-- **Motion:** gaits are keyframes and smooth curves, sent through `Robot.leg_ik` (ported from
-  `build_pip.py`) to 16 servo angles at 50 Hz over I²C.  The IMU trims the hip-roll and ankle
-  servos to keep the body level, and spots falls.  Walking is slow and careful (section 7).
-- **Vision:** `picamera2` captures frames; OpenCV finds faces and a small detector (a
-  YOLO-nano-class model) finds objects at a few frames a second on the Pi's CPU.  PIP turns its
-  head to follow the nearest face.
-- **Voice:** openWakeWord listens for the wake word.  whisper.cpp (a tiny or base model) turns
-  speech into text.  A 1B-class language model in llama.cpp writes short answers and picks
-  actions (`walk`, `wave`, `look_at`, `dance`, `say`).  Piper speaks the answer, and the jaw
-  follows the speech volume.  A Pi 5 with 8 GB runs this comfortably; with 4 GB, use the
-  smallest models.
-- **Falls:** PIP Mini can't stand back up by itself (section 7), so the motion process plans for
-  it.  When the IMU sees it tipping past saving, PIP tucks its chin and relaxes its leg servos,
-  which spares their plastic gears.  Once it is down it says so and asks to be picked up.  On its
-  front it can push up onto its knees first, to show it is trying.
-- **Moods:** neutral, happy, curious, listening, scanning, sleepy and love.  They are shown with
-  the eye LEDs (each mood has its own colour on an addressable strip) and with the head and arms.
-  Voices, faces, being picked up, falls and the battery level change the mood.
+- **OS:** Raspberry Pi OS Lite (64-bit).  One Python program (`python3 -m pipmini`) runs the
+  motion loop at 50 Hz, the brain at 10 Hz, and the ears and voice on their own threads.
+  Everything is NumPy and OpenCV on the CPU; the neural networks are small enough for that.
+- **Motion:** a walking step pattern (tuned by CMA-ES on thousands of randomised simulated
+  PIPs) is turned into 16 servo angles by the leg IK, with IMU feedback on the hips and ankles.
+  Sitting is a balanced crouch.  A learned fall warning spots falls about 0.3 s early; PIP then
+  tucks its chin, relaxes its servos to save their gears, and asks to be stood up.  Gestures
+  are half as big while it walks, which keeps it on its feet.
+- **Vision:** faces (OpenCV Haar, tracked in body directions so PIP remembers people), toys and
+  everyday things (a small detector trained on 24,000 rendered rooms), movement that ignores
+  PIP's own head motion, lights going off, and distance from the laser dot (with the ultrasonic
+  sensor as a second opinion for obstacles).
+- **Voice:** "hey PIP" is heard by a small learned head on openWakeWord's speech features, with
+  PocketSphinx keyword spotting as a second opinion.  The command is recognised against PIP's
+  own grammar, checked (a mishearing makes PIP ask again rather than act), and turned into a
+  meaning by a learned classifier.  PIP answers in a cheerful voice and its jaw follows it.
+  There is no large language model: replies come from a set of cheerful lines, so they are
+  quick and always kind.
+- **Feelings:** 13, all pleasant or kind (joy, excited, love, curious, surprised, proud,
+  playful, content, sleepy, concerned, embarrassed, determined, listening).  Bad events are
+  reframed cheerfully, and overall pleasure can never fall below a floor, so PIP is always
+  happy underneath.  The strongest feeling sets the eye LEDs, the voice and the gestures.
 
 ![moods](../renders/pip_moods.png)
 
@@ -277,13 +283,15 @@ exported from the Blender model, with real part shapes for floor and self-contac
 1. **Print and fit:** print the parts; fit each servo with its horn centred (WIRING section 2).
 2. **Power on the bench:** wire the battery, fuse, WAGOs and UBECs; check both outputs read 5 V
    with the multimeter before anything else is connected.
-3. **Brain and servos:** connect the Pi and the PCA9685, and move each servo from a Python
-   script (Adafruit's `adafruit-circuitpython-servokit` works on the Pi 5).
-4. **Senses:** camera, ultrasonic, IMU, sound card; test each on its own.
-5. **Stand, then walk:** start with poses from the 3D viewer, then a slow gait held up by a
-   string, then on the floor.
-6. **Voice and personality:** wake word, speech, language model, Piper; then moods.
-7. **Laser depth:** calibrate the focal length with a target at known distances.
+3. **Brain and servos:** install the software ([SOFTWARE.md](SOFTWARE.md) section 2), connect
+   the Pi and the PCA9685, and run `python3 -m pipmini.tools.check`, then
+   `python3 -m pipmini.tools.calibrate servos` to set each servo's centre and direction.
+4. **Senses:** camera, ultrasonic, IMU, sound card: `check` tests each on its own, then
+   `calibrate imu`.
+5. **Stand, then walk:** stand PIP held loosely over a soft surface, then walk on a grippy floor
+   with a hand ready (SOFTWARE.md section 7).
+6. **Voice and personality:** `enroll` your "hey PIP", then `mic_test`; then run PIP.
+7. **Laser depth:** `calibrate laser` with a target at known distances.
 
 ## 9. Safety
 
@@ -314,3 +322,6 @@ still in the git history (commit `db8f123`).  PIP Mini keeps its look and layout
 | [`sim/replay_getup.py`](../sim/replay_getup.py) | replays the get-ups on the 3D model to check clearance |
 | [`viewer/`](../viewer/) | the 3D viewer page |
 | [`docs/BOM.md`](BOM.md), [`docs/WIRING.md`](WIRING.md) | parts and wiring |
+| [`docs/SOFTWARE.md`](SOFTWARE.md) | the software: install, set-up, the models and their test results |
+| [`pi/`](../pi/) | the robot's software (`pipmini`), its trained models and its tests |
+| [`train/`](../train/) | the simulators, trainers and tests that made and checked the models |

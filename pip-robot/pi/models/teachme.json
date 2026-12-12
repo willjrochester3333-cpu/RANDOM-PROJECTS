@@ -1,0 +1,82 @@
+{
+ "model": "TeachMe: names for your own things from 3 held-up views; a learned judge (logistic regression on colour and network likeness and the toy finder's kind) says whether a thing seen later is one of them",
+ "trained_by": "train/tune_teachme.py: rendered rooms, 2 of every kind of thing in random colours",
+ "settings": {
+  "w_colour": 0.316,
+  "w_net": 0.949,
+  "level": 0.91
+ },
+ "pair_model": {
+  "features": [
+   "colour_mean",
+   "colour_max",
+   "net_mean",
+   "net_max",
+   "same_kind",
+   "colour_margin"
+  ],
+  "coef": [
+   -0.2239,
+   3.4415,
+   0.2326,
+   0.8509,
+   1.8953,
+   3.9711
+  ],
+  "intercept": -4.5672,
+  "threshold": 0.7
+ },
+ "score": "+1 taught thing named right, -2 wrong taught name, -2 untaught thing named",
+ "rooms": {
+  "train": 80,
+  "test": 40
+ },
+ "results": {
+  "train": {
+   "taught_seen": 790,
+   "named_right": 0.333,
+   "given_wrong_taught_name": 0.0,
+   "untaught_seen": 1151,
+   "untaught_given_a_name": 0.071,
+   "same_kind_other_colours_seen": 508,
+   "same_kind_given_the_name": 0.132
+  },
+  "test": {
+   "taught_seen": 347,
+   "named_right": 0.251,
+   "given_wrong_taught_name": 0.0,
+   "untaught_seen": 571,
+   "untaught_given_a_name": 0.037,
+   "same_kind_other_colours_seen": 234,
+   "same_kind_given_the_name": 0.068
+  },
+  "train_simple_rule": {
+   "taught_seen": 790,
+   "named_right": 0.237,
+   "given_wrong_taught_name": 0.009,
+   "untaught_seen": 1151,
+   "untaught_given_a_name": 0.046,
+   "same_kind_other_colours_seen": 508,
+   "same_kind_given_the_name": 0.083
+  },
+  "test_simple_rule": {
+   "taught_seen": 347,
+   "named_right": 0.15,
+   "given_wrong_taught_name": 0.017,
+   "untaught_seen": 571,
+   "untaught_given_a_name": 0.028,
+   "same_kind_other_colours_seen": 234,
+   "same_kind_given_the_name": 0.043
+  },
+  "test_old_default": {
+   "taught_seen": 347,
+   "named_right": 0.222,
+   "given_wrong_taught_name": 0.046,
+   "untaught_seen": 571,
+   "untaught_given_a_name": 0.049,
+   "same_kind_other_colours_seen": 234,
+   "same_kind_given_the_name": 0.073
+  }
+ },
+ "minutes": 2.5
+}

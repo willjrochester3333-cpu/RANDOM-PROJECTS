@@ -249,17 +249,37 @@ class ColourBlobs:
 
 
 # ---------------------------------------------------------------------------- model C
-def colour_hist(img, box):
+def colour_hist(img, box, ignore_background=True):
+    """the colours of the thing in a box, as a unit vector.  Centre-weighted, and (by default)
+    pixels that look like the background just around the box count for little, so the floor or
+    wall behind a thing doesn't count as its colour"""
     import cv2
+    H, W = img.shape[:2]
     x0, y0, x1, y1 = (int(round(v)) for v in box)
     x0, y0 = max(0, x0), max(0, y0)
-    x1, y1 = max(x0 + 1, min(img.shape[1], x1)), max(y0 + 1, min(img.shape[0], y1))
-    patch = img[y0:y1, x0:x1]
-    hsv = cv2.cvtColor(np.ascontiguousarray(patch), cv2.COLOR_RGB2HSV).reshape(-1, 3).astype(np.float32)
-    # centre-weighted: the middle of a box is more likely the thing than the background
+    x1, y1 = max(x0 + 1, min(W, x1)), max(y0 + 1, min(H, y1))
+    patch = np.ascontiguousarray(img[y0:y1, x0:x1])
+    hsv = cv2.cvtColor(patch, cv2.COLOR_RGB2HSV).reshape(-1, 3).astype(np.float32)
     hh, ww = patch.shape[:2]
     yy, xx = np.mgrid[0:hh, 0:ww]
     wgt = np.exp(-(((xx - ww / 2) / max(ww / 2, 1)) ** 2 + ((yy - hh / 2) / max(hh / 2, 1)) ** 2)).reshape(-1)
+    if ignore_background and hh * ww >= 16:
+        # a ring a fifth of the box wide all round it: mostly background
+        mx, my = max(2, int(0.2 * ww)), max(2, int(0.2 * hh))
+        X0, Y0, X1, Y1 = max(0, x0 - mx), max(0, y0 - my), min(W, x1 + mx), min(H, y1 + my)
+        big = img[Y0:Y1, X0:X1]
+        inside = np.zeros(big.shape[:2], bool)
+        inside[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0] = True
+        ring = big[~inside]
+        if len(ring) >= 12:
+            step = max(1, len(ring) // 96)
+            lab_ring = cv2.cvtColor(np.ascontiguousarray(ring[::step].reshape(-1, 1, 3)), cv2.COLOR_RGB2LAB)
+            lab_ring = lab_ring.reshape(-1, 3).astype(np.float32)
+            lab = cv2.cvtColor(patch, cv2.COLOR_RGB2LAB).reshape(-1, 3).astype(np.float32)
+            d2 = ((lab[:, None, :] - lab_ring[None, :, :]) ** 2).sum(-1).min(1)
+            fg = np.clip((np.sqrt(d2) - 6.0) / 18.0, 0.0, 1.0)
+            if fg.mean() > 0.08:                     # something there unlike the background
+                wgt = wgt * (0.05 + fg)
     sat_ok = hsv[:, 1] > 50
     hue_bin = np.where(sat_ok, (hsv[:, 0] / 15).astype(int) % 12, 12 + np.minimum((hsv[:, 2] / 86).astype(int), 2))
     sat_bin = np.minimum((hsv[:, 1] / 86).astype(int), 2)
@@ -279,54 +299,119 @@ def roi_mean(feat, box, stride):
     return np.concatenate([v.mean(1), v.max(1)])
 
 
+PAIR_FEATURES = ["colour_mean", "colour_max", "net_mean", "net_max", "same_kind", "colour_margin"]
+
+
+def pair_features(H, V, K, h, v, cls):
+    """for each taught name (its views' colour vectors H[i], network vectors V[i] and toy-finder
+    kinds K[i]) against one thing seen now (h, v, cls): the features the learned judge uses"""
+    cm = [float(np.mean(Hi @ h)) for Hi in H]
+    rows = []
+    for i in range(len(H)):
+        c = H[i] @ h
+        n = V[i] @ v
+        known = [k for k in K[i] if k >= 0]
+        same = 0.5 if cls is None or cls < 0 or not known else float(np.mean([k == cls for k in known]))
+        others = [cm[j] for j in range(len(H)) if j != i]
+        margin = cm[i] - max(others) if others else 0.0
+        rows.append([float(c.mean()), float(c.max()), (float(n.mean()) - 0.9) * 10, (float(n.max()) - 0.9) * 10,
+                     same, margin])
+    return np.array(rows, np.float64)
+
+
 class TeachMe:
-    """remembers things it is shown; recognises them again or says it doesn't know"""
+    """remembers things it is shown; recognises them again or says it doesn't know.
+
+    Each view is kept as two vectors: its colours (background left out) and the toy finder's
+    features inside its box, plus the kind of thing the toy finder thought it was.  A learned judge
+    (train/tune_teachme.py, logistic regression on rendered rooms) decides whether a thing seen
+    later is one of the taught ones.  Without that card, the older similarity rule is used."""
 
     def __init__(self, finder=None, path=TEACH_FILE, w_colour=None, w_net=None, level=None):
         self.finder = finder
         self.path = path
-        cfg = {}
+        cfg, pair = {}, None
         meta = os.path.join(C.MODELS, "teachme.json")
         if os.path.exists(meta):
-            cfg = json.load(open(meta)).get("settings", {})
+            card = json.load(open(meta))
+            cfg = card.get("settings", {})
+            pair = card.get("pair_model")
         self.w_colour = cfg.get("w_colour", 1.0) if w_colour is None else w_colour
         self.w_net = cfg.get("w_net", 1.0) if w_net is None else w_net
         self.level = cfg.get("level", 0.75) if level is None else level
-        self.names, self.vecs = [], []
+        self.pair = None
+        if pair and w_colour is None and w_net is None and level is None:
+            self.pair = dict(coef=np.array(pair["coef"], float), intercept=float(pair["intercept"]),
+                             threshold=float(pair["threshold"]))
+        self.names, self.vecs, self.hs, self.vs, self.kinds = [], [], [], [], []
         if path and os.path.exists(path):
             z = np.load(path, allow_pickle=True)
             self.names, self.vecs = list(z["names"]), list(z["vecs"])
+            if "hs" in z.files and len(z["hs"]) == len(self.names):
+                self.hs, self.vs, self.kinds = list(z["hs"]), list(z["vs"]), [int(k) for k in z["kinds"]]
 
-    def embed(self, img, box, feats=None):
+    def parts(self, img, box, feats=None):
+        """(colour vector, network vector), each of unit length; the network one is None without a finder"""
         small = shrink(img)
-        parts = []
-        if self.w_colour:
-            parts.append(self.w_colour * colour_hist(small, box))
-        if self.w_net and (feats is not None or self.finder is not None):
+        h = colour_hist(small, box)
+        v = None
+        if feats is not None or self.finder is not None:
             if feats is None:
                 _, _, _, feats = self.finder.run(small)
             v = np.concatenate([roi_mean(feats["f"], box, 4), roi_mean(feats["b"], box, 8)])
             v = np.sqrt(np.maximum(v, 0))
-            parts.append(self.w_net * v / max(np.linalg.norm(v), 1e-9))
+            v = v / max(np.linalg.norm(v), 1e-9)
+        return h, v
+
+    def embed(self, img, box, feats=None):
+        h, v = self.parts(img, box, feats)
+        parts = []
+        if self.w_colour:
+            parts.append(self.w_colour * h)
+        if self.w_net and v is not None:
+            parts.append(self.w_net * v)
         e = np.concatenate(parts)
         return e / max(np.linalg.norm(e), 1e-9)
 
-    def teach(self, name, img, box, feats=None):
+    def teach(self, name, img, box, feats=None, kind=-1):
+        h, v = self.parts(img, box, feats)
         self.names.append(name)
         self.vecs.append(self.embed(img, box, feats))
+        if v is not None and len(self.hs) == len(self.names) - 1:
+            self.hs.append(h)
+            self.vs.append(v)
+            self.kinds.append(int(kind))
 
     def forget(self, name):
         keep = [i for i, n in enumerate(self.names) if n != name]
+        full = len(self.hs) == len(self.names)
         self.names = [self.names[i] for i in keep]
         self.vecs = [self.vecs[i] for i in keep]
+        if full:
+            self.hs = [self.hs[i] for i in keep]
+            self.vs = [self.vs[i] for i in keep]
+            self.kinds = [self.kinds[i] for i in keep]
+        else:
+            self.hs, self.vs, self.kinds = [], [], []
 
     def known(self):
         return sorted(set(self.names))
 
-    def recognise(self, img, box, feats=None, k=3):
-        """(name, similarity) or (None, similarity) when it is nothing PIP was taught"""
+    def recognise(self, img, box, feats=None, kind=-1, k=3):
+        """(name, how sure) or (None, how sure) when it is nothing PIP was taught"""
         if not self.vecs:
             return None, 0.0
+        if self.pair is not None and self.hs and len(self.hs) == len(self.names):
+            h, v = self.parts(img, box, feats)
+            if v is not None:
+                names = sorted(set(self.names))
+                idx = [[j for j, n in enumerate(self.names) if n == nm] for nm in names]
+                X = pair_features([np.array([self.hs[j] for j in ix]) for ix in idx],
+                                  [np.array([self.vs[j] for j in ix]) for ix in idx],
+                                  [[self.kinds[j] for j in ix] for ix in idx], h, v, kind)
+                p = 1.0 / (1.0 + np.exp(-(X @ self.pair["coef"] + self.pair["intercept"])))
+                i = int(np.argmax(p))
+                return (names[i] if p[i] >= self.pair["threshold"] else None), round(float(p[i]), 3)
         e = self.embed(img, box, feats)
         sims = np.array(self.vecs) @ e
         best = {}
@@ -340,4 +425,7 @@ class TeachMe:
         if not self.path:
             return
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        np.savez(self.path, names=np.array(self.names, dtype=object), vecs=np.array(self.vecs))
+        extra = {}
+        if self.hs and len(self.hs) == len(self.names):
+            extra = dict(hs=np.array(self.hs), vs=np.array(self.vs), kinds=np.array(self.kinds))
+        np.savez(self.path, names=np.array(self.names, dtype=object), vecs=np.array(self.vecs), **extra)

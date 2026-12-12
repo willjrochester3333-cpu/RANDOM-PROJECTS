@@ -23,6 +23,20 @@ import numpy as np
 from ..behaviour.world import Heard
 
 
+def load_fit_limit(asr_name):
+    """the limit below which a PocketSphinx answer is not trusted (train/tune_asr_check.py), or None"""
+    import json
+    import os
+    from .. import config as C
+    path = os.path.join(C.MODELS, "asr_check.json")
+    if asr_name != "sphinx" or not os.path.exists(path):
+        return None
+    try:
+        return float(json.load(open(path))["limit"])
+    except Exception:
+        return None
+
+
 class Ears:
     def __init__(self, mic, on_heard, on_event=None, wake=None, asr=None, understander=None, voice=None,
                  listen_without_wake_word=False):
@@ -40,6 +54,7 @@ class Ears:
             understander = Understander()
         from .asr import Recorder
         self.wake, self.asr, self.und = wake, asr, understander
+        self.fit_limit = load_fit_limit(getattr(asr, "name", ""))
         self.recorder = Recorder()
         self.recent = collections.deque(maxlen=13)          # the last second of sound (80 ms blocks)
         self.state = "wait"
@@ -114,12 +129,18 @@ class Ears:
             pass
 
     def _understand(self, audio, t):
-        text = self.asr.transcribe(audio) if self.asr is not None else ""
+        text, fit = "", None
+        if self.asr is not None:
+            if getattr(self.asr, "phones", False):
+                text, fit = self.asr.transcribe(audio, score=True)
+            else:
+                text = self.asr.transcribe(audio)
         if not text:
             self.on_event("heard_nothing")
             return None
         intent, slots, conf = self.und(text)
-        h = Heard(text=text, intent=intent, slots=slots, confidence=conf, t=t)
+        sure = fit is None or self.fit_limit is None or fit >= self.fit_limit
+        h = Heard(text=text, intent=intent, slots=slots, confidence=conf, t=t, fit=fit, sure=sure)
         self.log.append((round(t, 2), "heard", text, intent))
         self.on_heard(h)
         return h

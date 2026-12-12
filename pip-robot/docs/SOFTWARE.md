@@ -21,7 +21,7 @@ what to check first.
 | Trained models | [`pi/models/`](../pi/models/): each has a `.json` model card with its test results |
 | Installer | [`pi/install.sh`](../pi/install.sh) |
 | Set-up tools | [`pi/pipmini/tools/`](../pi/pipmini/tools/) |
-| Tests on any computer | [`pi/tests/`](../pi/tests/): 58 checks on stand-in parts |
+| Tests on any computer | [`pi/tests/`](../pi/tests/): 65 checks on stand-in parts |
 | Simulators and trainers | [`train/`](../train/): run these on a PC, not the Pi |
 
 ## 1. What PIP does
@@ -151,6 +151,10 @@ python3 -m pipmini
 - **Options:**
   - `--no-vision` or `--no-ears` switch off the camera or the microphone;
   - `--voice espeak`, `--voice piper` or `--voice chirps` pick the voice;
+  - `--asr sphinx` or `--asr vosk` pick the speech recogniser.  By default PIP uses Vosk when
+    the installer could fetch it (it usually understands real voices better, but it could not be
+    tested here), and otherwise PocketSphinx, the one tested in simulation.  If PIP mishears a
+    lot, try the other one;
   - `--seconds 60` stops after a minute.
 - **On a laptop with no robot**, `--robot mock` runs the whole brain on stand-in parts.
 
@@ -190,7 +194,8 @@ its chin, goes limp to save its gears, and asks to be stood up.
 | | + far look, glimpse check, tracker, people memory | whole-brain tests | a face 1.0 to 1.45 m up, 1 to 1.4 m away: found and greeted once in 3 of 3 runs | **yes** |
 | **Toys and things** | **A**: colour blobs | 80 random settings tried on rendered rooms | 26% found, 3.7 false per picture | backup |
 | | **B**: a small neural detector (CenterNet-style) for 10 kinds of thing | trained on 24,000 rendered pictures of randomised rooms ([`train_objects.py`](../train/train_objects.py)) | 48% found per picture (ball 59%, duck 70%, car 58%, book 6%), 0.22 false per picture; with the two-sightings rule, a toy is reported once it is seen twice | **yes** |
-| | **TeachMe**: names you teach it | remembers what the detector and colours look like | not tested in simulation | yes |
+| | **TeachMe A**: names you teach it, by likeness to the views you showed | | rendered rooms, unseen: right name in 22% of sightings, another taught name in 5%, an untaught thing named in 5% | backup |
+| | **TeachMe B**: the same views, judged by a learned "same thing?" model (colours with the background left out, the detector's features and the kind of thing it thinks it is) | logistic regression on 80 rendered rooms with two of every kind of thing in random colours; you hold each thing up for 3 views ([`tune_teachme.py`](../train/tune_teachme.py)) | unseen rooms: right name in **25%** of sightings (so within a second or two of looking), **never** another taught name, an untaught thing named in 4% (7% for the same kind in other colours), before the two-sightings rule | **yes** |
 | **Movement** | **A**: frame difference | rendered videos with auto-exposure ([`test_scene.py`](../train/test_scene.py)) | fine while PIP is still (90 to 100% of frames right); while its head moves it either sees movement everywhere or, told to ignore it, misses a rolling toy | backup |
 | | **B**: background model that cancels PIP's own movement | the same | right on 88 to 100% of frames, in all 5 situations | **yes** |
 | **Lights off** | camera brightness, exposure and gain | the same | noticed 3 of 3 times, no false alarms | **yes** |
@@ -256,7 +261,22 @@ Across every run, pleasure never fell below BRAIN_LOWEST (floor 0.25), and PIP w
   walks watching the floor.
 - **A glance at a dark corner sent PIP to sleep**, and lights flickered "off" while it moved.
   Light is now judged over a few seconds, and only while still.
-- **The first walking network learned to stand still.**  It is being retrained (section 5).
+- **PIP played with floor tiles and lost real toys.**  The toy finder often calls one toy by
+  different toy names from frame to frame (teddy, car, ball), so the two-sightings rule never
+  agreed; a checked floor fooled it from one angle; and one missed frame ended a game.  Toy
+  sightings are now matched by place, named by vote, kept fixed to the room with the gyro and
+  remembered for 2 s.  A "toy" that isn't seen again when PIP looks straight at it is not a toy,
+  and that spot is ignored for 30 s.
+- **The head turned twice as far as it should** when PIP aimed at a toy while a look-around was
+  still playing.  Head sweeps now stop before the head is aimed.
+- **Saying hello was cut off after a tenth of a second** by whatever else PIP wanted to do.
+- **A false face sighting interrupted a game; PIP started it again with a bounce mid-walk and
+  fell.**  It now goes back to the same toy quietly, and arm and nod gestures are half as big
+  while it walks (on the walking test that took PIPs still up from 34% to 61%).
+- **Misheard commands were acted on** ("you're a good boy" came out as "you're annoying").  Each
+  answer from the speech recogniser is now checked, and PIP asks again when it doesn't fit.
+- **The first walking network learned to stand still.**  It was retrained with a reward for
+  making progress (section 5).
 - **Repeated maths was 50× slower than it should be** under load (thread oversubscription).
   This is fixed.
 

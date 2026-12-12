@@ -1,4 +1,5 @@
-"""python3 -m pipmini [--seconds N] [--no-vision] [--no-ears] [--voice espeak|piper|chirps]"""
+"""python3 -m pipmini [--seconds N] [--no-vision] [--no-ears] [--voice espeak|piper|chirps]
+                   [--asr auto|sphinx|vosk|whisper]"""
 import argparse
 
 from .brain import Brain
@@ -12,11 +13,13 @@ def main():
     ap.add_argument("--no-ears", action="store_true")
     ap.add_argument("--voice", default="auto")
     ap.add_argument("--robot", default="real", choices=["real", "mock", "sim"])
+    ap.add_argument("--asr", default="auto", choices=["auto", "sphinx", "vosk", "whisper"],
+                    help="speech to text: auto = Vosk if installed, else PocketSphinx (the one tested in simulation)")
     a = ap.parse_args()
     robot = open_robot(a.robot)
     for part, why in getattr(robot, "missing", {}).items():
         print(f"  {part}: not found ({why}) - carrying on without it")
-    brain = Brain(robot, use_vision=not a.no_vision, use_ears=not a.no_ears, voice_engine=a.voice)
+    brain = Brain(robot, use_vision=not a.no_vision, use_ears=not a.no_ears, voice_engine=a.voice, asr=a.asr)
     print("PIP is awake.  Ctrl+C to stop.")
     try:
         brain.run(a.seconds)

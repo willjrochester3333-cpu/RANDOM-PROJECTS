@@ -112,6 +112,10 @@ class Command(Behaviour):
 
     def handle(self, eng, h):
         it, slots = h.intent, h.slots
+        if not getattr(h, "sure", True) and it != "chat":
+            eng.motion.gesture("head_tilt")             # probably misheard: ask rather than act on it
+            eng.say("unknown")
+            return
         w = eng.world
         face = w.nearest_face()
         name = w.names.get(face.person, "") if face else ""
@@ -280,9 +284,12 @@ class Play(Behaviour):
 
     def start(self, eng):
         self.t = 0.0
-        # back to the same game after a short interruption: no new hello to the toy
-        self.said = eng.t - eng.last_play_t < 10.0
         self.target = None                  # (room bearing, body pitch) of the toy being played with
+        # back to the same toy after a short interruption: no new hello to it
+        toy, last = eng.toy(), eng.last_play_target
+        heading = float(getattr(eng.motion, "heading", 0.0) or 0.0)
+        self.said = (toy is not None and toy.body_yaw is not None and last is not None
+                     and eng.t - eng.last_play_t < 10.0 and abs(toy.body_yaw - heading - last[0]) < 20.0)
         self.looked = self.seen = 0.0
         self.near_t = 0.0
         eng.stop_head_gestures()
@@ -300,6 +307,7 @@ class Play(Behaviour):
         body = toy.body_yaw if toy.body_yaw is not None else w.head_yaw + toy.yaw
         up = toy.body_pitch if toy.body_pitch is not None else w.head_pitch + toy.pitch
         self.target = (body - heading, up)
+        eng.last_play_target = self.target
         if not self.said:
             eng.emotions.event("toy_seen")
             eng.say("toy")
@@ -478,6 +486,7 @@ class Engine:
         self.gaze = None                      # where to look when there is no face (behaviours set it)
         self.ignored = []                     # (room bearing, body pitch, until): not toys after all
         self.last_play_t = -1e9
+        self.last_play_target = None
         self.log = []
         self.t = 0.0
 

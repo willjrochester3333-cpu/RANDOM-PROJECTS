@@ -18,6 +18,7 @@ Utterance end-pointing (Recorder) is energy-based: after the wake word PIP recor
 of quiet, or 6 s at most.
 """
 import json
+import math
 import os
 import re
 
@@ -42,21 +43,52 @@ def clean(text):
 
 
 class SphinxASR:
+    """model A: PocketSphinx held to PIP's grammar.  A grammar always gives *some* phrase from the
+    list, even for words that aren't in it, so each answer is checked: the same sound is decoded a
+    second time as free speech sounds (any phones in any order), and the grammar's match score is
+    compared with that, per 10 ms frame.  Close = the sound really was that phrase; far below =
+    the grammar forced a phrase onto something else (train/tune_asr_check.py sets the limit)."""
     name = "sphinx"
 
-    def __init__(self, jsgf_path=JSGF_FILE):
+    def __init__(self, jsgf_path=JSGF_FILE, check=True):
         from pocketsphinx import Decoder
         self.dec = Decoder(samprate=RATE, loglevel="FATAL")
         if jsgf_path and os.path.exists(jsgf_path):
             self.dec.set_jsgf_string("pip", open(jsgf_path).read())
             self.dec.activate_search("pip")
+        self.search = self.dec.current_search()
+        self.phones = False
+        if check:
+            try:
+                from pocketsphinx import get_model_path
+                self.dec.add_allphone_file("phones", os.path.join(get_model_path(), "en-us", "en-us-phone.lm.bin"))
+                self.phones = True
+            except Exception:                        # an older PocketSphinx: no check
+                self.phones = False
 
-    def transcribe(self, audio):
+    def _decode(self, pcm, search):
+        self.dec.activate_search(search)
         self.dec.start_utt()
-        self.dec.process_raw(to_pcm16(audio), full_utt=True)
+        self.dec.process_raw(pcm, full_utt=True)
         self.dec.end_utt()
-        h = self.dec.hyp()
-        return clean(h.hypstr) if h is not None else ""
+        return self.dec.hyp(), self.dec.n_frames()
+
+    def transcribe(self, audio, score=False):
+        """the words; with score=True also how well they fit the sound (None if it can't tell)"""
+        pcm = to_pcm16(audio)
+        h, n = self._decode(pcm, self.search)
+        text = clean(h.hypstr) if h is not None else ""
+        if not score:
+            return text
+        if not text or not self.phones:
+            return text, None
+        hp, _ = self._decode(pcm, "phones")
+        self.dec.activate_search(self.search)
+        if hp is None:
+            return text, None
+        # PocketSphinx hands back exp(log score); back to logs, the difference per 10 ms frame, x100
+        lg, lp = math.log(max(h.best_score, 1e-300)), math.log(max(hp.best_score, 1e-300))
+        return text, round(100.0 * (lg - lp) / max(n, 1), 3)
 
 
 class VoskASR:

@@ -55,3 +55,29 @@ def test_finds_a_face_photo():
         v.step(k * 0.1)
     assert w.faces, "no face found"
     assert abs(w.faces[0].yaw) < 10
+
+
+def test_a_toy_called_different_toy_names_is_still_one_toy_and_is_remembered():
+    from pipmini.behaviour.world import Thing
+    r, w, v = make()
+    seen = v._confirm([Thing(label="ball", yaw=5.0, pitch=-10.0, score=0.5)], 0.0)
+    assert seen == []                                    # once is not enough
+    seen = v._confirm([Thing(label="car", yaw=6.0, pitch=-11.0, score=0.7)], 0.3)
+    assert len(seen) == 1 and seen[0].label == "car"     # the toy names agree it is a toy
+    seen = v._confirm([], 1.0)                           # missed for a frame: still remembered
+    assert len(seen) == 1 and abs(seen[0].age - 0.7) < 1e-6
+    assert v._confirm([], 3.0) == []                     # but not for long
+    # a toy name and a cup at the same spot are two different things
+    v._confirm([Thing(label="cup", yaw=5.0, pitch=-10.0, score=0.6)], 4.0)
+    seen = v._confirm([Thing(label="teddy", yaw=5.0, pitch=-10.0, score=0.6)], 4.3)
+    assert seen == []
+
+
+def test_remembered_toy_stays_put_in_the_room_while_pip_turns():
+    from pipmini.behaviour.world import Thing
+    r, w, v = make()
+    v._confirm([Thing(label="duck", yaw=20.0, pitch=-20.0, score=0.6)], 0.0)
+    v._confirm([Thing(label="duck", yaw=20.0, pitch=-20.0, score=0.6)], 0.3)
+    v.motion.heading -= 15.0                             # PIP turned 15 degrees to the right
+    seen = v._confirm([], 0.8)
+    assert len(seen) == 1 and abs(seen[0].body_yaw - 5.0) < 1e-6

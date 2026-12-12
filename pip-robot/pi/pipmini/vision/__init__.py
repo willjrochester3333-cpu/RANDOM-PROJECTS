@@ -240,7 +240,7 @@ class Vision:
                 things.append(Thing(label=d["name"], yaw=d["right_deg"], pitch=d["up_deg"], score=d["score"],
                                     distance=self._floor_distance(d["box"][3])))
                 if self.teach.vecs:
-                    name, sim = self.teach.recognise(img, d["box"], feats)
+                    name, sim = self.teach.recognise(img, d["box"], feats, kind=d["cls"])
                     if name:
                         things.append(Thing(label=name, yaw=d["right_deg"], pitch=d["up_deg"], score=sim))
         elif self.blobs is not None:
@@ -284,21 +284,26 @@ class Vision:
                     t.distance = z
 
     # -------------------------------------------------------------- teach me (for the engine)
-    def _centre_box(self):
-        """the detection nearest the middle of the view, or the middle of the view itself"""
+    def _centre_det(self):
+        """(box, kind) of the detection nearest the middle of the view, or the middle of the view
+        itself and no kind"""
         with self.lock:
             dets = list(self.dets)
         if dets:
             d = min(dets, key=lambda d: math.hypot(d["centre"][0] - 80, d["centre"][1] - 60))
             if math.hypot(d["centre"][0] - 80, d["centre"][1] - 60) < 40:
-                return d["box"]
-        return (50, 30, 110, 90)
+                return d["box"], d["cls"]
+        return (50, 30, 110, 90), -1
+
+    def _centre_box(self):
+        return self._centre_det()[0]
 
     def recognise_centre(self):
         if self.frame is None:
             return None
-        name, sim = self.teach.recognise(self.frame, self._centre_box(), None if self.finder is None else
-                                         self.finder.run(self.frame)[3])
+        box, kind = self._centre_det()
+        name, sim = self.teach.recognise(self.frame, box, None if self.finder is None else
+                                         self.finder.run(self.frame)[3], kind=kind)
         if name:
             return name
         with self.lock:
@@ -312,8 +317,12 @@ class Vision:
             img = self.robot.camera.frame()
             if img is None:
                 continue
-            feats = self.finder.run(img)[3] if self.finder is not None else None
-            self.teach.teach(name, img, self._centre_box(), feats)
+            dets, feats = self.finder.detect(img, with_features=True) if self.finder is not None else ([], None)
+            if self.finder is not None:
+                with self.lock:
+                    self.dets = dets
+            box, kind = self._centre_det()
+            self.teach.teach(name, img, box, feats, kind=kind)
             ok = True
             if i < views - 1:
                 time.sleep(gap)
