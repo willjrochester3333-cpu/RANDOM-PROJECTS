@@ -150,8 +150,11 @@ Handy checks: `python3 -m pipmini.tools.mic_test` shows what PIP hears, and
 python3 -m pipmini
 ```
 
+- **Start it lying down or held.**  The servos are limp until PIP starts, then wake one at a
+  time, legs first, over about a second, so they don't all lurch at once and pull the battery
+  down.
 - **Stop it** with Ctrl+C.  With `--service`, use `sudo systemctl stop pip`, and see the log
-  with `journalctl -u pip -f`.
+  with `journalctl -u pip -f`.  When PIP stops, its servos go limp, so hold it or lay it down.
 - **Options:**
   - `--no-vision` or `--no-ears` switch off the camera or the microphone;
   - `--voice espeak`, `--voice piper` or `--voice chirps` pick the voice;

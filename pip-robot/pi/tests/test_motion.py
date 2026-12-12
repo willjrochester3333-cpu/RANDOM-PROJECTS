@@ -116,3 +116,38 @@ def test_heading_follows_the_gyro():
     r.imu.gyro = np.array([0.0, 0.0, math.radians(30.0)])      # turning left at 30 deg/s
     ticks(m, 1.0)
     assert abs(m.heading - 30.0) < 1.5
+
+
+def test_servos_wake_one_at_a_time_legs_first(monkeypatch):
+    import pipmini.hw.servos as S
+    from pipmini import config as C
+
+    class Bus:
+        def __init__(self):
+            self.writes = []
+
+        def write_byte_data(self, addr, reg, val):
+            self.writes.append(("byte", reg, val))
+
+        def write_i2c_block_data(self, addr, reg, data):
+            self.writes.append(("block", reg, list(data)))
+
+    bus = Bus()
+    board = S.PCA9685(smbus=bus)
+    assert ("byte", S.ALL_LED_OFF_H, 0x10) in bus.writes          # every channel starts limp
+    clock = [100.0]
+    monkeypatch.setattr(S.time, "monotonic", lambda: clock[0])
+    servos = S.Servos(board=board, cal={})
+    pose = {j: 0.0 for j in C.JOINTS}
+    awake = []
+    for tick in range(60):                                          # 1.2 s of 50 Hz ticks
+        servos.move(pose)
+        awake.append(len(servos.angles))
+        clock[0] += 0.02
+    assert awake[0] == 1 and awake[2] == 1 and awake[3] == 2       # one more every 60 ms
+    assert max(b - a for a, b in zip(awake, awake[1:])) == 1
+    assert awake[-1] == 16
+    assert list(servos.angles)[:2] == ["knee.L", "knee.R"]
+    servos.relax()
+    servos.move(pose)
+    assert len(servos.angles) == 1                                  # after going limp: again

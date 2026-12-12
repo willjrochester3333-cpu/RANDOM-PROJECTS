@@ -22,8 +22,9 @@ def check_servos(robot):
     if not yes("Servo test: PIP held up, legs free to move. Start?"):
         return "skipped"
     s = robot.servos
-    s.move({j: 0.0 for j in C.JOINTS})
-    time.sleep(1.0)
+    for _ in range(60):                  # the servos wake one at a time, legs first
+        s.move({j: 0.0 for j in C.JOINTS})
+        time.sleep(0.02)
     for j in C.JOINTS:
         print(f"  {j:12s} (channel {C.CHANNEL[j]:2d}): wiggling 10 degrees", flush=True)
         for a in (10, 0, -10 if j != "jaw" else 5, 0):

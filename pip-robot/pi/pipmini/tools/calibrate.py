@@ -30,6 +30,9 @@ def servos():
     print(ZERO_POSE)
     print("For each joint: + / - nudge it (10 us steps, ++ / -- for 50), Enter when it's straight.")
     s.cal = dict(cal, trim_us=trims, direction=dirs)
+    for _ in range(60):                  # the servos wake one at a time: give them all a second
+        s.move({k: 0.0 for k in C.JOINTS})
+        time.sleep(0.02)
     for j in C.JOINTS:
         s.move({k: 0.0 for k in C.JOINTS}, dt=1.0)
         while True:

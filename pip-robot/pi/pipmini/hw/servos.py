@@ -10,7 +10,9 @@ Safety built in:
 - every target is clipped to the servo travel and to where printed parts would touch;
 - each joint's speed is limited (no instant 180-degree jumps);
 - relax() stops the pulses so the servos go limp (after a fall, or on Ctrl+C);
-- the board's output-enable pin (GPIO 17) keeps the servos off until the first command.
+- the board's output-enable pin (GPIO 17) keeps the servos off until the first command;
+- at switch-on (and after relax) the servos start one at a time, legs first, 60 ms apart, so 16
+  servos don't all lurch at once and pull the battery down.
 """
 import time
 
@@ -46,6 +48,7 @@ class PCA9685:
         self.bus.write_byte_data(addr, MODE1, 0x20)          # wake, register auto-increment
         time.sleep(0.001)
         self.period_us = 1e6 / (OSC_HZ / (4096.0 * (prescale + 1)))
+        self.all_off()          # pulses left from an earlier run would all restart at once
 
     def set_us(self, channel, us):
         ticks = int(round(us / self.period_us * 4096.0))
@@ -75,12 +78,17 @@ class Servos:
     """joint-angle interface to the servo board"""
 
     MAX_SPEED = 400.0          # deg/s per joint, a little under an SG90's no-load speed
+    WAKE_GAP_S = 0.06          # a limp servo's first move can be a fast lurch at full current
+    WAKE_ORDER = ["knee.L", "knee.R", "hip_pitch.L", "hip_pitch.R", "ankle.L", "ankle.R",
+                  "hip_roll.L", "hip_roll.R", "hip_yaw.L", "hip_yaw.R",
+                  "neck_pitch", "head_pitch", "head_yaw", "arm.L", "arm.R", "jaw"]
 
     def __init__(self, board=None, cal=None, enable_gpio=C.SERVO_OE_GPIO):
         self.cal = cal or C.load_calibration()
         self.board = board if board is not None else PCA9685()
         self.angles = {}
         self.t_last = None
+        self.next_wake = 0.0
         self.oe = None
         if enable_gpio is not None and board is None:
             try:
@@ -96,9 +104,17 @@ class Servos:
             dt = 0.02 if self.t_last is None else min(0.1, now - self.t_last)
         self.t_last = now
         safe = C.clamp_pose(targets)
+        asleep = [j for j in safe if j not in self.angles]
+        if asleep and now >= self.next_wake - 0.005:  # wake the next limp servo (5 ms slack for tick jitter)
+            order = {j: i for i, j in enumerate(self.WAKE_ORDER)}
+            first = min(asleep, key=lambda j: order.get(j, len(order)))
+            self.angles[first] = None
+            self.next_wake = now + self.WAKE_GAP_S
         pulses = {}
         for j, a in safe.items():
-            prev = self.angles.get(j)
+            if j not in self.angles:
+                continue                              # still limp: its turn comes shortly
+            prev = self.angles[j]
             if prev is not None:
                 step = self.MAX_SPEED * dt
                 a = min(max(a, prev - step), prev + step)
@@ -113,6 +129,7 @@ class Servos:
         """servos limp: no more pulses (they stop holding)"""
         self.board.all_off()
         self.angles.clear()
+        self.next_wake = 0.0
         if self.oe is not None:
             self.oe.off()
 
