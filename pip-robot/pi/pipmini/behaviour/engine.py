@@ -274,6 +274,7 @@ class Play(Behaviour):
     SEEN_SHARE = 0.35      # ... and it must be in the picture at least this share of that time
     BORED_S = 30.0         # a spot that turned out not to be a toy is ignored this long
     PLAY_S = 6.0           # bouncing about next to the toy
+    DONE_S = 60.0          # then that toy is left alone this long
 
     def utility(self, eng):
         toy = eng.toy()
@@ -339,6 +340,7 @@ class Play(Behaviour):
         if self.near_t > self.PLAY_S or self.t > 30.0:
             eng.emotions.event("played")
             eng.motion.stop()
+            eng.ignore_spot(toy, self.DONE_S, why="played with")    # something else for a while
             return False
         return True
 
@@ -518,12 +520,12 @@ class Engine:
                 best = t
         return stick or best
 
-    def ignore_spot(self, thing, secs):
+    def ignore_spot(self, thing, secs, why="not a toy after all"):
         if thing.body_yaw is None:
             return
         heading = float(getattr(self.motion, "heading", 0.0) or 0.0)
         self.ignored.append((thing.body_yaw - heading, thing.body_pitch, self.t + secs))
-        self.log.append((round(self.t, 2), "event", f"not a toy after all ({thing.label})"))
+        self.log.append((round(self.t, 2), "event", f"{why} ({thing.label})"))
 
     def stop_head_gestures(self):
         """a look-around swings the head on its own; stop it before aiming the head somewhere"""

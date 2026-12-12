@@ -112,3 +112,14 @@ def test_a_toy_that_is_never_seen_again_is_given_up_and_ignored():
     run(b, clock, 6.0)
     assert b.engine.current is None or b.engine.current.name != "play"
     assert b.engine.toy() is None                                         # that spot is ignored for a while
+
+
+def test_what_can_you_see_uses_taught_names_once():
+    from pipmini.behaviour.talk import describe_seen
+    from pipmini.behaviour.world import Thing
+    ball = Thing(label="ball", yaw=1, pitch=-20, score=0.7, body_yaw=10, body_pitch=-30)
+    rex = Thing(label="Rex", yaw=1, pitch=-20, score=0.9, body_yaw=11, body_pitch=-30)   # the same ball, taught
+    blob = Thing(label="orange thing", yaw=1, pitch=-20, score=0.5, body_yaw=-30, body_pitch=-30)
+    assert describe_seen([ball, rex, blob], [object()]) == "you, Rex and an orange thing"
+    assert describe_seen([ball], []) == "a ball"
+    assert describe_seen([], []) == "nothing much, just the room"

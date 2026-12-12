@@ -84,15 +84,33 @@ def say(intent, rng=random, **kw):
         return text
 
 
+KINDS = ("ball", "block", "cup", "duck", "book", "bottle", "teddy", "banana", "car", "phone", "thing")
+
+
+def _is_kind(label):
+    """'cup' or 'red ball' is a kind of thing; anything else is a name someone taught PIP"""
+    return label.split()[-1] in KINDS
+
+
 def describe_seen(things, faces):
+    """'you, Rex and a cup': taught names as they are, kinds with 'a'/'an'; a taught name replaces
+    the kind seen in the same place"""
     parts = []
     if faces:
         parts.append("you" if len(faces) == 1 else f"{len(faces)} people")
-    labels = []
+    named = [t for t in things if not _is_kind(t.label)]
+    words = []
     for t in sorted(things, key=lambda t: -t.score):
-        if t.label not in labels:
-            labels.append(t.label)
-    parts += [("an " if l[0] in "aeiou" else "a ") + l for l in labels[:3]]
+        if _is_kind(t.label):
+            if any(abs((n.body_yaw or n.yaw) - (t.body_yaw or t.yaw)) < 8 and
+                   abs((n.body_pitch or n.pitch) - (t.body_pitch or t.pitch)) < 8 for n in named):
+                continue                                  # it's the thing PIP knows by name
+            w = ("an " if t.label[0] in "aeiou" else "a ") + t.label
+        else:
+            w = t.label
+        if w not in words:
+            words.append(w)
+    parts += words[:3]
     if not parts:
         return "nothing much, just the room"
     return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
