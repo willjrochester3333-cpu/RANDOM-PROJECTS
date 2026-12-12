@@ -59,8 +59,9 @@ def load_sit():
 class Motion:
     def __init__(self, robot, model="auto", gait_params=None):
         self.robot = robot
-        # "auto" is model A: B walks better on its own (models/walk_test.json), but in the whole-brain
-        # test it drifted, fell more and lost toys (models/brain_test_walkB.json); --walk B tries it
+        # "auto" is model A, the simpler one and the most tested.  B (--walk B) walks faster and falls
+        # less (models/walk_test.json), and retrained, with the heading hold below, it did as well as A
+        # in the whole-brain test (models/brain_test_walkB.json), though it wanders more
         use_b = model == "B" and POLICY_FILE and __import__("os").path.exists(POLICY_FILE)
         self.model = "B" if use_b else "A"
         self.walker = PolicyWalker(1, gait_params=gait_params) if use_b else None

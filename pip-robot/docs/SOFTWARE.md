@@ -167,7 +167,8 @@ python3 -m pipmini
   - `--no-vision` or `--no-ears` switch off the camera or the microphone;
   - `--voice espeak`, `--voice piper` or `--voice chirps` pick the voice;
   - `--walk B` walks with the learned network on top of the step pattern (see section 5: it
-    walks better on its own but did worse inside the whole brain in simulation);
+    walks faster and falls less, and did as well as A inside the whole brain in simulation, but
+    it wanders more.  Try it if A is too slow or too wobbly on your PIP);
   - `--asr sphinx` or `--asr vosk` pick the speech recogniser.  By default PIP uses Vosk when
     the installer could fetch it (it usually understands real voices better, but it could not be
     tested here), and otherwise PocketSphinx, the one tested in simulation.  If PIP mishears a
@@ -193,7 +194,7 @@ than a careful build should be.
 | Job | Models | Made by | Result in simulation | Used |
 |---|---|---|---|---|
 | **Walking** | **A**: a step pattern (17 numbers) with IMU balance feedback | CMA-ES: 80 rounds of 16 tries on randomised robots ([`tune_gait.py`](../train/tune_gait.py)) | walks 1.8 to 3.9 cm/s when asked for 2 to 6 (1.7 to 2.9 at full randomisation), and barely turns (0.1 rad/s when asked for 0.3); stays up 83% of 10 s tries at full randomisation, 41% while also waving its arms and head about wildly (61% with the half-size arm and nod gestures PIP now uses while it walks).  Because it turns so slowly, "turn left" now turns until the gyro says PIP has turned 60° | **yes** |
-| | **B**: A plus a neural network's corrections | PPO reinforcement learning, 128 robots at once ([`train_walk_ppo.py`](../train/train_walk_ppo.py)) | on the same unseen robots as A: stays up **97%** of 10 s tries at full randomisation (A: 83%), and **74%** while waving its arms and head about wildly (A: 41%); walks 3.2 to 6.9 cm/s when asked for 2 to 6 and turns 0.4 rad/s when asked for 0.3, so it does what it's told far better than A, if a little too keenly.  Small faults: it drifts right about 4° a second when walking straight and creeps forward about 1.4 cm/s when told to march on the spot.  Trained for 51 minutes (the run was cut short) ([`walk_test.json`](../pi/models/walk_test.json)).  **But inside the whole brain it did worse than A**: during the command tests PIP wandered 11 to 34 cm (A: 0 to 15 cm), it fell more after shoves, and it never got closer to a toy (greet 2/3, toy 0/3, shove 1/3, where A got 3/3, 3/3, 3/3; [`brain_test_walkB.json`](../pi/models/brain_test_walkB.json)).  It never trained on walking backwards, or on commands that change several times a second, as the behaviours' do | option: `--walk B` |
+| | **B**: A plus a neural network's corrections | PPO reinforcement learning, 128 robots at once ([`train_walk_ppo.py`](../train/train_walk_ppo.py)): 30 M steps on steady commands, then 18 M more on lively ones (walking backwards, commands that change every 0.2 to 1.2 s, steering while walking), at full randomisation | on the same unseen robots as A, at full randomisation: stays up **97%** of 10 s tries (A: 83%), and **83%** while waving its arms and head about wildly (A: 41%); walks 3.3 to 6.6 cm/s when asked for 2 to 6 (A: 1.7 to 2.9) and turns 0.41 rad/s left and 0.31 right when asked for 0.3 (A: 0.09 and 0.15), so it does what it's told far better than A, if a little too keenly.  Left to itself it drifts left (up to 9° a second) when told to walk straight, so while it walks straight the controller holds the gyro heading: over 8 s it then turned 1 to 6° instead of 8 to 41°.  It shuffles about 1.2 cm/s when told to march on the spot ([`walk_test.json`](../pi/models/walk_test.json)).  **In the whole brain**, with the heading hold: greet 3/3, commands 9/12 (none done wrongly), toy 3/3, lights 3/3, shove 3/3, quiet 3/3, wall 3/3, but it wandered up to 30 cm during the command tests (A: 15) ([`brain_test_walkB.json`](../pi/models/brain_test_walkB.json)).  The first version, trained on steady commands only, lost every toy (toy 0/3) and fell more after shoves (shove 1/3) | option: `--walk B` |
 | **Sitting** | **1**: a fixed sitting pose | CMA-ES over joint angles ([`tune_poses.py`](../train/tune_poses.py)) | stays up 50% at full randomisation (the hand-written pose: 0%) | no |
 | | **2**: a crouch with the balance loop still running | trial of 24 depths, head poses and speeds | stays up **95%** (standing still: 97%); 100% at milder randomisation | **yes** |
 | **Fall warning** | **A**: a hand-set lean and tip-rate rule | | caught 118 of 118 falls, 5.4 false alarms an hour | backup |
@@ -314,8 +315,12 @@ and nearly all of the rest asking again rather than doing the wrong thing.  All 
   answer from the speech recogniser is now checked, and PIP asks again when it doesn't fit.
 - **The first walking network learned to stand still** (a close speed match was all it was paid
   for, and walking slowly earned nothing).  It was retrained with pay for progress towards the
-  asked speed and turn.  On its own it now walks better than the step pattern, but inside the
-  whole brain it drifted and fell more, so the step pattern stays the default (section 5).
+  asked speed and turn.  On its own it then walked better than the step pattern, but inside the
+  whole brain it drifted, fell more and lost toys: it had never practised walking backwards, or
+  commands that change several times a second, as the behaviours give.  Retrained on those, and
+  with the gyro holding its heading when it walks straight, it now does as well as the step
+  pattern in the whole brain.  The step pattern stays the default: it is simpler, and the most
+  tested (section 5).
 - **"Turn left" hardly turned** (the step pattern turns slowly: 15° instead of 60°).  Turns are
   now measured with the gyro: PIP keeps turning until it has turned far enough.
 - **Repeated maths was 50× slower than it should be** under load (thread oversubscription).
@@ -392,7 +397,7 @@ Run from `train/`.  Each one writes its model and card to `pi/models/`:
 | Script | What | Time on 4 CPU cores |
 |---|---|---|
 | `tune_gait.py` | walking model A | |
-| `train_walk_ppo.py --minutes 100` | walking model B | 100 min |
+| `train_walk_ppo.py --minutes 100`, then `train_walk_ppo.py --commands lively --init ../pi/models/walk_policy.npz --start-scale 1.0 --minutes 60` | walking model B, then its retraining on lively commands | 100 + 60 min |
 | `test_walk.py` | A against B | 2 min |
 | `tune_poses.py` | sitting | 3 min |
 | `train_fall_detector.py` | fall warning | 1 min |

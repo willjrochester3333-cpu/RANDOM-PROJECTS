@@ -1,14 +1,14 @@
 {
  "test": "train/test_brain.py: the whole brain on a simulated PIP in random rooms",
- "walking_model": "B (the 51-minute PPO checkpoint, pi/models/walk_policy.npz)",
- "note": "run before turn commands were measured with the gyro; compare with brain_test.json (model A)",
+ "walking_model": "B",
  "summary": {
-  "greet": "2/3",
-  "command": "6/12",
-  "toy": "0/3",
+  "greet": "3/3",
+  "command": "9/12",
+  "toy": "3/3",
   "lights": "3/3",
-  "shove": "1/3",
+  "shove": "3/3",
   "quiet": "3/3",
+  "wall": "3/3",
   "command_wrong_actions": 0,
   "command_asked_again": 4
  },
@@ -18,10 +18,10 @@
   "floor": 0.25,
   "share_happy": 1.0
  },
- "minutes": 2.8,
+ "minutes": 5.3,
  "results": {
   "greet": {
-   "passed": 2,
+   "passed": 3,
    "runs": 3,
    "details": [
     {
@@ -34,10 +34,10 @@
      "faces_seen": 1,
      "hellos": 1,
      "first_seen": 2.3,
-     "seconds": 23.3
+     "seconds": 20.1
     },
     {
-     "ok": false,
+     "ok": true,
      "person": {
       "dist": 1.4,
       "side": -0.35,
@@ -45,8 +45,8 @@
      },
      "faces_seen": 1,
      "hellos": 1,
-     "first_seen": 1.9,
-     "seconds": 16.0
+     "first_seen": 16.1,
+     "seconds": 18.1
     },
     {
      "ok": true,
@@ -57,13 +57,13 @@
      },
      "faces_seen": 1,
      "hellos": 1,
-     "first_seen": 10.9,
-     "seconds": 18.5
+     "first_seen": 8.5,
+     "seconds": 17.0
     }
    ]
   },
   "command": {
-   "passed": 6,
+   "passed": 9,
    "runs": 12,
    "details": [
     {
@@ -75,12 +75,12 @@
      "done": false,
      "asked_again": true,
      "wrong_action": false,
-     "moved_cm": 21.7,
-     "turned_deg": 15.3,
+     "moved_cm": 18.4,
+     "turned_deg": 0.4,
      "heard": [
       "sit down -> sit_down"
      ],
-     "seconds": 17.7
+     "seconds": 20.6
     },
     {
      "ok": true,
@@ -91,28 +91,28 @@
      "done": true,
      "asked_again": true,
      "wrong_action": false,
-     "moved_cm": 17.3,
-     "turned_deg": 32.8,
+     "moved_cm": 17.6,
+     "turned_deg": -1.5,
      "heard": [
       "come here -> come_here"
      ],
-     "seconds": 17.5
+     "seconds": 28.3
     },
     {
-     "ok": false,
+     "ok": true,
      "said": "turn left",
      "wanted": "turn_left",
      "wake_heard": true,
      "understood": "turn_left",
-     "done": false,
-     "asked_again": false,
+     "done": true,
+     "asked_again": true,
      "wrong_action": false,
-     "moved_cm": 34.0,
-     "turned_deg": -3.3,
+     "moved_cm": 5.4,
+     "turned_deg": 46.7,
      "heard": [
-      "turn left please -> turn_left"
+      "turn left -> turn_left"
      ],
-     "seconds": 12.8
+     "seconds": 18.5
     },
     {
      "ok": true,
@@ -123,12 +123,12 @@
      "done": true,
      "asked_again": false,
      "wrong_action": false,
-     "moved_cm": 16.4,
-     "turned_deg": 33.1,
+     "moved_cm": 17.0,
+     "turned_deg": -0.3,
      "heard": [
       "what's your name -> name"
      ],
-     "seconds": 16.2
+     "seconds": 19.2
     },
     {
      "ok": true,
@@ -139,31 +139,31 @@
      "done": true,
      "asked_again": false,
      "wrong_action": false,
-     "moved_cm": 22.5,
-     "turned_deg": 27.6,
+     "moved_cm": 21.9,
+     "turned_deg": -1.7,
      "heard": [
       "walk forward -> walk_forward"
      ],
-     "seconds": 14.1
+     "seconds": 15.9
     },
     {
-     "ok": false,
+     "ok": true,
      "said": "can you dance",
      "wanted": "dance",
      "wake_heard": true,
-     "understood": "nod",
-     "done": false,
-     "asked_again": true,
+     "understood": "dance",
+     "done": true,
+     "asked_again": false,
      "wrong_action": false,
-     "moved_cm": 16.9,
-     "turned_deg": 33.2,
+     "moved_cm": 0.0,
+     "turned_deg": 0.8,
      "heard": [
-      "can you nod -> nod"
+      "can you dance -> dance"
      ],
-     "seconds": 16.5
+     "seconds": 21.8
     },
     {
-     "ok": false,
+     "ok": true,
      "said": "you're a good boy",
      "wanted": "praise",
      "wake_heard": true,
@@ -171,12 +171,12 @@
      "done": true,
      "asked_again": true,
      "wrong_action": false,
-     "moved_cm": 11.1,
-     "turned_deg": 123.7,
+     "moved_cm": 16.9,
+     "turned_deg": -0.1,
      "heard": [
       "good boy -> praise"
      ],
-     "seconds": 15.2
+     "seconds": 17.3
     },
     {
      "ok": true,
@@ -187,12 +187,12 @@
      "done": true,
      "asked_again": false,
      "wrong_action": false,
-     "moved_cm": 16.2,
-     "turned_deg": -61.6,
+     "moved_cm": 5.9,
+     "turned_deg": -21.3,
      "heard": [
       "turn right -> turn_right"
      ],
-     "seconds": 21.4
+     "seconds": 20.4
     },
     {
      "ok": false,
@@ -203,10 +203,10 @@
      "done": false,
      "asked_again": false,
      "wrong_action": false,
-     "moved_cm": 29.1,
-     "turned_deg": 46.5,
+     "moved_cm": 30.2,
+     "turned_deg": 4.1,
      "heard": [],
-     "seconds": 15.9
+     "seconds": 17.9
     },
     {
      "ok": true,
@@ -217,12 +217,12 @@
      "done": true,
      "asked_again": false,
      "wrong_action": false,
-     "moved_cm": 23.6,
-     "turned_deg": 33.2,
+     "moved_cm": 22.5,
+     "turned_deg": 3.0,
      "heard": [
       "walk forward please -> walk_forward"
      ],
-     "seconds": 12.2
+     "seconds": 15.2
     },
     {
      "ok": true,
@@ -233,12 +233,12 @@
      "done": true,
      "asked_again": false,
      "wrong_action": false,
-     "moved_cm": 8.2,
-     "turned_deg": 3.9,
+     "moved_cm": 17.8,
+     "turned_deg": 1.2,
      "heard": [
       "what can you see -> what_do_you_see"
      ],
-     "seconds": 17.8
+     "seconds": 19.9
     },
     {
      "ok": false,
@@ -249,40 +249,40 @@
      "done": true,
      "asked_again": false,
      "wrong_action": false,
-     "moved_cm": 17.3,
-     "turned_deg": 12.0,
+     "moved_cm": 15.6,
+     "turned_deg": -4.9,
      "heard": [],
-     "seconds": 15.5
+     "seconds": 17.7
     }
    ]
   },
   "toy": {
-   "passed": 0,
+   "passed": 3,
    "runs": 3,
    "details": [
     {
-     "ok": false,
+     "ok": true,
      "toy": "teddy",
      "start_gap_cm": 41,
-     "end_gap_cm": 68,
+     "end_gap_cm": 18,
      "played": true,
-     "seconds": 14.5
+     "seconds": 17.1
     },
     {
-     "ok": false,
+     "ok": true,
      "toy": "car",
      "start_gap_cm": 69,
-     "end_gap_cm": 81,
+     "end_gap_cm": 27,
      "played": true,
-     "seconds": 25.0
+     "seconds": 34.9
     },
     {
-     "ok": false,
+     "ok": true,
      "toy": "duck",
      "start_gap_cm": 42,
-     "end_gap_cm": 44,
+     "end_gap_cm": 3,
      "played": true,
-     "seconds": 12.7
+     "seconds": 17.1
     }
    ]
   },
@@ -292,29 +292,29 @@
    "details": [
     {
      "ok": true,
-     "noticed_after_s": 10.7,
-     "slept_after_s": 10.8,
-     "light": 0.18,
-     "seconds": 21.7
+     "noticed_after_s": 10.4,
+     "slept_after_s": 10.4,
+     "light": 0.25,
+     "seconds": 26.9
     },
     {
      "ok": true,
-     "noticed_after_s": 0.1,
-     "slept_after_s": 2.6,
+     "noticed_after_s": 3.3,
+     "slept_after_s": 3.3,
      "light": 0.0,
-     "seconds": 26.7
+     "seconds": 28.5
     },
     {
      "ok": true,
-     "noticed_after_s": 7.7,
-     "slept_after_s": 7.7,
-     "light": 0.0,
-     "seconds": 16.2
+     "noticed_after_s": 10.0,
+     "slept_after_s": 10.0,
+     "light": 0.39,
+     "seconds": 18.9
     }
    ]
   },
   "shove": {
-   "passed": 1,
+   "passed": 3,
    "runs": 3,
    "details": [
     {
@@ -322,21 +322,21 @@
      "fell": true,
      "thanked": true,
      "mode": "stand",
-     "seconds": 13.5
+     "seconds": 16.2
     },
     {
-     "ok": false,
-     "fell": true,
+     "ok": true,
+     "fell": false,
      "thanked": false,
      "mode": "stand",
-     "seconds": 14.1
+     "seconds": 10.3
     },
     {
-     "ok": false,
+     "ok": true,
      "fell": true,
-     "thanked": false,
+     "thanked": true,
      "mode": "stand",
-     "seconds": 10.5
+     "seconds": 11.2
     }
    ]
   },
@@ -347,20 +347,50 @@
     {
      "ok": true,
      "false_wakes": 0,
-     "things_said": 0,
-     "seconds": 30.8
+     "things_said": 1,
+     "seconds": 43.4
     },
     {
      "ok": true,
      "false_wakes": 0,
      "things_said": 2,
-     "seconds": 30.6
+     "seconds": 43.8
     },
     {
      "ok": true,
      "false_wakes": 0,
-     "things_said": 5,
-     "seconds": 22.7
+     "things_said": 1,
+     "seconds": 31.2
+    }
+   ]
+  },
+  "wall": {
+   "passed": 3,
+   "runs": 3,
+   "details": [
+    {
+     "ok": true,
+     "start_gap_cm": 50,
+     "closest_cm": 17,
+     "end_gap_cm": 64,
+     "stopped": true,
+     "seconds": 15.0
+    },
+    {
+     "ok": true,
+     "start_gap_cm": 50,
+     "closest_cm": 8,
+     "end_gap_cm": 9,
+     "stopped": true,
+     "seconds": 12.0
+    },
+    {
+     "ok": true,
+     "start_gap_cm": 50,
+     "closest_cm": 18,
+     "end_gap_cm": 47,
+     "stopped": true,
+     "seconds": 9.9
     }
    ]
   }

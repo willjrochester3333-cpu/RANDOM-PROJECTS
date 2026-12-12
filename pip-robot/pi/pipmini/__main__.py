@@ -15,7 +15,8 @@ def main():
     ap.add_argument("--robot", default="real", choices=["real", "mock", "sim"])
     ap.add_argument("--walk", default="auto", choices=["auto", "A", "B"],
                     help="walking model: A = step pattern + balance feedback (auto), B = A + the learned "
-                         "network (walks faster and steadier alone, but drifted in the whole-brain test)")
+                         "network (faster and steadier, and as good as A in the whole-brain test, but it "
+                         "wanders more)")
     ap.add_argument("--asr", default="auto", choices=["auto", "sphinx", "vosk", "whisper"],
                     help="speech to text: auto = Vosk if installed, else PocketSphinx (the one tested in simulation)")
     a = ap.parse_args()

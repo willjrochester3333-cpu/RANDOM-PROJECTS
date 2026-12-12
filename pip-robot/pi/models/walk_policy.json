@@ -1,148 +1,134 @@
 {
  "model": "B: PPO residual network over model A (pi/pipmini/motion/policy.py)",
  "trained_by": "train/train_walk_ppo.py in the randomised 3-D simulation (128 robots at once), with a reward for following the walking command",
- "note": "training was cut short at 51 of its planned 100 minutes (the container restarted); this is its last saved copy",
- "env_steps_M": 29.82,
- "randomisation_scale_reached": 0.93,
+ "history": "first 29.8 M steps with steady commands (python3 train_walk_ppo.py --minutes 100, cut short at 51 minutes by a container restart), then retrained from that copy with --commands lively (backwards, commands that change every 0.2 to 1.2 s, steering while walking), at full randomisation",
+ "env_steps_M": 47.68,
+ "lively_steps_M": 17.86,
+ "randomisation_scale": "1.0 (full) for all of the lively training",
+ "walking_straight": "the controller holds the gyro heading while B walks straight (it drifts to the left without)",
+ "note": "a copy saved part-way through the lively training (the full run finished later); training was interrupted once by a container restart and carried on from its checkpoint",
  "test": "train/test_walk.py: the same unseen randomised robots for A and B, 10 s per command, small shoves",
  "test_summary": {
   "scale 0.6 without gestures": {
    "A": {
     "stayed_up": 0.969,
     "walk_4cm_s": 2.95,
-    "turn_left_rad_s": 0.147
+    "turn_left_rad_s": 0.147,
+    "turning_when_told_to_walk_4cm_s_straight_rad_s": 0.023
    },
    "B": {
     "stayed_up": 0.995,
-    "walk_4cm_s": 5.33,
-    "turn_left_rad_s": 0.409
+    "walk_4cm_s": 5.02,
+    "turn_left_rad_s": 0.41,
+    "turning_when_told_to_walk_4cm_s_straight_rad_s": 0.139
    }
   },
   "scale 0.6 with gestures": {
    "A": {
     "stayed_up": 0.615,
     "walk_4cm_s": 2.67,
-    "turn_left_rad_s": 0.127
+    "turn_left_rad_s": 0.127,
+    "turning_when_told_to_walk_4cm_s_straight_rad_s": 0.032
    },
    "B": {
-    "stayed_up": 0.875,
-    "walk_4cm_s": 5.84,
-    "turn_left_rad_s": 0.393
+    "stayed_up": 0.927,
+    "walk_4cm_s": 4.98,
+    "turn_left_rad_s": 0.424,
+    "turning_when_told_to_walk_4cm_s_straight_rad_s": 0.129
    }
   },
   "scale 1.0 without gestures": {
    "A": {
     "stayed_up": 0.828,
     "walk_4cm_s": 2.39,
-    "turn_left_rad_s": 0.089
+    "turn_left_rad_s": 0.089,
+    "turning_when_told_to_walk_4cm_s_straight_rad_s": 0.023
    },
    "B": {
-    "stayed_up": 0.974,
-    "walk_4cm_s": 5.15,
-    "turn_left_rad_s": 0.396
+    "stayed_up": 0.969,
+    "walk_4cm_s": 5.05,
+    "turn_left_rad_s": 0.415,
+    "turning_when_told_to_walk_4cm_s_straight_rad_s": 0.163
    }
   },
   "scale 1.0 with gestures": {
    "A": {
     "stayed_up": 0.406,
     "walk_4cm_s": 2.09,
-    "turn_left_rad_s": 0.083
+    "turn_left_rad_s": 0.083,
+    "turning_when_told_to_walk_4cm_s_straight_rad_s": 0.016
    },
    "B": {
-    "stayed_up": 0.74,
-    "walk_4cm_s": 4.67,
-    "turn_left_rad_s": 0.352
+    "stayed_up": 0.833,
+    "walk_4cm_s": 4.62,
+    "turn_left_rad_s": 0.431,
+    "turning_when_told_to_walk_4cm_s_straight_rad_s": 0.132
    }
   }
  },
  "log": [
   {
-   "it": 650,
-   "steps_M": 5.32,
-   "ep_return": 559.5,
-   "ep_len": 393.6,
-   "fall_share": 0.43,
-   "scale": 0.58
+   "it": 250,
+   "steps_M": 2.05,
+   "ep_return": 765.9,
+   "ep_len": 401.9,
+   "fall_share": 0.38
   },
   {
-   "it": 950,
-   "steps_M": 7.78,
-   "ep_return": 707.3,
-   "ep_len": 406.6,
-   "fall_share": 0.42,
-   "scale": 0.61
+   "it": 500,
+   "steps_M": 4.1,
+   "ep_return": 735.1,
+   "ep_len": 382.6,
+   "fall_share": 0.43
+  },
+  {
+   "it": 750,
+   "steps_M": 6.14,
+   "ep_return": 733.1,
+   "ep_len": 382.3,
+   "fall_share": 0.4
+  },
+  {
+   "it": 1000,
+   "steps_M": 8.19,
+   "ep_return": 774.5,
+   "ep_len": 404.8,
+   "fall_share": 0.31
   },
   {
    "it": 1250,
    "steps_M": 10.24,
-   "ep_return": 794.4,
-   "ep_len": 416.3,
-   "fall_share": 0.32,
-   "scale": 0.64
+   "ep_return": 673.4,
+   "ep_len": 396.8,
+   "fall_share": 0.39
   },
   {
-   "it": 1550,
-   "steps_M": 12.7,
-   "ep_return": 871.9,
-   "ep_len": 438.7,
-   "fall_share": 0.26,
-   "scale": 0.68
+   "it": 1500,
+   "steps_M": 12.29,
+   "ep_return": 845.9,
+   "ep_len": 434.0,
+   "fall_share": 0.25
   },
   {
-   "it": 1850,
-   "steps_M": 15.16,
-   "ep_return": 899.0,
-   "ep_len": 427.6,
-   "fall_share": 0.25,
-   "scale": 0.71
+   "it": 1750,
+   "steps_M": 14.34,
+   "ep_return": 799.7,
+   "ep_len": 413.5,
+   "fall_share": 0.3
   },
   {
-   "it": 2150,
-   "steps_M": 17.61,
-   "ep_return": 898.7,
-   "ep_len": 422.5,
-   "fall_share": 0.3,
-   "scale": 0.75
+   "it": 2000,
+   "steps_M": 16.39,
+   "ep_return": 749.5,
+   "ep_len": 393.3,
+   "fall_share": 0.41
   },
   {
-   "it": 2450,
-   "steps_M": 20.07,
-   "ep_return": 902.3,
-   "ep_len": 411.2,
-   "fall_share": 0.31,
-   "scale": 0.79
-  },
-  {
-   "it": 2750,
-   "steps_M": 22.53,
-   "ep_return": 880.9,
-   "ep_len": 414.6,
-   "fall_share": 0.35,
-   "scale": 0.83
-  },
-  {
-   "it": 3050,
-   "steps_M": 24.99,
-   "ep_return": 864.6,
-   "ep_len": 409.8,
-   "fall_share": 0.36,
-   "scale": 0.87
-  },
-  {
-   "it": 3350,
-   "steps_M": 27.44,
-   "ep_return": 885.5,
-   "ep_len": 406.8,
-   "fall_share": 0.33,
-   "scale": 0.9
-  },
-  {
-   "it": 3640,
-   "steps_M": 29.82,
-   "ep_return": 845.3,
-   "ep_len": 403.9,
-   "fall_share": 0.37,
-   "scale": 0.93
+   "it": 2180,
+   "steps_M": 17.86,
+   "ep_return": 767.8,
+   "ep_len": 403.1,
+   "fall_share": 0.35
   }
  ]
 }
