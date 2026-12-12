@@ -1,11 +1,23 @@
 # Code for PIP Mini's Raspberry Pi
 
-Scripts that run on the robot's Raspberry Pi 5, to test each part as you wire it
-([`docs/WIRING.md`](../docs/WIRING.md)).
+Everything that runs on the robot's Raspberry Pi 5.  **How to install it, set it up and run it:
+[`docs/SOFTWARE.md`](../docs/SOFTWARE.md).**
+
+| what | where |
+|---|---|
+| install everything (run as your normal user) | `bash install.sh` ([`install.sh`](install.sh)) |
+| PIP's brain: motion, vision, voice, feelings, behaviours | [`pipmini/`](pipmini/) (`python3 -m pipmini`) |
+| set-up and test tools: check, calibrate, enroll, teach, mic_test, say, speed | [`pipmini/tools/`](pipmini/tools/) |
+| the trained models and their test results | [`models/`](models/) (made in [`train/`](../train/)) |
+| unit tests (`python3 -m pytest tests`) | [`tests/`](tests/) |
+| the eye LED test, below | [`led_test.py`](led_test.py) |
+
+## Testing parts as you wire them
 
 | script | tests | needs |
 |---|---|---|
 | [`led_test.py`](led_test.py) | the eye LED strip: every LED, the colour order, white, PIP's mood colours, a rainbow and a smooth fade | an addressable 5 V strip on Pi pin 19; SPI switched on |
+| `python3 -m pipmini.tools.check` | every part, one at a time (servos, IMU, sonar, LEDs, laser, camera, microphone, speaker) | `bash install.sh` first |
 
 ## LED strip test
 

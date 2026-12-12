@@ -173,6 +173,7 @@ cat <<EOF
 Done.  Next (each explained in docs/SOFTWARE.md):
   source ~/pip-venv/bin/activate && cd $HERE
   python3 -m pipmini.tools.check              # every part, one at a time
+  python3 -m pipmini.tools.speed              # is the Pi fast enough for every model?
   python3 -m pipmini.tools.calibrate servos   # then imu, laser, light
   python3 -m pipmini.tools.enroll             # your "hey PIP"
   python3 -m pipmini                          # PIP!

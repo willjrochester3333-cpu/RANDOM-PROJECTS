@@ -144,6 +144,14 @@ Do these once, in this order, with PIP built and powered.  Everything they learn
 Handy checks: `python3 -m pipmini.tools.mic_test` shows what PIP hears, and
 `python3 -m pipmini.tools.say "Hello!" --feeling joy` makes it talk.
 
+**Is the Pi fast enough?**  `python3 -m pipmini.tools.speed` times every model against how often
+PIP runs it, and says ok, tight or too slow for each.  On the computer used here (no Pi), all
+the always-on parts together used about a quarter of one core: faces 25 ms a picture, toys
+3 ms, the wake word 3 ms per 80 ms of sound, balance and walking 0.2 ms, and a command was
+understood 0.23 s after it ended.  A Pi 5 is perhaps 2 to 3 times slower per core, which still
+leaves plenty of room.  If faces come out too slow, PIP can look for them less often:
+`FACE_EVERY` in `pipmini/vision/__init__.py` (0.15 s now).
+
 ## 4. Run PIP
 
 ```bash
