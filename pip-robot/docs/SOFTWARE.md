@@ -166,8 +166,8 @@ python3 -m pipmini
 - **Options:**
   - `--no-vision` or `--no-ears` switch off the camera or the microphone;
   - `--voice espeak`, `--voice piper` or `--voice chirps` pick the voice;
-  - `--walk A` walks with the step pattern instead of the walking network (model B, the
-    default), if B ever misbehaves on the real robot;
+  - `--walk B` walks with the learned network on top of the step pattern (see section 5: it
+    walks better on its own but did worse inside the whole brain in simulation);
   - `--asr sphinx` or `--asr vosk` pick the speech recogniser.  By default PIP uses Vosk when
     the installer could fetch it (it usually understands real voices better, but it could not be
     tested here), and otherwise PocketSphinx, the one tested in simulation.  If PIP mishears a
@@ -192,8 +192,8 @@ than a careful build should be.
 
 | Job | Models | Made by | Result in simulation | Used |
 |---|---|---|---|---|
-| **Walking** | **A**: a step pattern (17 numbers) with IMU balance feedback | CMA-ES: 80 rounds of 16 tries on randomised robots ([`tune_gait.py`](../train/tune_gait.py)) | walks 1.8 to 3.9 cm/s when asked for 2 to 6 (1.7 to 2.9 at full randomisation), and barely turns (0.1 rad/s when asked for 0.3); stays up 83% of 10 s tries at full randomisation, 41% while also waving its arms and head about wildly (61% with the half-size arm and nod gestures PIP now uses while it walks) | backup (`--walk A`) |
-| | **B**: A plus a neural network's corrections | PPO reinforcement learning, 128 robots at once ([`train_walk_ppo.py`](../train/train_walk_ppo.py)) | on the same unseen robots as A: stays up **97%** of 10 s tries at full randomisation (A: 83%), and **74%** while waving its arms and head about wildly (A: 41%); walks 3.2 to 6.9 cm/s when asked for 2 to 6 and turns 0.4 rad/s when asked for 0.3, so it does what it's told far better than A, if a little too keenly.  Small faults: it drifts right about 4° a second when walking straight and creeps forward about 1.4 cm/s when told to march on the spot.  Trained for 51 minutes (the run was cut short) ([`walk_test.json`](../pi/models/walk_test.json)) | **yes** |
+| **Walking** | **A**: a step pattern (17 numbers) with IMU balance feedback | CMA-ES: 80 rounds of 16 tries on randomised robots ([`tune_gait.py`](../train/tune_gait.py)) | walks 1.8 to 3.9 cm/s when asked for 2 to 6 (1.7 to 2.9 at full randomisation), and barely turns (0.1 rad/s when asked for 0.3); stays up 83% of 10 s tries at full randomisation, 41% while also waving its arms and head about wildly (61% with the half-size arm and nod gestures PIP now uses while it walks).  Because it turns so slowly, "turn left" now turns until the gyro says PIP has turned 60° | **yes** |
+| | **B**: A plus a neural network's corrections | PPO reinforcement learning, 128 robots at once ([`train_walk_ppo.py`](../train/train_walk_ppo.py)) | on the same unseen robots as A: stays up **97%** of 10 s tries at full randomisation (A: 83%), and **74%** while waving its arms and head about wildly (A: 41%); walks 3.2 to 6.9 cm/s when asked for 2 to 6 and turns 0.4 rad/s when asked for 0.3, so it does what it's told far better than A, if a little too keenly.  Small faults: it drifts right about 4° a second when walking straight and creeps forward about 1.4 cm/s when told to march on the spot.  Trained for 51 minutes (the run was cut short) ([`walk_test.json`](../pi/models/walk_test.json)).  **But inside the whole brain it did worse than A**: during the command tests PIP wandered 11 to 34 cm (A: 0 to 15 cm), it fell more after shoves, and it never got closer to a toy (greet 2/3, toy 0/3, shove 1/3, where A got 3/3, 3/3, 3/3; [`brain_test_walkB.json`](../pi/models/brain_test_walkB.json)).  It never trained on walking backwards, or on commands that change several times a second, as the behaviours' do | option: `--walk B` |
 | **Sitting** | **1**: a fixed sitting pose | CMA-ES over joint angles ([`tune_poses.py`](../train/tune_poses.py)) | stays up 50% at full randomisation (the hand-written pose: 0%) | no |
 | | **2**: a crouch with the balance loop still running | trial of 24 depths, head poses and speeds | stays up **95%** (standing still: 97%); 100% at milder randomisation | **yes** |
 | **Fall warning** | **A**: a hand-set lean and tip-rate rule | | caught 118 of 118 falls, 5.4 false alarms an hour | backup |
@@ -225,8 +225,8 @@ its chin, goes limp to save its gears, and asks to be stood up.
 
 | Job | Models | Made by | Result in simulation | Used |
 |---|---|---|---|---|
-| **Wake word "hey PIP"** | **A**: openWakeWord's speech features (pre-trained on real speech) plus a small head PIP learned | 600 "hey PIP"s and 1200 other sounds by synthetic voices in simulated rooms ([`train_wakeword_head.py`](../train/train_wakeword_head.py)) | unseen voices: 69% caught | **yes** |
-| | **A + D**: A, with PocketSphinx keyword spotting as a second opinion | the rule was picked on training voices ([`test_wakeword_combo.py`](../train/test_wakeword_combo.py)) | unseen voices: **80% caught**, the same false wakes | **yes** |
+| **Wake word "hey PIP"** | **A**: openWakeWord's speech features (pre-trained on real speech) plus a small head PIP learned | 1000 "hey PIP"s and 1800 other sounds by synthetic voices in simulated rooms, plus a copy of each with the voice made higher or deeper, so it copes with voices unlike the ones it heard ([`train_wakeword_head.py`](../train/train_wakeword_head.py)) | unseen voices: 71% caught on its own | **yes** |
+| | **A + D**: A, with PocketSphinx keyword spotting as a second opinion | the rule was picked on training voices ([`test_wakeword_combo.py`](../train/test_wakeword_combo.py)) | unseen voices: **90% caught** (194 tries; the first head, trained on fewer clips and without the changed-voice copies, caught 84%) | **yes** |
 | | **B**: your own voice (5 recordings, `enroll`) | dynamic time warping on the same features | 64% caught | after `enroll` |
 | | **C**: a small network from scratch | synthetic voices only | 2% on unseen voices: it only knows the voices it trained on | last resort |
 | **Words** | **A**: PocketSphinx with PIP's grammar | tested on 150 unseen synthetic voices in rooms ([`test_voice.py`](../train/test_voice.py)) | end of speech found 100%; exact words 78%; meaning right 88%; body commands right 91% | **yes** |
@@ -235,9 +235,12 @@ its chin, goes limp to save its gears, and asks to be stood up.
 | **Meaning** | a learned classifier over words and letter patterns, plus keyword rules | 32,400 generated phrasings with simulated recognition slips ([`train_intent.py`](../train/train_intent.py)) | unseen phrasings with slips: 80% right (rules alone: 60%); chat never mistaken for a movement command | **yes** |
 | **Voice** | Piper (natural, optional), eSpeak (clear, robotic), chirps (duck noises) | | eSpeak renders a sentence in about 10 ms | best available |
 
-The wake-word rates come from a dense test: a 10-minute stream packed with sound-alike words
-and sentences.  That stream gave 12 false wakes an hour, so a normal room should give far
-fewer.  Real voices differ from synthetic ones: run `enroll` (model B) and check with
+The wake-word rates come from dense tests: 30 minutes of recordings packed with sound-alike
+words ("hey Pete", "happy", "hey pip pip") and sentences.  There PIP woke by mistake 58 times
+an hour (the first head: 42).  In 30 minutes of nonstop everyday chatter it woke by mistake 16
+times an hour (the first head: 14), and for 160 everyday sentences said one at a time, never.
+After a false wake PIP only listens for a few seconds, and asks "say that again?" at most once
+every 30 s.  Real voices differ from synthetic ones: run `enroll` (model B) and check with
 `mic_test`.
 
 ### Feeling
@@ -255,15 +258,19 @@ back into the microphone.  Each scenario is scored:
 
 | Scenario | Pass if | Before fixes | After fixes |
 |---|---|---|---|
-| greet | someone 0.8 to 1.5 m away (head 0.45 to 1.45 m up): PIP notices and says hello once | 1/3 | BRAIN_GREET |
-| command | "hey PIP" + one of 12 commands: understood and done | 6/12 | BRAIN_COMMAND |
-| toy | a toy 35 to 70 cm away: PIP notices it and goes closer | 1/3 | BRAIN_TOY |
-| lights | lights off: PIP notices and goes to sleep | 3/3 | BRAIN_LIGHTS |
-| shove | a hard push: stays up, or falls safely, asks for help and thanks you | 2/3 | BRAIN_SHOVE |
-| quiet | 40 s alone: never wakes itself with its own voice | 3/3 | BRAIN_QUIET |
+| greet | someone 0.8 to 1.5 m away (head 0.45 to 1.45 m up): PIP notices and says hello once | 1/3 | **3/3** |
+| command | "hey PIP" + one of 12 commands: understood and done | 6/12 | **8/12** |
+| toy | a toy 35 to 70 cm away: PIP notices it and goes closer | 1/3 | **3/3** |
+| lights | lights off: PIP notices and goes to sleep | 3/3 | **3/3** |
+| shove | a hard push: stays up, or falls safely, asks for help and thanks you | 2/3 | **3/3** |
+| quiet | 40 s alone: never wakes itself with its own voice | 3/3 | **3/3** |
 
-Across every run, pleasure never fell below BRAIN_LOWEST (floor 0.25), and PIP was happy
-(above 0.3) BRAIN_HAPPY of the time.
+Across every run, pleasure never fell below 0.45 (floor 0.25), and PIP was happy
+(above 0.3) 100% of the time.
+
+The four commands that failed: twice "hey PIP" wasn't heard, and twice PIP wasn't sure what it
+had heard and asked "say that again?" (once it had heard right; once it had heard "can you nod"
+for "can you dance").  In the test nobody says it again.  PIP never did the wrong thing.  All results, run by run: [`brain_test.json`](../pi/models/brain_test.json).
 
 **Bugs the simulation found, all fixed:**
 - **Sitting toppled PIP over.**  A fixed pose has no balance feedback, so sitting is now a
@@ -295,8 +302,10 @@ Across every run, pleasure never fell below BRAIN_LOWEST (floor 0.25), and PIP w
   answer from the speech recogniser is now checked, and PIP asks again when it doesn't fit.
 - **The first walking network learned to stand still** (a close speed match was all it was paid
   for, and walking slowly earned nothing).  It was retrained with pay for progress towards the
-  asked speed and turn, and now beats the step pattern (section 5).  That pay runs up to 1.2
-  times the asked speed, which is why it walks a little fast.
+  asked speed and turn.  On its own it now walks better than the step pattern, but inside the
+  whole brain it drifted and fell more, so the step pattern stays the default (section 5).
+- **"Turn left" hardly turned** (the step pattern turns slowly: 15° instead of 60°).  Turns are
+  now measured with the gyro: PIP keeps turning until it has turned far enough.
 - **Repeated maths was 50× slower than it should be** under load (thread oversubscription).
   This is fixed.
 
@@ -349,12 +358,12 @@ Run from `train/`.  Each one writes its model and card to `pi/models/`:
 | `train_fall_detector.py` | fall warning | 1 min |
 | `train_objects.py` | toy detector | 30 min |
 | `test_faces.py`, `test_scene.py`, `test_depth.py` | vision checks | |
-| `train_wakeword_head.py`, `test_wakeword_combo.py` | wake word | 15 min |
+| `train_wakeword_head.py`, then `test_wakeword_combo.py` | wake word | 10 min |
 | `train_intent.py`, `test_voice.py` | understanding | |
 | `tune_asr_check.py` | when to ask "say that again?" | 15 min |
 | `tune_teachme.py` | names you teach it | 4 min |
 | `tune_emotions.py` | feelings | |
-| `test_brain.py --runs 3` | everything together | 15 to 25 min |
+| `test_brain.py --runs 3 --jobs 4` | everything together | 3 min (15 to 25 with one job) |
 
 The ones with no time listed take from a few minutes to about half an hour.
 

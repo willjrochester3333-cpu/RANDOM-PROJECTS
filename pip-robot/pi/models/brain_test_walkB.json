@@ -1,0 +1,368 @@
+{
+ "test": "train/test_brain.py: the whole brain on a simulated PIP in random rooms",
+ "walking_model": "B (the 51-minute PPO checkpoint, pi/models/walk_policy.npz)",
+ "note": "run before turn commands were measured with the gyro; compare with brain_test.json (model A)",
+ "summary": {
+  "greet": "2/3",
+  "command": "6/12",
+  "toy": "0/3",
+  "lights": "3/3",
+  "shove": "1/3",
+  "quiet": "3/3",
+  "command_wrong_actions": 0,
+  "command_asked_again": 4
+ },
+ "cheerful": {
+  "lowest_pleasure": 0.445,
+  "mean_pleasure": 0.632,
+  "floor": 0.25,
+  "share_happy": 1.0
+ },
+ "minutes": 2.8,
+ "results": {
+  "greet": {
+   "passed": 2,
+   "runs": 3,
+   "details": [
+    {
+     "ok": true,
+     "person": {
+      "dist": 1.02,
+      "side": -0.22,
+      "head_height": 1.0
+     },
+     "faces_seen": 1,
+     "hellos": 1,
+     "first_seen": 2.3,
+     "seconds": 23.3
+    },
+    {
+     "ok": false,
+     "person": {
+      "dist": 1.4,
+      "side": -0.35,
+      "head_height": 1.0
+     },
+     "faces_seen": 1,
+     "hellos": 1,
+     "first_seen": 1.9,
+     "seconds": 16.0
+    },
+    {
+     "ok": true,
+     "person": {
+      "dist": 1.4,
+      "side": -0.18,
+      "head_height": 1.45
+     },
+     "faces_seen": 1,
+     "hellos": 1,
+     "first_seen": 10.9,
+     "seconds": 18.5
+    }
+   ]
+  },
+  "command": {
+   "passed": 6,
+   "runs": 12,
+   "details": [
+    {
+     "ok": false,
+     "said": "sit down",
+     "wanted": "sit_down",
+     "wake_heard": true,
+     "understood": "sit_down",
+     "done": false,
+     "asked_again": true,
+     "wrong_action": false,
+     "moved_cm": 21.7,
+     "turned_deg": 15.3,
+     "heard": [
+      "sit down -> sit_down"
+     ],
+     "seconds": 17.7
+    },
+    {
+     "ok": true,
+     "said": "come here",
+     "wanted": "come_here",
+     "wake_heard": true,
+     "understood": "come_here",
+     "done": true,
+     "asked_again": true,
+     "wrong_action": false,
+     "moved_cm": 17.3,
+     "turned_deg": 32.8,
+     "heard": [
+      "come here -> come_here"
+     ],
+     "seconds": 17.5
+    },
+    {
+     "ok": false,
+     "said": "turn left",
+     "wanted": "turn_left",
+     "wake_heard": true,
+     "understood": "turn_left",
+     "done": false,
+     "asked_again": false,
+     "wrong_action": false,
+     "moved_cm": 34.0,
+     "turned_deg": -3.3,
+     "heard": [
+      "turn left please -> turn_left"
+     ],
+     "seconds": 12.8
+    },
+    {
+     "ok": true,
+     "said": "what's your name",
+     "wanted": "name",
+     "wake_heard": true,
+     "understood": "name",
+     "done": true,
+     "asked_again": false,
+     "wrong_action": false,
+     "moved_cm": 16.4,
+     "turned_deg": 33.1,
+     "heard": [
+      "what's your name -> name"
+     ],
+     "seconds": 16.2
+    },
+    {
+     "ok": true,
+     "said": "walk forward",
+     "wanted": "walk_forward",
+     "wake_heard": true,
+     "understood": "walk_forward",
+     "done": true,
+     "asked_again": false,
+     "wrong_action": false,
+     "moved_cm": 22.5,
+     "turned_deg": 27.6,
+     "heard": [
+      "walk forward -> walk_forward"
+     ],
+     "seconds": 14.1
+    },
+    {
+     "ok": false,
+     "said": "can you dance",
+     "wanted": "dance",
+     "wake_heard": true,
+     "understood": "nod",
+     "done": false,
+     "asked_again": true,
+     "wrong_action": false,
+     "moved_cm": 16.9,
+     "turned_deg": 33.2,
+     "heard": [
+      "can you nod -> nod"
+     ],
+     "seconds": 16.5
+    },
+    {
+     "ok": false,
+     "said": "you're a good boy",
+     "wanted": "praise",
+     "wake_heard": true,
+     "understood": "praise",
+     "done": true,
+     "asked_again": true,
+     "wrong_action": false,
+     "moved_cm": 11.1,
+     "turned_deg": 123.7,
+     "heard": [
+      "good boy -> praise"
+     ],
+     "seconds": 15.2
+    },
+    {
+     "ok": true,
+     "said": "turn right",
+     "wanted": "turn_right",
+     "wake_heard": true,
+     "understood": "turn_right",
+     "done": true,
+     "asked_again": false,
+     "wrong_action": false,
+     "moved_cm": 16.2,
+     "turned_deg": -61.6,
+     "heard": [
+      "turn right -> turn_right"
+     ],
+     "seconds": 21.4
+    },
+    {
+     "ok": false,
+     "said": "how are you",
+     "wanted": "how_are_you",
+     "wake_heard": false,
+     "understood": null,
+     "done": false,
+     "asked_again": false,
+     "wrong_action": false,
+     "moved_cm": 29.1,
+     "turned_deg": 46.5,
+     "heard": [],
+     "seconds": 15.9
+    },
+    {
+     "ok": true,
+     "said": "walk forward please",
+     "wanted": "walk_forward",
+     "wake_heard": true,
+     "understood": "walk_forward",
+     "done": true,
+     "asked_again": false,
+     "wrong_action": false,
+     "moved_cm": 23.6,
+     "turned_deg": 33.2,
+     "heard": [
+      "walk forward please -> walk_forward"
+     ],
+     "seconds": 12.2
+    },
+    {
+     "ok": true,
+     "said": "what can you see",
+     "wanted": "what_do_you_see",
+     "wake_heard": true,
+     "understood": "what_do_you_see",
+     "done": true,
+     "asked_again": false,
+     "wrong_action": false,
+     "moved_cm": 8.2,
+     "turned_deg": 3.9,
+     "heard": [
+      "what can you see -> what_do_you_see"
+     ],
+     "seconds": 17.8
+    },
+    {
+     "ok": false,
+     "said": "tell me a joke",
+     "wanted": "tell_joke",
+     "wake_heard": false,
+     "understood": null,
+     "done": true,
+     "asked_again": false,
+     "wrong_action": false,
+     "moved_cm": 17.3,
+     "turned_deg": 12.0,
+     "heard": [],
+     "seconds": 15.5
+    }
+   ]
+  },
+  "toy": {
+   "passed": 0,
+   "runs": 3,
+   "details": [
+    {
+     "ok": false,
+     "toy": "teddy",
+     "start_gap_cm": 41,
+     "end_gap_cm": 68,
+     "played": true,
+     "seconds": 14.5
+    },
+    {
+     "ok": false,
+     "toy": "car",
+     "start_gap_cm": 69,
+     "end_gap_cm": 81,
+     "played": true,
+     "seconds": 25.0
+    },
+    {
+     "ok": false,
+     "toy": "duck",
+     "start_gap_cm": 42,
+     "end_gap_cm": 44,
+     "played": true,
+     "seconds": 12.7
+    }
+   ]
+  },
+  "lights": {
+   "passed": 3,
+   "runs": 3,
+   "details": [
+    {
+     "ok": true,
+     "noticed_after_s": 10.7,
+     "slept_after_s": 10.8,
+     "light": 0.18,
+     "seconds": 21.7
+    },
+    {
+     "ok": true,
+     "noticed_after_s": 0.1,
+     "slept_after_s": 2.6,
+     "light": 0.0,
+     "seconds": 26.7
+    },
+    {
+     "ok": true,
+     "noticed_after_s": 7.7,
+     "slept_after_s": 7.7,
+     "light": 0.0,
+     "seconds": 16.2
+    }
+   ]
+  },
+  "shove": {
+   "passed": 1,
+   "runs": 3,
+   "details": [
+    {
+     "ok": true,
+     "fell": true,
+     "thanked": true,
+     "mode": "stand",
+     "seconds": 13.5
+    },
+    {
+     "ok": false,
+     "fell": true,
+     "thanked": false,
+     "mode": "stand",
+     "seconds": 14.1
+    },
+    {
+     "ok": false,
+     "fell": true,
+     "thanked": false,
+     "mode": "stand",
+     "seconds": 10.5
+    }
+   ]
+  },
+  "quiet": {
+   "passed": 3,
+   "runs": 3,
+   "details": [
+    {
+     "ok": true,
+     "false_wakes": 0,
+     "things_said": 0,
+     "seconds": 30.8
+    },
+    {
+     "ok": true,
+     "false_wakes": 0,
+     "things_said": 2,
+     "seconds": 30.6
+    },
+    {
+     "ok": true,
+     "false_wakes": 0,
+     "things_said": 5,
+     "seconds": 22.7
+    }
+   ]
+  }
+ }
+}

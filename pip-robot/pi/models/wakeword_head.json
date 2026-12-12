@@ -3,43 +3,44 @@
  "trained_by": "train/train_wakeword_head.py on synthetic voices in simulated rooms",
  "features": "openWakeWord v0.5.1 melspectrogram.onnx + embedding_model.onnx",
  "train_clips": {
-  "wake": 600,
-  "other": 1200
+  "wake": 1000,
+  "other": 1800
  },
- "windows": 10140,
+ "windows": 16860,
+ "voice_change_copies": true,
  "windows_check": {
-  "threshold": 0.99,
-  "caught": 0.792,
-  "false_windows": 0.04
+  "threshold": 0.97,
+  "caught": 0.815,
+  "false_windows": 0.0451
  },
  "windows_unseen_voices": {
-  "caught": 0.589,
-  "false_windows": 0.044
+  "caught": 0.645,
+  "false_windows": 0.0395
  },
  "own_voice_templates": {
   "said": 25,
-  "caught": 16,
-  "catch_rate": 0.64,
-  "false_wakes": 3,
-  "false_per_hour": 45.0
+  "caught": 24,
+  "catch_rate": 0.96,
+  "false_wakes": 7,
+  "false_per_hour": 105.0
  },
- "template_threshold": 0.033,
- "template_loose": 0.073,
+ "template_threshold": 0.0357,
+ "template_loose": 0.077,
  "template_head_assist": 0.99,
  "check_stream": {
-  "threshold": 0.99,
+  "threshold": 0.97,
   "need": 3,
-  "caught": 0.898,
-  "false_per_hour": 27.0
+  "caught": 0.945,
+  "false_per_hour": 21.0
  },
  "stream_unseen_voices": {
   "said": 64,
-  "caught": 48,
-  "catch_rate": 0.75,
-  "false_wakes": 3,
-  "false_per_hour": 18.0
+  "caught": 50,
+  "catch_rate": 0.781,
+  "false_wakes": 6,
+  "false_per_hour": 36.0
  },
- "minutes": 11.5,
+ "minutes": 7.5,
  "stream_rule": {
   "threshold": 0.97,
   "need": 3,
@@ -53,27 +54,27 @@
   "head 0.99 x3": {
    "check (training voices)": {
     "said": 62,
-    "caught": 0.887,
-    "false_wakes": 4,
-    "false_per_hour": 24.0
+    "caught": 0.855,
+    "false_wakes": 1,
+    "false_per_hour": 6.0
    },
    "unseen voices": {
     "said": 61,
-    "caught": 0.689,
-    "false_wakes": 2,
-    "false_per_hour": 12.0
+    "caught": 0.705,
+    "false_wakes": 1,
+    "false_per_hour": 6.0
    }
   },
   "head 0.97 x3": {
    "check (training voices)": {
     "said": 62,
-    "caught": 0.919,
-    "false_wakes": 4,
-    "false_per_hour": 24.0
+    "caught": 0.903,
+    "false_wakes": 1,
+    "false_per_hour": 6.0
    },
    "unseen voices": {
     "said": 61,
-    "caught": 0.721,
+    "caught": 0.705,
     "false_wakes": 2,
     "false_per_hour": 12.0
    }
@@ -81,15 +82,43 @@
   "head 0.97 x3 + PocketSphinx": {
    "check (training voices)": {
     "said": 62,
-    "caught": 0.984,
-    "false_wakes": 4,
-    "false_per_hour": 24.0
+    "caught": 0.952,
+    "false_wakes": 1,
+    "false_per_hour": 6.0
    },
    "unseen voices": {
     "said": 61,
-    "caught": 0.803,
-    "false_wakes": 2,
-    "false_per_hour": 12.0
+    "caught": 0.836,
+    "false_wakes": 3,
+    "false_per_hour": 18.0
+   }
+  }
+ },
+ "bigger_test": {
+  "what": "3 fresh 10-minute dense recordings by unseen voices (194 'hey PIP's among sound-alikes and sentences), 3 x 10 minutes of nonstop everyday chatter (874 sentences, no 'hey PIP'), and 160 everyday sentences said one at a time; the head used before is 'previous'",
+  "rule": "head 0.97 x3 + PocketSphinx",
+  "this_head": {
+   "caught": 0.902,
+   "false_per_hour_dense": 58,
+   "false_per_hour_chatter": 16,
+   "false_wakes_single_sentences": 0
+  },
+  "previous": {
+   "caught": 0.835,
+   "false_per_hour_dense": 42,
+   "false_per_hour_chatter": 14,
+   "false_wakes_single_sentences": 0
+  },
+  "stricter_head_0_99": {
+   "this_head": {
+    "caught": 0.887,
+    "false_per_hour_dense": 52,
+    "false_per_hour_chatter": 16
+   },
+   "previous": {
+    "caught": 0.814,
+    "false_per_hour_dense": 36,
+    "false_per_hour_chatter": 14
    }
   }
  }

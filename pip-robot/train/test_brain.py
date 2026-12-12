@@ -42,6 +42,9 @@ COMMANDS = [
 ]
 
 
+WALK = os.environ.get("PIP_WALK", "auto")        # walking model; --walk sets it (workers inherit it)
+
+
 def make(seed, people=(), toys=(), ears=True):
     r = S.SimRobot(seed=seed)
     r.start = np.array(S.free_start(r.room, r.rng, clear=1.6))
@@ -49,7 +52,7 @@ def make(seed, people=(), toys=(), ears=True):
         r.put_toy(kind, r.room_point_ahead(dist, side)[:2])
     for dist, side, z in people:
         r.add_person(r.room_point_ahead(dist, side)[:2], head_z=z)
-    b = Brain(r, clock=r.clock, voice_engine="espeak", use_ears=ears)
+    b = Brain(r, clock=r.clock, voice_engine="espeak", use_ears=ears, motion_model=WALK)
     return r, b
 
 
@@ -187,32 +190,57 @@ def quiet(seed, pads):
 SCENARIOS = dict(greet=greet, command=command, toy=toy, lights=lights, shove=shove, quiet=quiet)
 
 
+def one_run(task):
+    """one scenario run (also in a worker process): (name, i, result, pleasure samples)"""
+    name, i, seed = task
+    pads = []
+    t1 = time.time()
+    random.seed(seed)                            # the brain's own dice too: runs repeat exactly
+    try:
+        res = SCENARIOS[name](seed, pads)
+    except Exception as e:                       # a crash is a failure, with the reason
+        res = dict(ok=False, error=f"{type(e).__name__}: {e}", where=traceback.format_exc(limit=3)[-400:])
+    res["seconds"] = round(time.time() - t1, 1)
+    return name, i, res, pads
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--only", default=None)
     ap.add_argument("--seed", type=int, default=100)
     ap.add_argument("--out", default=os.path.join(C.MODELS, "brain_test.json"))
+    ap.add_argument("--jobs", type=int, default=1, help="runs at once, in separate processes")
+    ap.add_argument("--walk", choices=["auto", "A", "B"], default="auto", help="walking model")
     args = ap.parse_args()
+    global WALK
+    WALK = os.environ["PIP_WALK"] = args.walk
     t0 = time.time()
     results = {}
     pads = []
-    for name, fn in SCENARIOS.items():
+    tasks = []
+    for name in SCENARIOS:
         if args.only and name not in args.only.split(","):
             continue
-        rows = []
         n = args.runs * (4 if name == "command" else 1)
         for i in range(n):
-            seed = args.seed + 17 * i + zlib.crc32(name.encode()) % 7      # the same rooms every time
-            t1 = time.time()
-            random.seed(seed)                            # the brain's own dice too: runs repeat exactly
-            try:
-                res = fn(seed, pads)
-            except Exception as e:                       # a crash is a failure, with the reason
-                res = dict(ok=False, error=f"{type(e).__name__}: {e}", where=traceback.format_exc(limit=3)[-400:])
-            res["seconds"] = round(time.time() - t1, 1)
-            rows.append(res)
+            tasks.append((name, i, args.seed + 17 * i + zlib.crc32(name.encode()) % 7))   # the same rooms every time
+    done = {}
+    if args.jobs > 1:
+        import multiprocessing as mp
+        with mp.get_context("spawn").Pool(args.jobs) as pool:
+            for name, i, res, p in pool.imap_unordered(one_run, tasks):
+                done[(name, i)] = res
+                pads += p
+                print(name, i, json.dumps(res), flush=True)
+    else:
+        for task in tasks:
+            name, i, res, p = one_run(task)
+            done[(name, i)] = res
+            pads += p
             print(name, i, json.dumps(res), flush=True)
+    for name in dict.fromkeys(t[0] for t in tasks):
+        rows = [done[k] for k in sorted(k for k in done if k[0] == name)]
         results[name] = dict(passed=sum(r["ok"] for r in rows), runs=len(rows), details=rows)
     p = np.array(pads) if pads else np.array([0.0])
     from pipmini.emotion.core import CHEER_FLOOR
@@ -222,7 +250,7 @@ def main():
         summary["command_wrong_actions"] = sum(bool(r.get("wrong_action")) for r in rows)
         summary["command_asked_again"] = sum(bool(r.get("asked_again")) for r in rows)
     out = dict(test="train/test_brain.py: the whole brain on a simulated PIP in random rooms",
-               summary=summary, cheerful=dict(lowest_pleasure=round(float(p.min()), 3),
+               walking_model=WALK, summary=summary, cheerful=dict(lowest_pleasure=round(float(p.min()), 3),
                                               mean_pleasure=round(float(p.mean()), 3),
                                               floor=CHEER_FLOOR, share_happy=round(float((p > 0.3).mean()), 3)),
                minutes=round((time.time() - t0) / 60, 1), results=results)

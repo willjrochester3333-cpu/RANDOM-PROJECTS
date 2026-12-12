@@ -167,9 +167,11 @@ def main():
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--epochs", type=int, default=40)
     ap.add_argument("--quick", action="store_true")
-    ap.add_argument("--augment", action="store_true", help="add a changed-voice copy of every training clip")
-    ap.add_argument("--pos", type=int, default=600, help="'hey PIP' clips from training voices")
-    ap.add_argument("--neg", type=int, default=1200, help="other clips from training voices")
+    ap.add_argument("--no-augment", dest="augment", action="store_false",
+                    help="leave out the changed-voice copy of every training clip (with the copies and more "
+                         "clips, unseen voices went from 84%% to 90%% caught)")
+    ap.add_argument("--pos", type=int, default=1000, help="'hey PIP' clips from training voices")
+    ap.add_argument("--neg", type=int, default=1800, help="other clips from training voices")
     ap.add_argument("--out", default=os.path.join(C.MODELS, "wakeword_head.npz"))
     args = ap.parse_args()
     torch.set_num_threads(args.threads)

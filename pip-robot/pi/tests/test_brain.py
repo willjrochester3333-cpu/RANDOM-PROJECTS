@@ -130,3 +130,17 @@ def test_what_can_you_see_uses_taught_names_once():
     assert describe_seen([ball, rex, blob], [object()]) == "you, Rex and an orange thing"
     assert describe_seen([ball], []) == "a ball"
     assert describe_seen([], []) == "nothing much, just the room"
+
+
+def test_turn_command_turns_until_the_gyro_says_far_enough():
+    b, clock = make()
+    run(b, clock, 0.5)
+    hear(b, "turn left", "turn_left")
+    run(b, clock, 2.0)
+    assert b.motion.mode == "walk" and b.motion.wz > 0          # the mock's gyro says it hasn't turned yet
+    b.motion.heading += 58.0                                     # now it has turned about 60 degrees
+    run(b, clock, 0.5)
+    assert b.motion.wz == 0.0 and b.motion.mode == "stand"
+    hear(b, "turn right ninety degrees", "turn_right", {"number": 90})
+    run(b, clock, 17.0)                                          # never turns: it gives up in the end
+    assert b.motion.wz == 0.0 and b.motion.mode == "stand"

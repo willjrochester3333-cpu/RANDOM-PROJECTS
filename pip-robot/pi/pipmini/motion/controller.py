@@ -58,7 +58,9 @@ def load_sit():
 class Motion:
     def __init__(self, robot, model="auto", gait_params=None):
         self.robot = robot
-        use_b = model == "B" or (model == "auto" and POLICY_FILE and __import__("os").path.exists(POLICY_FILE))
+        # "auto" is model A: B walks better on its own (models/walk_test.json), but in the whole-brain
+        # test it drifted, fell more and lost toys (models/brain_test_walkB.json); --walk B tries it
+        use_b = model == "B" and POLICY_FILE and __import__("os").path.exists(POLICY_FILE)
         self.model = "B" if use_b else "A"
         self.walker = PolicyWalker(1, gait_params=gait_params) if use_b else None
         self.gait = Gait(1, gait_params if gait_params is not None else load_params()) if not use_b else None

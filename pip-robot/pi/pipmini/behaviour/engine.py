@@ -82,10 +82,14 @@ class Command(Behaviour):
     ASK_AGAIN_GAP_S = 30.0     # asked "say that again?" this recently: just tilt the head.  A false
     #                            wake in the middle of people talking shouldn't keep interrupting them
 
+    TURN_DEG = 60.0            # "turn left": this far, measured with the gyro, however fast the legs turn
+    TURN_DEG_PER_S = 6.0       # ... giving up after the time this slow a turn would take
+
     def __init__(self):
         self.pending = None
         self.t = 0.0
         self.move = None
+        self.turn_goal = None      # (heading at the start, degrees to turn)
 
     def utility(self, eng):
         if self.pending is not None or self.move is not None:
@@ -105,11 +109,15 @@ class Command(Behaviour):
             if eng.world.body in ("fallen", "falling"):
                 self.move = None
                 return False
-            if self.t < secs:
+            turned_enough = False
+            if self.turn_goal is not None:
+                start, deg = self.turn_goal
+                turned_enough = abs(float(getattr(eng.motion, "heading", 0.0)) - start) >= deg - 3.0
+            if self.t < secs and not turned_enough:
                 eng.motion.walk(vx, wz)
                 return True
             eng.motion.stop()
-            self.move = None
+            self.move = self.turn_goal = None
         return False
 
     def handle(self, eng, h):
@@ -131,10 +139,13 @@ class Command(Behaviour):
         if it in COMMAND_MOVES:
             vx, wz, secs = COMMAND_MOVES[it]
             n = slots.get("number")
+            self.turn_goal = None
             if n and it.startswith("walk"):
                 secs = min(15.0, max(1.0, float(n) * 1.2))     # about a step a second
-            elif n and it.startswith("turn"):
-                secs = min(10.0, max(0.5, abs(float(n)) / 20.0))
+            elif it.startswith("turn"):
+                deg = min(360.0, max(10.0, abs(float(n)))) if n else self.TURN_DEG
+                self.turn_goal = (float(getattr(eng.motion, "heading", 0.0)), deg)
+                secs = min(20.0, deg / self.TURN_DEG_PER_S + 1.0)
             self.move, self.t = (vx, wz, secs), 0.0
             eng.say(it)
         elif it == "stop":
