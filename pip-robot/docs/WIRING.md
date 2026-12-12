@@ -214,7 +214,8 @@ header are already in use, so the screen shares the ultrasonic sensor's through 
 - **Use 3.3 V, never 5 V.**  Many of these boards pull SDA and SCL up to their VCC, and 5 V on
   those pins can damage the Pi.
 - The pin order differs between boards (some start with VCC, some with GND): go by the labels.
-- Switch the bus on in `/boot/firmware/config.txt`, then reboot:
+- Switch the bus on with `bash install.sh --screen` (in `pi/`), or by adding this line to
+  `/boot/firmware/config.txt` yourself, then reboot:
 
   ```
   dtoverlay=i2c2-pi5,baudrate=400000

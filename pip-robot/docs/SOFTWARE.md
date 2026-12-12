@@ -92,6 +92,10 @@ Options:
 - `bash install.sh --service` also starts PIP by itself whenever the Pi switches on.
 - `bash install.sh --extras` adds bigger optional models: the Piper voice, which sounds more
   natural than eSpeak, and Whisper speech recognition.
+- `bash install.sh --screen` switches on the little screen's I²C bus (reboot afterwards).
+- The options can go together: `bash install.sh --service --screen`.
+- Run it as your normal user, not with `sudo`.  If a download fails, PIP still runs (Vosk falls
+  back to PocketSphinx, Piper to eSpeak); run the installer again later to fetch it.
 
 Then, in every new terminal:
 
