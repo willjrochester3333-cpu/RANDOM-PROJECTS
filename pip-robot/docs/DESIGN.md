@@ -231,7 +231,9 @@ the dot sits from the centre of the picture:
 To find the dot reliably, PIP takes two frames, one with the laser on and one with it off, and
 looks for the red spot that changed.  That gives one accurate distance per pair of frames,
 straight ahead of the eye.  Turning the head sweeps it like a radar.  With the ultrasonic
-sensor's wider cone it is enough to avoid edges and walls and to judge how far away a toy is.
+sensor's wider cone it is enough to avoid walls and to judge how far away a toy is.  Neither
+looks down at the floor by PIP's feet, so PIP can't tell where a table or a stair ends: keep it
+on the floor.
 
 **Eye safety rules for the software:** use the laser only if it is Class 2 (under 1 mW) or
 weaker; switch it on for one camera frame per reading, never continuously; and keep it off

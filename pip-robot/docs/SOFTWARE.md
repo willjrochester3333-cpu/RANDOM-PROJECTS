@@ -158,9 +158,9 @@ leaves plenty of room.  If faces come out too slow, PIP can look for them less o
 python3 -m pipmini
 ```
 
-- **Start it lying down or held.**  The servos are limp until PIP starts, then wake one at a
-  time, legs first, over about a second, so they don't all lurch at once and pull the battery
-  down.
+- **Start it lying down or held**, on the floor (it wanders about, and nothing tells it where
+  a table ends).  The servos are limp until PIP starts, then wake one at a time, legs first,
+  over about a second, so they don't all lurch at once and pull the battery down.
 - **Stop it** with Ctrl+C.  With `--service`, use `sudo systemctl stop pip`, and see the log
   with `journalctl -u pip -f`.  When PIP stops, its servos go limp, so hold it or lay it down.
 - **Options:**
@@ -332,6 +332,9 @@ than about 10 cm in front of PIP's feet, such as slippers and cables (the camera
 but not other low clutter).  PIP may bump into those; if it falls, it asks to be picked up.
 
 ## 7. What to check first on the real robot
+
+**Keep PIP on the floor.**  It wanders about by itself and has no sensor that looks down for
+an edge, so on a table it would walk off.
 
 The simulation can't promise these.  Check them in this order:
 1. **Servo directions and trims** (`calibrate servos`): a reversed servo will make it fall at
