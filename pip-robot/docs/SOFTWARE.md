@@ -309,6 +309,25 @@ The simulation can't promise these.  Check them in this order:
    simulation, so expect them to be found more often.
 6. **The laser:** run `calibrate laser`, and never look into it.
 
+### If something doesn't work
+
+Start with `python3 -m pipmini.tools.check`: it names each part that didn't open and why.  PIP
+still runs with a part missing (a stand-in takes its place), so a part that fails quietly shows
+up here.
+
+| Problem | Try |
+|---|---|
+| **servo board or motion sensor "not found"** | `sudo apt install -y i2c-tools`, then `i2cdetect -y 1`: you should see **40** (servo board; a **70** is the servo board too) and **68** (motion sensor).  Nothing at all: SDA and SCL swapped or loose (pins 3 and 5), or I²C off (`sudo raspi-config nonint do_i2c 0`, reboot).  **69** instead of 68: the sensor's AD0 pin is high; tie it to GND. |
+| **servos twitch, PIP collapses, or the Pi restarts when it moves** | power: a flat battery, or the servo supply too weak.  The servo supply's ground must be joined to the Pi's.  Try `check servos` on a full battery. |
+| **a joint moves the wrong way or PIP falls at once** | `calibrate servos` again; each joint must move the way the tool says. |
+| **no camera** | `rpicam-hello --list-cameras` should list the ov5647.  If not, re-seat the ribbon at both ends, contacts the right way round (the Pi 5 needs the 22-to-15-pin cable). |
+| **no sound, or PIP can't hear** | `aplay -l` and `arecord -l` should list the USB sound card.  Plug it in and run `bash install.sh` again, which makes it the default.  Test: `arecord -d 3 t.wav && aplay t.wav`. |
+| **PIP doesn't wake to "hey PIP"** | run `mic_test` and watch the level as you talk; run `enroll` (your own voice helps the most); come closer; a TV or music nearby makes it harder. |
+| **PIP keeps waking when nobody said "hey PIP"** | after a false wake it listens for a few seconds and asks at most once in 30 s; if it happens a lot, raise the head's `threshold` in `models/wakeword_head.json` (`stream_rule`) from 0.97 to 0.99. |
+| **eye LEDs dark or the wrong colours** | the LED test in [`pi/README.md`](../pi/README.md): grounds joined, SPI on, data on pin 19. |
+| **"MISSING" in `tools.speed`, or too slow** | rerun `bash install.sh`; the speed check names the slow part. |
+| **PIP falls when walking** | a grippy floor (a rug), a full battery, then check the trims again.  Start with short walks: "walk forward two steps". |
+
 ## 8. Retraining on a PC
 
 ```bash
