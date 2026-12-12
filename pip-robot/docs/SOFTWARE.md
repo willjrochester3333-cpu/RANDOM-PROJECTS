@@ -166,6 +166,8 @@ python3 -m pipmini
 - **Options:**
   - `--no-vision` or `--no-ears` switch off the camera or the microphone;
   - `--voice espeak`, `--voice piper` or `--voice chirps` pick the voice;
+  - `--walk A` walks with the step pattern instead of the walking network (model B, the
+    default), if B ever misbehaves on the real robot;
   - `--asr sphinx` or `--asr vosk` pick the speech recogniser.  By default PIP uses Vosk when
     the installer could fetch it (it usually understands real voices better, but it could not be
     tested here), and otherwise PocketSphinx, the one tested in simulation.  If PIP mishears a
@@ -190,8 +192,8 @@ than a careful build should be.
 
 | Job | Models | Made by | Result in simulation | Used |
 |---|---|---|---|---|
-| **Walking** | **A**: a step pattern (17 numbers) with IMU balance feedback | CMA-ES: 80 rounds of 16 tries on randomised robots ([`tune_gait.py`](../train/tune_gait.py)) | walks 1.8 to 3.9 cm/s when asked for 2 to 6; stays up 83% of 10 s tries at full randomisation, 41% while also waving its arms and head about wildly (61% with the half-size arm and nod gestures PIP now uses while it walks) | **yes** |
-| | **B**: A plus a neural network's corrections | PPO reinforcement learning, 128 robots at once ([`train_walk_ppo.py`](../train/train_walk_ppo.py)) | WALKB_RESULT | WALKB_USED |
+| **Walking** | **A**: a step pattern (17 numbers) with IMU balance feedback | CMA-ES: 80 rounds of 16 tries on randomised robots ([`tune_gait.py`](../train/tune_gait.py)) | walks 1.8 to 3.9 cm/s when asked for 2 to 6 (1.7 to 2.9 at full randomisation), and barely turns (0.1 rad/s when asked for 0.3); stays up 83% of 10 s tries at full randomisation, 41% while also waving its arms and head about wildly (61% with the half-size arm and nod gestures PIP now uses while it walks) | backup (`--walk A`) |
+| | **B**: A plus a neural network's corrections | PPO reinforcement learning, 128 robots at once ([`train_walk_ppo.py`](../train/train_walk_ppo.py)) | on the same unseen robots as A: stays up **97%** of 10 s tries at full randomisation (A: 83%), and **74%** while waving its arms and head about wildly (A: 41%); walks 3.2 to 6.9 cm/s when asked for 2 to 6 and turns 0.4 rad/s when asked for 0.3, so it does what it's told far better than A, if a little too keenly.  Small faults: it drifts right about 4° a second when walking straight and creeps forward about 1.4 cm/s when told to march on the spot.  Trained for 51 minutes (the run was cut short) ([`walk_test.json`](../pi/models/walk_test.json)) | **yes** |
 | **Sitting** | **1**: a fixed sitting pose | CMA-ES over joint angles ([`tune_poses.py`](../train/tune_poses.py)) | stays up 50% at full randomisation (the hand-written pose: 0%) | no |
 | | **2**: a crouch with the balance loop still running | trial of 24 depths, head poses and speeds | stays up **95%** (standing still: 97%); 100% at milder randomisation | **yes** |
 | **Fall warning** | **A**: a hand-set lean and tip-rate rule | | caught 118 of 118 falls, 5.4 false alarms an hour | backup |
@@ -291,8 +293,10 @@ Across every run, pleasure never fell below BRAIN_LOWEST (floor 0.25), and PIP w
   while it walks (on the walking test that took PIPs still up from 34% to 61%).
 - **Misheard commands were acted on** ("you're a good boy" came out as "you're annoying").  Each
   answer from the speech recogniser is now checked, and PIP asks again when it doesn't fit.
-- **The first walking network learned to stand still.**  It was retrained with a reward for
-  making progress (section 5).
+- **The first walking network learned to stand still** (a close speed match was all it was paid
+  for, and walking slowly earned nothing).  It was retrained with pay for progress towards the
+  asked speed and turn, and now beats the step pattern (section 5).  That pay runs up to 1.2
+  times the asked speed, which is why it walks a little fast.
 - **Repeated maths was 50× slower than it should be** under load (thread oversubscription).
   This is fixed.
 

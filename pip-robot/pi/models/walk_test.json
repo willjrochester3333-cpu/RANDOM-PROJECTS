@@ -1,0 +1,375 @@
+{
+ "test": "train/test_walk.py: walking models A and B on unseen randomised robots, 10 s per command, with occasional small shoves",
+ "robots_per_command": 24,
+ "results": {
+  "scale 0.6 without gestures": {
+   "A": {
+    "stand": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 0.14,
+     "turn_rad_s": -0.003
+    },
+    "march on the spot": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 0.5,
+     "turn_rad_s": 0.016
+    },
+    "walk 2 cm/s": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 1.83,
+     "turn_rad_s": -0.004
+    },
+    "walk 4 cm/s": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 2.95,
+     "turn_rad_s": 0.023
+    },
+    "walk 6 cm/s": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 3.79,
+     "turn_rad_s": 0.008
+    },
+    "turn left": {
+     "stayed_up": 0.917,
+     "speed_cm_s": 0.55,
+     "turn_rad_s": 0.147
+    },
+    "turn right": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 0.4,
+     "turn_rad_s": -0.2
+    },
+    "walk and turn": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 2.46,
+     "turn_rad_s": 0.091
+    },
+    "all": {
+     "stayed_up": 0.969
+    }
+   },
+   "B": {
+    "stand": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 0.09,
+     "turn_rad_s": 0.004
+    },
+    "march on the spot": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 1.33,
+     "turn_rad_s": 0.035
+    },
+    "walk 2 cm/s": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 3.29,
+     "turn_rad_s": -0.018
+    },
+    "walk 4 cm/s": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 5.33,
+     "turn_rad_s": -0.046
+    },
+    "walk 6 cm/s": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 7.14,
+     "turn_rad_s": -0.071
+    },
+    "turn left": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 1.91,
+     "turn_rad_s": 0.409
+    },
+    "turn right": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 1.61,
+     "turn_rad_s": -0.368
+    },
+    "walk and turn": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 4.24,
+     "turn_rad_s": 0.363
+    },
+    "all": {
+     "stayed_up": 0.995
+    }
+   }
+  },
+  "scale 0.6 with gestures": {
+   "A": {
+    "stand": {
+     "stayed_up": 0.917,
+     "speed_cm_s": 0.23,
+     "turn_rad_s": -0.003
+    },
+    "march on the spot": {
+     "stayed_up": 0.708,
+     "speed_cm_s": 1.47,
+     "turn_rad_s": 0.06
+    },
+    "walk 2 cm/s": {
+     "stayed_up": 0.667,
+     "speed_cm_s": 2.22,
+     "turn_rad_s": -0.001
+    },
+    "walk 4 cm/s": {
+     "stayed_up": 0.583,
+     "speed_cm_s": 2.67,
+     "turn_rad_s": 0.032
+    },
+    "walk 6 cm/s": {
+     "stayed_up": 0.5,
+     "speed_cm_s": 4.3,
+     "turn_rad_s": -0.0
+    },
+    "turn left": {
+     "stayed_up": 0.5,
+     "speed_cm_s": 2.8,
+     "turn_rad_s": 0.127
+    },
+    "turn right": {
+     "stayed_up": 0.667,
+     "speed_cm_s": 1.02,
+     "turn_rad_s": -0.175
+    },
+    "walk and turn": {
+     "stayed_up": 0.375,
+     "speed_cm_s": 2.77,
+     "turn_rad_s": 0.079
+    },
+    "all": {
+     "stayed_up": 0.615
+    }
+   },
+   "B": {
+    "stand": {
+     "stayed_up": 0.833,
+     "speed_cm_s": 0.22,
+     "turn_rad_s": 0.006
+    },
+    "march on the spot": {
+     "stayed_up": 0.917,
+     "speed_cm_s": 1.45,
+     "turn_rad_s": 0.012
+    },
+    "walk 2 cm/s": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 3.29,
+     "turn_rad_s": -0.045
+    },
+    "walk 4 cm/s": {
+     "stayed_up": 0.792,
+     "speed_cm_s": 5.84,
+     "turn_rad_s": -0.017
+    },
+    "walk 6 cm/s": {
+     "stayed_up": 0.833,
+     "speed_cm_s": 7.3,
+     "turn_rad_s": -0.092
+    },
+    "turn left": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 1.88,
+     "turn_rad_s": 0.393
+    },
+    "turn right": {
+     "stayed_up": 0.917,
+     "speed_cm_s": 1.77,
+     "turn_rad_s": -0.354
+    },
+    "walk and turn": {
+     "stayed_up": 0.792,
+     "speed_cm_s": 5.03,
+     "turn_rad_s": 0.318
+    },
+    "all": {
+     "stayed_up": 0.875
+    }
+   }
+  },
+  "scale 1.0 without gestures": {
+   "A": {
+    "stand": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 0.2,
+     "turn_rad_s": -0.004
+    },
+    "march on the spot": {
+     "stayed_up": 0.875,
+     "speed_cm_s": 0.38,
+     "turn_rad_s": 0.005
+    },
+    "walk 2 cm/s": {
+     "stayed_up": 0.833,
+     "speed_cm_s": 1.67,
+     "turn_rad_s": -0.031
+    },
+    "walk 4 cm/s": {
+     "stayed_up": 0.75,
+     "speed_cm_s": 2.39,
+     "turn_rad_s": 0.023
+    },
+    "walk 6 cm/s": {
+     "stayed_up": 0.75,
+     "speed_cm_s": 2.92,
+     "turn_rad_s": 0.003
+    },
+    "turn left": {
+     "stayed_up": 0.833,
+     "speed_cm_s": 0.15,
+     "turn_rad_s": 0.089
+    },
+    "turn right": {
+     "stayed_up": 0.75,
+     "speed_cm_s": 0.06,
+     "turn_rad_s": -0.155
+    },
+    "walk and turn": {
+     "stayed_up": 0.875,
+     "speed_cm_s": 2.08,
+     "turn_rad_s": 0.056
+    },
+    "all": {
+     "stayed_up": 0.828
+    }
+   },
+   "B": {
+    "stand": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 0.09,
+     "turn_rad_s": 0.003
+    },
+    "march on the spot": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 1.45,
+     "turn_rad_s": 0.028
+    },
+    "walk 2 cm/s": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 3.24,
+     "turn_rad_s": -0.045
+    },
+    "walk 4 cm/s": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 5.15,
+     "turn_rad_s": -0.066
+    },
+    "walk 6 cm/s": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 6.92,
+     "turn_rad_s": -0.123
+    },
+    "turn left": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 1.91,
+     "turn_rad_s": 0.396
+    },
+    "turn right": {
+     "stayed_up": 0.958,
+     "speed_cm_s": 1.63,
+     "turn_rad_s": -0.361
+    },
+    "walk and turn": {
+     "stayed_up": 1.0,
+     "speed_cm_s": 4.1,
+     "turn_rad_s": 0.375
+    },
+    "all": {
+     "stayed_up": 0.974
+    }
+   }
+  },
+  "scale 1.0 with gestures": {
+   "A": {
+    "stand": {
+     "stayed_up": 0.75,
+     "speed_cm_s": 0.34,
+     "turn_rad_s": -0.002
+    },
+    "march on the spot": {
+     "stayed_up": 0.5,
+     "speed_cm_s": 0.77,
+     "turn_rad_s": 0.068
+    },
+    "walk 2 cm/s": {
+     "stayed_up": 0.5,
+     "speed_cm_s": 2.85,
+     "turn_rad_s": 0.031
+    },
+    "walk 4 cm/s": {
+     "stayed_up": 0.292,
+     "speed_cm_s": 2.09,
+     "turn_rad_s": 0.016
+    },
+    "walk 6 cm/s": {
+     "stayed_up": 0.333,
+     "speed_cm_s": 3.52,
+     "turn_rad_s": 0.016
+    },
+    "turn left": {
+     "stayed_up": 0.25,
+     "speed_cm_s": 2.38,
+     "turn_rad_s": 0.083
+    },
+    "turn right": {
+     "stayed_up": 0.375,
+     "speed_cm_s": 0.87,
+     "turn_rad_s": -0.126
+    },
+    "walk and turn": {
+     "stayed_up": 0.25,
+     "speed_cm_s": 2.19,
+     "turn_rad_s": 0.06
+    },
+    "all": {
+     "stayed_up": 0.406
+    }
+   },
+   "B": {
+    "stand": {
+     "stayed_up": 0.792,
+     "speed_cm_s": 0.33,
+     "turn_rad_s": 0.007
+    },
+    "march on the spot": {
+     "stayed_up": 0.792,
+     "speed_cm_s": 1.93,
+     "turn_rad_s": 0.03
+    },
+    "walk 2 cm/s": {
+     "stayed_up": 0.708,
+     "speed_cm_s": 3.82,
+     "turn_rad_s": -0.069
+    },
+    "walk 4 cm/s": {
+     "stayed_up": 0.792,
+     "speed_cm_s": 4.67,
+     "turn_rad_s": -0.068
+    },
+    "walk 6 cm/s": {
+     "stayed_up": 0.625,
+     "speed_cm_s": 6.39,
+     "turn_rad_s": -0.053
+    },
+    "turn left": {
+     "stayed_up": 0.667,
+     "speed_cm_s": 2.92,
+     "turn_rad_s": 0.352
+    },
+    "turn right": {
+     "stayed_up": 0.833,
+     "speed_cm_s": 1.61,
+     "turn_rad_s": -0.349
+    },
+    "walk and turn": {
+     "stayed_up": 0.708,
+     "speed_cm_s": 4.21,
+     "turn_rad_s": 0.33
+    },
+    "all": {
+     "stayed_up": 0.74
+    }
+   }
+  }
+ },
+ "minutes": 1.3
+}

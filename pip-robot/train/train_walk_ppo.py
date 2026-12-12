@@ -206,6 +206,11 @@ def main():
     ap.add_argument("--start-scale", type=float, default=0.5,
                     help="curriculum: horn offsets, latency and sensor bias start this fraction of full size "
                          "and grow to full size over the first 60%% of training")
+    ap.add_argument("--init", default="",
+                    help="carry on from an exported policy or checkpoint (its network and observation scaling); "
+                         "the critic, which isn't saved, learns alone for the first --warmup rounds")
+    ap.add_argument("--init-std", type=float, default=0.084, help="action noise to carry on with")
+    ap.add_argument("--warmup", type=int, default=30)
     args = ap.parse_args()
     torch.manual_seed(args.seed)
     torch.set_num_threads(1)
@@ -213,6 +218,18 @@ def main():
     net = ActorCritic()
     opt = torch.optim.Adam(net.parameters(), lr=3e-4)
     norm, pnorm = RunningNorm(OBS_SIZE), RunningNorm(PRIV_SIZE)
+    if args.init:
+        z = np.load(args.init)
+        lin = [m for m in net.actor if isinstance(m, nn.Linear)]
+        with torch.no_grad():
+            for i, m in enumerate(lin):
+                m.weight.copy_(torch.from_numpy(np.ascontiguousarray(z[f"w{i}"].T)))
+                m.bias.copy_(torch.from_numpy(z[f"b{i}"]))
+            net.log_std.fill_(math.log(args.init_std))
+        norm.mean = z["obs_mean"].astype(np.float64)
+        norm.var = np.maximum(z["obs_std"].astype(np.float64) ** 2 - 1e-8, 1e-8)
+        norm.count = 1e7
+        print("carrying on from", args.init, flush=True)
     env.reset()
     gamma, lam, clip = 0.99, 0.95, 0.2
     T, N = args.horizon, args.envs
@@ -292,7 +309,10 @@ def main():
                 v = net.critic(torch.cat([O[mb], P[mb]], 1)).squeeze(1)
                 vl = ((v - RET[mb]) ** 2).mean()
                 ent = (net.log_std + 0.5 * math.log(2 * math.pi * math.e)).sum()
-                loss = pl + 0.5 * vl - 0.001 * ent
+                if args.init and it < args.warmup:
+                    loss = 0.5 * vl                   # a fresh critic first learns what the old actor earns
+                else:
+                    loss = pl + 0.5 * vl - 0.001 * ent
                 opt.zero_grad()
                 loss.backward()
                 nn.utils.clip_grad_norm_(net.parameters(), 1.0)
