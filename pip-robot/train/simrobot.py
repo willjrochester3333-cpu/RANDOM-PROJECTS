@@ -444,8 +444,8 @@ class SimRobot:
         """somebody speaks to PIP; returns the clip length (s)"""
         import voicesim as VS
         rng = self.rng
-        for _ in range(5):
-            e, v, p, s = VS.random_voice(rng, "test") if voice is None else voice
+        for k in range(5):
+            e, v, p, s = voice if voice is not None and k < 2 else VS.random_voice(rng, "test")
             a = VS.synth(text, e, v, p, s)
             if a is not None:
                 break

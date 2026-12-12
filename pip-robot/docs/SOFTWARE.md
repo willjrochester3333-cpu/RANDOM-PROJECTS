@@ -175,7 +175,7 @@ than a careful build should be.
 
 | Job | Models | Made by | Result in simulation | Used |
 |---|---|---|---|---|
-| **Walking** | **A**: a step pattern (17 numbers) with IMU balance feedback | CMA-ES: 80 rounds of 16 tries on randomised robots ([`tune_gait.py`](../train/tune_gait.py)) | walks 1.8 to 3.9 cm/s when asked for 2 to 6; stays up 83% of 10 s tries at full randomisation, 41% while also waving its arms and head about wildly | **yes** |
+| **Walking** | **A**: a step pattern (17 numbers) with IMU balance feedback | CMA-ES: 80 rounds of 16 tries on randomised robots ([`tune_gait.py`](../train/tune_gait.py)) | walks 1.8 to 3.9 cm/s when asked for 2 to 6; stays up 83% of 10 s tries at full randomisation, 41% while also waving its arms and head about wildly (61% with the half-size arm and nod gestures PIP now uses while it walks) | **yes** |
 | | **B**: A plus a neural network's corrections | PPO reinforcement learning, 128 robots at once ([`train_walk_ppo.py`](../train/train_walk_ppo.py)) | WALKB_RESULT | WALKB_USED |
 | **Sitting** | **1**: a fixed sitting pose | CMA-ES over joint angles ([`tune_poses.py`](../train/tune_poses.py)) | stays up 50% at full randomisation (the hand-written pose: 0%) | no |
 | | **2**: a crouch with the balance loop still running | trial of 24 depths, head poses and speeds | stays up **95%** (standing still: 97%); 100% at milder randomisation | **yes** |

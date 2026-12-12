@@ -96,9 +96,11 @@ def command(seed, pads):
     run(r, b, 8.0, log=pads, until=lambda: not b.voice.busy(0.5))
     x0, y0, h0 = r.pose2d()
     t_say = r.t + 0.5
-    n = r.say_to_pip("hey pip", at=t_say, loudness=rng.uniform(0.2, 0.5))
-    voice = None
-    r.say_to_pip(text, at=t_say + n + rng.uniform(0.4, 0.9), loudness=rng.uniform(0.2, 0.5))
+    import voicesim as VS
+    voice = VS.random_voice(rng, "test")                # one person says both, in a voice PIP never trained on
+    loud = rng.uniform(0.2, 0.5)
+    n = r.say_to_pip("hey pip", at=t_say, voice=voice, loudness=loud)
+    r.say_to_pip(text, at=t_say + n + rng.uniform(0.4, 0.9), voice=voice, loudness=loud * rng.uniform(0.85, 1.15))
     run(r, b, 14.0, log=pads)
     heard = [x for x in b.trace if x[1] == "heard"]
     got = heard[-1][2].split(" -> ")[-1] if heard else None
