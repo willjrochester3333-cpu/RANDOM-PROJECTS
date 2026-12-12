@@ -217,6 +217,8 @@ class Obstacle(Behaviour):
     CLEAR_M = 0.40         # turn until there is this much room ahead ...
     CLEAR_S = 0.4          # ... for this long (one missed echo reads as "far" and mustn't end the turn)
     BACK_S = 1.2
+    SAY_GAP_S = 30.0       # boxed in, it may back off again and again: say so once in a while, not every time
+    last_said = -1e9
 
     def utility(self, eng):
         if eng.current is self:
@@ -244,7 +246,9 @@ class Obstacle(Behaviour):
             eng.say("arrived")
             return
         eng.emotions.event("obstacle")
-        eng.say("obstacle")
+        if eng.t - self.last_said > self.SAY_GAP_S:
+            eng.say("obstacle")
+            self.last_said = eng.t
         self.turn = random.choice([-0.35, 0.35])
         self.heading0 = float(getattr(eng.motion, "heading", 0.0))
 
