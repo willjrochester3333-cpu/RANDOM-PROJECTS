@@ -18,7 +18,7 @@
   "floor": 0.25,
   "share_happy": 1.0
  },
- "minutes": 2.3,
+ "minutes": 5.1,
  "results": {
   "greet": {
    "passed": 3,
@@ -34,7 +34,7 @@
      "faces_seen": 1,
      "hellos": 1,
      "first_seen": 2.1,
-     "seconds": 20.0
+     "seconds": 20.9
     },
     {
      "ok": true,
@@ -46,7 +46,7 @@
      "faces_seen": 1,
      "hellos": 1,
      "first_seen": 2.3,
-     "seconds": 16.9
+     "seconds": 18.5
     },
     {
      "ok": true,
@@ -58,7 +58,7 @@
      "faces_seen": 2,
      "hellos": 1,
      "first_seen": 2.1,
-     "seconds": 16.6
+     "seconds": 16.5
     }
    ]
   },
@@ -80,7 +80,7 @@
      "heard": [
       "sit down -> sit_down"
      ],
-     "seconds": 20.1
+     "seconds": 21.6
     },
     {
      "ok": true,
@@ -96,7 +96,7 @@
      "heard": [
       "come to -> come_here"
      ],
-     "seconds": 20.0
+     "seconds": 20.1
     },
     {
      "ok": false,
@@ -112,7 +112,7 @@
      "heard": [
       "turn left -> turn_left"
      ],
-     "seconds": 15.4
+     "seconds": 14.8
     },
     {
      "ok": true,
@@ -128,7 +128,7 @@
      "heard": [
       "what's your name -> name"
      ],
-     "seconds": 18.4
+     "seconds": 19.1
     },
     {
      "ok": true,
@@ -144,7 +144,7 @@
      "heard": [
       "walk forward -> walk_forward"
      ],
-     "seconds": 16.2
+     "seconds": 15.8
     },
     {
      "ok": true,
@@ -160,7 +160,7 @@
      "heard": [
       "can you dance -> dance"
      ],
-     "seconds": 17.5
+     "seconds": 18.5
     },
     {
      "ok": true,
@@ -176,7 +176,7 @@
      "heard": [
       "good boy -> praise"
      ],
-     "seconds": 15.3
+     "seconds": 17.6
     },
     {
      "ok": true,
@@ -192,7 +192,7 @@
      "heard": [
       "turn right -> turn_right"
      ],
-     "seconds": 18.2
+     "seconds": 19.8
     },
     {
      "ok": false,
@@ -206,7 +206,7 @@
      "moved_cm": 15.2,
      "turned_deg": 16.5,
      "heard": [],
-     "seconds": 15.7
+     "seconds": 17.7
     },
     {
      "ok": true,
@@ -222,7 +222,7 @@
      "heard": [
       "walk forward please -> walk_forward"
      ],
-     "seconds": 13.3
+     "seconds": 14.7
     },
     {
      "ok": true,
@@ -238,7 +238,7 @@
      "heard": [
       "what can you see -> what_do_you_see"
      ],
-     "seconds": 18.9
+     "seconds": 19.5
     },
     {
      "ok": false,
@@ -252,7 +252,7 @@
      "moved_cm": 8.9,
      "turned_deg": 0.7,
      "heard": [],
-     "seconds": 16.3
+     "seconds": 17.3
     }
    ]
   },
@@ -266,7 +266,7 @@
      "start_gap_cm": 41,
      "end_gap_cm": 19,
      "played": true,
-     "seconds": 15.2
+     "seconds": 16.8
     },
     {
      "ok": true,
@@ -274,7 +274,7 @@
      "start_gap_cm": 69,
      "end_gap_cm": 50,
      "played": true,
-     "seconds": 32.1
+     "seconds": 34.1
     },
     {
      "ok": true,
@@ -282,7 +282,7 @@
      "start_gap_cm": 42,
      "end_gap_cm": 11,
      "played": true,
-     "seconds": 17.0
+     "seconds": 17.2
     }
    ]
   },
@@ -295,21 +295,21 @@
      "noticed_after_s": 10.3,
      "slept_after_s": 10.3,
      "light": 0.25,
-     "seconds": 24.1
+     "seconds": 26.3
     },
     {
      "ok": true,
      "noticed_after_s": 2.2,
      "slept_after_s": 2.2,
      "light": 0.0,
-     "seconds": 27.9
+     "seconds": 29.9
     },
     {
      "ok": true,
      "noticed_after_s": 10.0,
      "slept_after_s": 10.1,
      "light": 0.39,
-     "seconds": 16.1
+     "seconds": 18.0
     }
    ]
   },
@@ -321,22 +321,22 @@
      "ok": true,
      "fell": true,
      "thanked": true,
-     "mode": "held",
-     "seconds": 13.6
+     "mode": "stand",
+     "seconds": 16.9
     },
     {
      "ok": true,
      "fell": false,
      "thanked": false,
      "mode": "walk",
-     "seconds": 7.7
+     "seconds": 9.7
     },
     {
      "ok": true,
      "fell": false,
      "thanked": false,
      "mode": "walk",
-     "seconds": 5.3
+     "seconds": 6.2
     }
    ]
   },
@@ -348,19 +348,19 @@
      "ok": true,
      "false_wakes": 0,
      "things_said": 2,
-     "seconds": 35.8
+     "seconds": 44.8
     },
     {
      "ok": true,
      "false_wakes": 0,
      "things_said": 1,
-     "seconds": 36.3
+     "seconds": 46.3
     },
     {
      "ok": true,
      "false_wakes": 0,
      "things_said": 2,
-     "seconds": 27.0
+     "seconds": 32.4
     }
    ]
   },
@@ -374,7 +374,7 @@
      "closest_cm": 19,
      "end_gap_cm": 45,
      "stopped": true,
-     "seconds": 12.6
+     "seconds": 15.3
     },
     {
      "ok": true,
@@ -382,7 +382,7 @@
      "closest_cm": 13,
      "end_gap_cm": 14,
      "stopped": true,
-     "seconds": 10.2
+     "seconds": 11.3
     },
     {
      "ok": true,
@@ -390,7 +390,7 @@
      "closest_cm": 19,
      "end_gap_cm": 59,
      "stopped": true,
-     "seconds": 7.9
+     "seconds": 9.1
     }
    ]
   }
