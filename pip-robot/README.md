@@ -84,7 +84,11 @@ toys, movement, distance, wake word, speech, meaning, feelings) has two or more 
 way NVIDIA Isaac Sim is used: by trial and error in simulation.  Simulated PIPs, each built a
 little differently, fell over thousands of times in MuJoCo; the eye learned from thousands of
 rendered rooms; the ears from thousands of synthetic voices in simulated rooms.  Then the whole
-brain ran on a simulated PIP and the bugs it showed were fixed.
+brain ran on a simulated PIP and the bugs it showed were fixed.  In the last whole-brain test it
+greeted people, went over to toys, went to sleep when the lights went off, got through hard
+pushes, never woke itself with its own voice, and stopped short of a wall: 3 of 3 runs of each.
+8 of 12 spoken commands were done first time, and for the other 4 it asked to hear them again.
+All of this is simulation: real voices, rooms and servos will differ, so expect some tuning.
 
 PIP is always cheerful: its 13 feelings are all pleasant or kind, and bad moments (a fall, a
 telling-off) turn into "whoops!" and "I'll do better!".
