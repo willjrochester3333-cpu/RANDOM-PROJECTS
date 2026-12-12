@@ -771,8 +771,8 @@ class Room:
         for r in self._renderers.values():
             try:
                 r.close()
-            except Exception:          # a renderer made on another thread can't be closed from this one
-                pass
+            except Exception:          # a renderer made on another thread can't be closed from this one;
+                r._mjr_context = r._gl_context = None    # don't let it try again noisily at exit
         self._renderers = {}
 
 
