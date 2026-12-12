@@ -209,22 +209,49 @@ class Command(Behaviour):
 
 
 class Obstacle(Behaviour):
+    """something close ahead while walking forward: stop, back off a little, then turn until the way
+    is clear.  It outranks commands, so "walk forward ten steps" can't walk PIP into a wall."""
     name = "obstacle"
+    NEAR_M = 0.20          # chest to the obstacle (the feet reach a few cm further forward)
+    CLEAR_M = 0.40         # turn until there is this much room ahead ...
+    CLEAR_S = 0.4          # ... for this long (one missed echo reads as "far" and mustn't end the turn)
+    BACK_S = 1.2
 
     def utility(self, eng):
-        d = eng.world.sonar
-        return 7.0 if eng.world.body == "walk" and d is not None and d < 0.12 else 0.0
+        if eng.current is self:
+            return 9.5
+        w = eng.world
+        d = w.sonar_steady
+        if d is None or d >= self.NEAR_M or w.body != "walk" or getattr(eng.motion, "vx", 0.0) <= 0.0:
+            return 0.0
+        cur = eng.current
+        if cur is not None and cur.name == "play":
+            toy = eng.toy(near=getattr(cur, "target", None))
+            if toy is not None and toy.distance is not None and abs(toy.distance - d) < 0.1:
+                return 0.0                      # that's the toy PIP is walking up to
+        return 9.5
 
     def start(self, eng):
-        self.t = 0.0
+        self.t, self.phase = 0.0, "back"
+        eng.command.move = eng.command.turn_goal = None     # a walk command doesn't carry on afterwards
         eng.motion.stop()
         eng.emotions.event("obstacle")
         eng.say("obstacle")
         self.turn = random.choice([-0.35, 0.35])
+        self.heading0 = float(getattr(eng.motion, "heading", 0.0))
 
     def step(self, eng, dt):
         self.t += dt
-        if self.t < 2.5:
+        if self.phase == "back":
+            if self.t < self.BACK_S:
+                eng.motion.walk(-0.015, 0.0)
+                return True
+            self.phase, self.t, self.clear_t = "turn", 0.0, 0.0
+            self.heading0 = float(getattr(eng.motion, "heading", 0.0))
+        d = eng.world.sonar
+        self.clear_t = self.clear_t + dt if d is None or d > self.CLEAR_M else 0.0
+        turned = abs(float(getattr(eng.motion, "heading", 0.0)) - self.heading0)
+        if self.t < 10.0 and not (turned > 30.0 and self.clear_t >= self.CLEAR_S):
             eng.motion.walk(0.0, self.turn)
             return True
         eng.motion.stop()

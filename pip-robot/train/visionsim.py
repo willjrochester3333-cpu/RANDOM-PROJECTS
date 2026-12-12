@@ -399,6 +399,8 @@ class Room:
         self._lights(wb)
         self.m = spec.compile()
         self.d = mujoco.MjData(self.m)
+        mujoco.mj_forward(self.m, self.d)      # place every wall and piece of furniture, so ray() sees them
+        #                                        before the first picture is taken
         self.eye_mocap = self.m.body("eye").mocapid[0]
         for t in self.toys:
             bid = self.m.body(t["name"]).id

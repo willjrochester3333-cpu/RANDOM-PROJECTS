@@ -166,9 +166,19 @@ class Vision:
             t0 = time.perf_counter()
             self._items(img, now)
             self.timing["items"] = time.perf_counter() - t0
+        self._sonar()
         if now - self.t_laser >= self.LASER_EVERY:
             self.t_laser = now
             self._range(now)
+
+    def _sonar(self):
+        """the ultrasonic sensor, every frame: it measures in the background, so reading it is free, and
+        at walking speed a second between readings is too long"""
+        sonar = getattr(self.robot, "sonar", None)
+        s = sonar.read() if sonar is not None else None
+        w = self.world
+        prev, w.sonar = w.sonar, s
+        w.sonar_steady = None if s is None or prev is None else max(s, prev)
 
     def _floor_distance(self, v_bottom):
         """how far away a thing on the floor is, from how low in the picture its bottom edge sits"""
@@ -260,8 +270,7 @@ class Vision:
 
     def _range(self, now):
         """sonar every time; the laser only when nobody (person or cat) is in view and PIP is still"""
-        sonar = getattr(self.robot, "sonar", None)
-        s = sonar.read() if sonar is not None else None
+        s = self.world.sonar                        # read this frame by _sonar
         z = None
         laser = getattr(self.robot, "laser", None)
         nobody = self.faces is None or not self.faces.anyone(now)

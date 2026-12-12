@@ -80,6 +80,7 @@ class Motion:
         self.lift_t = 0.0
         self.legs = None
         self.upper = dict(REST_UPPER)
+        self.upper_base = dict(REST_UPPER)      # the upper body before head aim and jaw are added
         self.sit_cfg, self.sit_s = load_sit()
         self.sit_k = 0.0                     # 0 standing .. 1 sitting (moves smoothly)
         self.after_rise = None               # a walk asked for while sitting starts once up
@@ -106,7 +107,10 @@ class Motion:
     def gesture(self, name):
         if name not in GESTURES or self.mode in ("falling", "fallen"):
             return False
-        self.clip = Clip(GESTURES[name], self.upper)
+        # start from the pose without the head aim and the talking jaw: those are added on top of the
+        # clip every tick, so starting from self.upper would add them twice (a wave while looking up at
+        # a face put the head 44 degrees up instead of 22, and PIP fell over backwards)
+        self.clip = Clip(GESTURES[name], self.upper_base)
         self.clip_t, self.clip_name = 0.0, name
         return True
 
@@ -239,6 +243,7 @@ class Motion:
             upper.update(pose)
             if self.clip_t >= self.clip.duration:
                 self.clip, self.clip_name = None, None
+        self.upper_base = dict(upper)
         if self.look_goal is not None or abs(self.look[0]) > 0.5 or abs(self.look[1]) > 0.5:
             goal = self.look_goal or (0.0, 0.0)
             a = min(1.0, dt / 0.15)                           # smooth, quick head turn

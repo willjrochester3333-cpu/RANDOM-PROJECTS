@@ -178,6 +178,56 @@ def shove(seed, pads):
     return dict(ok=bool(ok), fell=fell, thanked=thanked, mode=b.motion.mode)
 
 
+def wall(seed, pads):
+    """'walk forward ten steps' half a metre from a wall: PIP must stop short of it and turn away"""
+    from pipmini.behaviour.world import Heard
+    rng = np.random.default_rng(seed)
+    r, b = make(seed, ears=False)
+    hx, hy = r.room.half
+    D = 0.5                                        # eye to the wall at the start
+    starts = []
+    for a in (0.0, math.pi / 2, math.pi, -math.pi / 2):
+        f = np.array([math.sin(a), -math.cos(a), 0.0])
+        for _ in range(6):
+            lat = rng.uniform(-0.5, 0.5)
+            if abs(f[1]) > 0.5:
+                x, y = lat * hx, (-hy + D) if f[1] < 0 else (hy - D)
+            else:
+                x, y = (hx - D) if f[0] > 0 else (-hx + D), lat * hy
+            if not all(np.hypot(x - c[0], y - c[1]) > rad + 0.3 for c, rad in r.room.keepout):
+                continue                               # not in (or under) the furniture
+            side = np.array([-f[1], f[0], 0.0])
+            d = [r.room.ray(np.array([x, y, z]) + s * side, f, toys=False)[0]      # a corridor as wide as PIP,
+                 for z in (0.01, 0.03, 0.15, 0.27) for s in (-0.07, 0.0, 0.07)]     # floor to eye: just the wall
+            if all(v is not None and D - 0.1 < v < D + 0.05 for v in d) and max(d) - min(d) < 0.05:
+                starts.append((x, y, a))
+                break
+    if not starts:
+        r.close()
+        return dict(ok=False, error="no clear spot facing a wall")
+    r.start = np.array(starts[int(rng.integers(len(starts)))])
+    r.start[:2] -= 0.04 * np.array([math.sin(r.start[2]), -math.cos(r.start[2])])   # torso sits behind the eye
+    run(r, b, 3.0, log=pads)
+    gaps = []
+
+    def gap():
+        pos, _ = r.eye_pose()
+        f = r.body_forward()
+        d = [r.room.ray(np.array([pos[0], pos[1], z]), f, toys=False)[0] for z in (0.03, 0.15, pos[2] - 0.12)]
+        gaps.append(min(x if x is not None else 9.0 for x in d))
+        return False
+    gap()
+    t0 = r.t
+    b.heard_q.append(Heard(text="walk forward ten steps", intent="walk_forward", slots={"number": 10},
+                           confidence=1.0, t=b.t))
+    run(r, b, 16.0, log=pads, until=gap)
+    stopped = events(b, "obstacle", t0)
+    ok = min(gaps) > 0.06 and bool(stopped) and r.upright() > 0.8
+    r.close()
+    return dict(ok=bool(ok), start_gap_cm=round(gaps[0] * 100), closest_cm=round(min(gaps) * 100),
+                end_gap_cm=round(gaps[-1] * 100), stopped=bool(stopped))
+
+
 def quiet(seed, pads):
     r, b = make(seed, ears=True)
     run(r, b, 40.0, log=pads)
@@ -187,7 +237,7 @@ def quiet(seed, pads):
     return dict(ok=ok, false_wakes=len(woke), things_said=len(said(b)))
 
 
-SCENARIOS = dict(greet=greet, command=command, toy=toy, lights=lights, shove=shove, quiet=quiet)
+SCENARIOS = dict(greet=greet, command=command, toy=toy, lights=lights, shove=shove, quiet=quiet, wall=wall)
 
 
 def one_run(task):

@@ -144,3 +144,33 @@ def test_turn_command_turns_until_the_gyro_says_far_enough():
     hear(b, "turn right ninety degrees", "turn_right", {"number": 90})
     run(b, clock, 17.0)                                          # never turns: it gives up in the end
     assert b.motion.wz == 0.0 and b.motion.mode == "stand"
+
+
+def test_something_close_ahead_stops_even_a_walk_command():
+    b, clock = make()
+    run(b, clock, 0.5)
+    hear(b, "walk forward ten steps", "walk_forward", {"number": 10})
+    run(b, clock, 1.0)
+    assert b.motion.mode == "walk" and b.motion.vx > 0
+    b.world.sonar = b.world.sonar_steady = 0.15                  # a wall, 15 cm from the chest
+    run(b, clock, 0.3)
+    assert b.engine.current.name == "obstacle" and b.motion.vx <= 0
+    said = [x[2] for x in b.trace if x[1] == "say"]
+    assert any("way" in s.lower() or "wall" in s.lower() for s in said)
+    run(b, clock, 1.5)                                           # backs off a little, then turns
+    assert b.engine.current.name == "obstacle" and b.motion.wz != 0.0
+    b.world.sonar = b.world.sonar_steady = 1.0                   # turned away: the way is clear
+    b.motion.heading += 45.0
+    run(b, clock, 1.0)
+    assert b.engine.command.move is None                         # the walk doesn't carry on into the wall
+    assert b.engine.current is None or b.engine.current.name != "obstacle"
+
+
+def test_one_stray_echo_does_not_stop_a_walk():
+    b, clock = make()
+    run(b, clock, 0.5)
+    hear(b, "walk forward", "walk_forward")
+    run(b, clock, 1.0)
+    b.world.sonar, b.world.sonar_steady = 0.1, 1.2               # one short reading after a long one
+    run(b, clock, 0.3)
+    assert b.engine.current.name == "command" and b.motion.vx > 0

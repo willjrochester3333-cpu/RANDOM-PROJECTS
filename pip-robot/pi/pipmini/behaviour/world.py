@@ -50,6 +50,7 @@ class World:
     motion: float = 0.0              # how much moved in view (0..1)
     loud: bool = False
     sonar: float = None              # metres ahead of the chest (nearest thing in a 30 degree cone)
+    sonar_steady: float = None       # the larger of the last two readings: one stray echo can't stop PIP
     laser: float = None              # metres straight ahead of the eye
     heard: Heard = None              # last thing said to PIP (cleared once handled)
     body: str = "stand"              # motion mode

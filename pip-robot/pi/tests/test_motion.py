@@ -96,6 +96,22 @@ def test_look_at_turns_the_head_the_right_way():
     assert r.servos.angles["head_yaw"] < 0  # the joint turns left for +, so right is -
 
 
+def test_a_gesture_keeps_the_head_aimed_where_it_was():
+    # a wave started while looking up at a face used to add the head aim twice (22 deg up became 44)
+    r = MockRobot()
+    m = Motion(r, model="A")
+    m.look_at(-13.0, 22.0)
+    m.set_jaw(0.8)
+    ticks(m, 1.0)
+    m.set_jaw(0.0)
+    m.gesture("wave")
+    for _ in range(40):
+        m.tick(0.02)
+        yaw, pitch = m.head_direction()
+        assert abs(yaw + 13.0) < 1.0 and abs(pitch - 22.0) < 1.0
+    assert m.upper.get("jaw", 0.0) < 1.0     # and the jaw doesn't stay open for the whole wave
+
+
 def test_gestures_are_gentler_while_walking():
     def biggest_arm(walk):
         r = MockRobot()
