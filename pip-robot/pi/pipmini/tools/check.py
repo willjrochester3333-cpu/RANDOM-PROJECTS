@@ -67,8 +67,8 @@ def check_sonar(robot):
         if v is not None:
             vals.append(v)
     if getattr(robot.sonar, "pings", 1) and not getattr(robot.sonar, "echoes", 1):
-        return ("no echo at all: is it plugged in?  5 V and GND, TRIG to GPIO 23 (pin 16), "
-                "ECHO through the divider to GPIO 24 (pin 18)")
+        return ("no echo at all: is it plugged in?  VCC to 3.3 V (pin 17), GND (pin 20), "
+                "Trig to GPIO 23 (pin 16), Echo to GPIO 24 (pin 18); see docs/WIRING.md section 3")
     if not vals:
         return "it answers, but sees nothing within 2 m: put your hand 20 cm in front and run again"
     print(f"  distance ahead: {np.median(vals) * 100:.0f} cm (put your hand 20 cm in front and run again)")

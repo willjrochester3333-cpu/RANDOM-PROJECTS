@@ -137,6 +137,9 @@ passes I²C, 3.3 V and the 5 V servo supply on to other parts.  Each end header 
 | **LED strip** | 5V, DIN, GND | see *The LED strip* below |
 | **small screen** (optional) | GND, VCC, SCL, SDA | see *The small screen* below |
 
+**The ultrasonic sensor must be the 3.3 V-tolerant kind** (the BOM's).  A plain HC-SR04 needs
+5 V to work, and powered from 5 V its Echo pin sends 5 V back, which can damage the Pi's GPIO 24.
+
 The laser is off unless GPIO 25 is high.  The software turns it on for one camera frame at a time
 (see [`DESIGN.md`](DESIGN.md), section 6).
 
