@@ -10,6 +10,11 @@ The boards in the [BOM](BOM.md) come with their pins and terminals already fitte
 small screwdrivers, a wire stripper and flush cutters.  A multimeter is worth borrowing for the
 first power-up.  No soldering iron.
 
+**The whole thing in one picture** (every wire except the 16 servo plugs, which are in section 2).
+It is drawn from this guide by [`wiring_diagram/`](wiring_diagram/wd_build.py):
+
+![PIP Mini wiring, without the servos](wiring.png)
+
 Two tricks do all the work:
 - **Cut-and-strip a jumper.**  Where a wire has to go into a WAGO or a screw terminal, cut a
   female–female jumper in half and strip 11 mm off the cut end.  For a WAGO, fold the bare
